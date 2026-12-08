@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:09:35.126934512Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:09:35.126934512Z",
-  "labels": ["architecture","events"]
+  "updated_at": "2026-12-08T20:10:43.578259310Z",
+  "labels": ["architecture","events"],
+  "comments": [
+    {
+      "id": "84610055-e53e-46aa-a1aa-9d24c2f12891",
+      "author": "greg",
+      "text": "Implemented in 6a52698. Typed EventBus with GameEventMap (turn:started, dice:rolled, tool:result, narration, turn:committed, summary:updated); emission in engine (roll_dice tool + game-events middleware); REPL/TUI converted to pure subscribers (rolls stream live, narration renders when durable); main.ts is the composition root. Verified: tsc clean; 69/69 vitest (5 new: bus on/emit/unsubscribe, onAny, full turn lifecycle ordering, no-bus no-op); live smoke shows the dice line streaming before the narration.",
+      "created_at": "2026-12-08T20:10:43.578258784Z"
+    }
+  ]
 }
