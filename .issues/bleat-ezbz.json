@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.226168740Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.226168740Z",
-  "labels": ["design"]
+  "updated_at": "2026-12-08T20:36:27.604538803Z",
+  "labels": ["design"],
+  "comments": [
+    {
+      "id": "72a8e910-7151-42ba-b31e-dd689c0c4532",
+      "author": "greg",
+      "text": "Verified: 127 tests green incl. 4 new enforcement tests (active attacks, out-of-turn rejection naming whose turn it is, out-of-order attacker allowed + flagged, free-form without an encounter); seeded the previously rng-flaky event-bus test that enforcement would have exposed. Commit d3e38ab.",
+      "created_at": "2026-12-08T20:36:27.604537966Z"
+    }
+  ]
 }
