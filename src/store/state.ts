@@ -82,6 +82,7 @@ export interface CampaignState {
   createdAt: string;
   turn: number; // next turn number
   act: number;
+  scenarioId: string | null; // content/scenarios/<id> when a script is attached
   character: CharacterSheet | null;
   entities: Record<string, Entity>;
   encounter: Encounter | null;
@@ -100,6 +101,7 @@ export function newState(campaignName: string): CampaignState {
     createdAt: new Date().toISOString(),
     turn: 1,
     act: 1,
+    scenarioId: null,
     character: null,
     entities: {},
     encounter: null,
@@ -129,6 +131,7 @@ export function migrate(state: CampaignState): CampaignState {
   state.encounter ??= null;
   state.summaryUpTo ??= 0;
   state.memories ??= [];
+  state.scenarioId ??= null;
   if (state.character) {
     state.character.inventory ??= [];
     state.character.gold ??= 0;

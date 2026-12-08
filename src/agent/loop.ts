@@ -8,6 +8,7 @@ import type { Tool } from "../tools/index.js";
 import type { ToolContext } from "../tools/index.js";
 import { recordTurn, type CampaignState } from "../store/state.js";
 import { maybeSummarize, retrieveMemories } from "./memory.js";
+import { loadScenario, scenarioBlock } from "../content/scenario.js";
 
 export const MAX_TOOL_ROUNDS = 10;
 
@@ -46,6 +47,20 @@ export function stateExcerpt(state: CampaignState): string {
     const order = enc.order.map((o) => o.name).join(" → ");
     const active = enc.order[enc.activeIndex]?.name;
     lines.push(`- Encounter: round ${enc.order.length ? enc.round : 1}, order ${order}; it is ${active}'s turn`);
+    let activeHp0 = false;
+    if (active) {
+      if (state.character && active === state.character.name) {
+        activeHp0 = state.character.hp.current === 0;
+      } else {
+        const e = state.entities[
+          active.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+        ];
+        activeHp0 = e?.hp?.current === 0;
+      }
+    }
+    if (active && activeHp0) {
+      lines.push(`- ${active} is at 0 HP: roll death_save for them NOW, before anything else`);
+    }
     for (const [name, tally] of Object.entries(enc.deathSaves)) {
       lines.push(`- Death saves — ${name}: ${tally.successes} success(es), ${tally.failures} failure(s)`);
     }
@@ -66,10 +81,19 @@ export async function runTurn(
   playerInput: string,
 ): Promise<TurnOutcome> {
   const state = ctx.state;
+  let scenarioText = "";
+  if (state.scenarioId) {
+    try {
+      scenarioText = scenarioBlock(await loadScenario(state.scenarioId), state.act);
+    } catch {
+      scenarioText = ""; // scenario file missing — run freeform
+    }
+  }
   const messages = assembleMessages(
     state.transcript.map((t) => ({ player: t.player, warden: t.warden })),
     state.summary,
     stateExcerpt(state),
+    scenarioText,
     retrieveMemories(state, playerInput),
     playerInput,
   );

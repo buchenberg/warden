@@ -1,0 +1,54 @@
+id: hollow-bounty
+title: The Hollow Bounty
+premise: >
+  A 150-silver bounty brings a lone hunter to the flooded moors around Ford's
+  Crossing: find "Hollow" Maddock, wanted for burning a widow's barn with her
+  inside and for three missing salt-caravan men.
+opening: >
+  Ford's Crossing at dusk. Rain has washed the salt road to gruel, and the
+  bounty paper in the hunter's pocket is the only dry thing for miles. The
+  magistrate's clerk said the goblins seen on the moors answer to someone
+  bigger now.
+acts:
+  - title: The Trail
+    goal: Track the goblin scouts to the salt-smugglers' camp in the drowned alders.
+    stakes: >
+      The trail is washing out with the rain. By dawn the camp will move, and
+      the bounty goes cold.
+  - title: The Camp
+    goal: >
+      Infiltrate or storm the camp, and learn where "Hollow" Maddock hides.
+      His goblin warden, Kess, knows the way.
+    stakes: >
+      The camp's watch is paranoid after recent raids; alarm means Maddock
+      will be warned and the barrow sealed.
+  - title: The Hollow
+    goal: >
+      Confront "Hollow" Maddock in the drowned barrow and bring him back to
+      Magistrate Hale — dead or alive, but his fate must be certain.
+    stakes: >
+      The barrow floods at moonrise. Whatever Maddock took from the salt
+      caravans is still down there, and so are the three missing men — or
+      what is left of them.
+npcs:
+  - name: '"Hollow" Maddock'
+    motivation: >
+      Wants to ransom the caravan men before the moors drown the barrow; fears
+      the thing he woke below more than any bounty hunter.
+    statblock: bandit
+  - name: Kess
+    motivation: >
+      Goblin warden and mercenary; loyal to coin, not to Maddock, and can be
+      bought or spared if treated well.
+    statblock: goblin
+  - name: Magistrate Hale
+    motivation: >
+      Wants results before the salt caravan guild pulls its charter; will pay
+      for Maddock's certain fate and ask no questions about the rest.
+endings:
+  - title: Justice, Sort Of
+    condition: Maddock is delivered to Hale, dead or alive, with his fate witnessed and certain.
+  - title: The Hollow Wins
+    condition: Maddock escapes, or the hunter flees the moors without settling the bounty.
+  - title: Down in the Hollow
+    condition: The hunter dies in the barrow; the moors keep them all.

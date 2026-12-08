@@ -1,0 +1,192 @@
+/**
+ * The Ink TUI: narration history, character status footer, and input.
+ * Runs the same agent loop as the REPL — this is presentation only.
+ */
+import React, { useEffect, useState } from "react";
+import { render, Static, Box, Text } from "ink";
+import TextInput from "ink-text-input";
+import { buildTools } from "../tools/entities.js";
+import { newState } from "../store/state.js";
+import { loadCampaign, saveCampaign } from "../store/persist.js";
+import { runTurn } from "../agent/loop.js";
+import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
+
+interface Entry {
+  kind: "player" | "warden" | "dice" | "status" | "system";
+  text: string;
+}
+
+function statusLine(state: ReturnType<typeof newState>): string | null {
+  const c = state.character;
+  if (!c) return null;
+  const parts = [
+    `${c.name} (${c.class} ${c.level})`,
+    `HP ${c.hp.current}/${c.hp.max}`,
+    `AC ${c.ac}`,
+    `${c.gold} gp`,
+  ];
+  if (c.conditions.length) parts.push(c.conditions.join(", "));
+  if (state.encounter) parts.push(`round ${state.encounter.round}`);
+  if (state.scenarioId) parts.push(`act ${state.act}`);
+  return parts.join("  |  ");
+}
+
+function App({
+  state,
+  llm,
+  entries,
+  onSubmit,
+}: {
+  state: ReturnType<typeof newState>;
+  llm: Llm;
+  entries: Entry[];
+  onSubmit: (input: string) => void;
+}) {
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (value: string) => {
+    const v = value.trim();
+    setInput("");
+    if (!v || busy) return;
+    setBusy(true);
+    await onSubmit(v);
+    setBusy(false);
+  };
+
+  useEffect(() => {
+    if (!busy) process.stdout.write("");
+  }, [busy]);
+
+  const status = statusLine(state);
+  return (
+    <>
+      <Static items={entries}>
+        {(entry, i) => (
+          <Box key={i}>
+            {entry.kind === "player" && (
+              <Text color="cyan" bold>
+                {`you> ${entry.text}`}
+              </Text>
+            )}
+            {entry.kind === "warden" && (
+              <Box flexDirection="column">
+                <Text color="magenta" bold>
+                  {"warden>"}
+                </Text>
+                <Text color="magenta">{entry.text}</Text>
+              </Box>
+            )}
+            {entry.kind === "dice" && (
+              <Text color="cyan" dimColor>
+                {entry.text}
+              </Text>
+            )}
+            {entry.kind === "status" && (
+              <Text color="cyan" dimColor>
+                {entry.text}
+              </Text>
+            )}
+            {entry.kind === "system" && (
+              <Text dimColor>{entry.text}</Text>
+            )}
+          </Box>
+        )}
+      </Static>
+      <Box flexDirection="column" borderStyle="round" borderColor="grey" paddingLeft={1} paddingRight={1}>
+        {status && (
+          <Text color="grey" bold>
+            {status}
+          </Text>
+        )}
+        <Box>
+          <Text color="cyan" bold>
+            {busy ? "warden is thinking…" : "you> "}
+          </Text>
+          {!busy && <TextInput value={input} onChange={setInput} onSubmit={submit} />}
+        </Box>
+      </Box>
+    </>
+  );
+}
+
+export async function startTui(opts: {
+  campaign?: string;
+  scenario?: string;
+  mockScript?: string;
+}): Promise<void> {
+  // Ink's TextInput needs raw-mode stdin; fall back to the line REPL when
+  // stdin is not an interactive terminal (piped input, CI, no TTY).
+  if (!process.stdin.isTTY) {
+    console.log("(no interactive terminal — running the line REPL instead of the TUI)");
+    const { startRepl } = await import("../repl.js");
+    return startRepl(opts);
+  }
+  let state: ReturnType<typeof newState>;
+  if (opts.campaign) {
+    try {
+      state = await loadCampaign(opts.campaign);
+    } catch {
+      state = newState(opts.campaign);
+    }
+  } else {
+    state = newState("campaign");
+  }
+  if (opts.scenario) {
+    const { loadScenario } = await import("../content/scenario.js");
+    const scenario = await loadScenario(opts.scenario);
+    if (state.scenarioId !== scenario.id) {
+      state.scenarioId = scenario.id;
+      state.act = 1;
+    }
+  }
+  const tools = buildTools();
+  const llm: Llm = opts.mockScript
+    ? new MockLlm(JSON.parse(opts.mockScript))
+    : new HttpLlm(resolveConfig());
+
+  const initial: Entry[] = [
+    { kind: "system", text: `— The Warden — (${state.campaignName}, turn ${state.turn})` },
+    { kind: "system", text: "type to act; /quit saves and exits" },
+  ];
+
+  const { rerender, unmount } = render(
+    <App state={state} llm={llm} entries={initial} onSubmit={async () => {}} />,
+  );
+
+  let entries = initial;
+  const push = (entry: Entry) => {
+    entries = [...entries, entry];
+    rerender(<App state={state} llm={llm} entries={entries} onSubmit={doSubmit} />);
+  };
+
+  const doSubmit = async (input: string) => {
+    if (input === "/quit") {
+      const file = await saveCampaign(state);
+      push({ kind: "system", text: `saved ${file}` });
+      setTimeout(() => unmount(), 100);
+      process.exit(0);
+    }
+    if (input === "/save") {
+      push({ kind: "system", text: `saved ${await saveCampaign(state)}` });
+      return;
+    }
+    if (input === "/help") {
+      push({ kind: "system", text: "/save, /quit — everything else goes to the Warden" });
+      return;
+    }
+    push({ kind: "player", text: input });
+    const before = state.diceLog.length;
+    try {
+      const outcome = await runTurn(llm, tools, { state }, input);
+      push({ kind: "warden", text: outcome.narration });
+      for (const entry of state.diceLog.slice(before)) {
+        push({ kind: "dice", text: `    [dice] ${entry.expression} (${entry.reason}) → ${entry.total}` });
+      }
+    } catch (err) {
+      push({ kind: "system", text: `error: ${(err as Error).message}` });
+    }
+  };
+
+  rerender(<App state={state} llm={llm} entries={initial} onSubmit={doSubmit} />);
+}

@@ -9,6 +9,7 @@ import { rollDice } from "./index.js";
 import { buildCombatTools } from "./combat.js";
 import { findMonster } from "../content/srd.js";
 import { buildMemoryTools } from "./memory.js";
+import { buildScenarioTools } from "./scenario.js";
 
 function slug(name: string): string {
   return name
@@ -271,6 +272,7 @@ export function buildTools(): Map<string, Tool> {
   for (const tool of [rollDice, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
   for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
   for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
+  for (const [name, tool] of buildScenarioTools()) tools.set(name, tool);
   return tools;
 }
 

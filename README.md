@@ -6,17 +6,21 @@ live in a canonical store the Warden (the DM agent) touches only through tools.
 
 ## Status
 
-Milestone 4 — memory tiers: `add_memory` durable facts (retrieved into context
-each turn), rolling campaign summaries, mid-combat save/load, and an
-authoritative state excerpt the Warden sees every turn. Earlier: REPL + dice,
-character/entity tools, SRD content pack + rules-enforced combat.
+Milestone 5 — scenarios and TUI: a YAML scenario format (acts, goals, stakes,
+NPC motivations and statblocks, endings) with `advance_act` pacing, an Ink
+TUI (`--tui`, falls back to the line REPL without a terminal), and turn-start
+death-save reminders in the state block. Earlier: REPL + dice, character/
+entity tools, SRD content pack + rules-enforced combat, memory tiers.
 See `PLAN.md` for the full design and roadmap.
 
 ## Run
 
 ```bash
 pnpm install
-pnpm start
+pnpm start                      # line REPL
+pnpm start --tui                # Ink TUI (needs an interactive terminal)
+pnpm start --scenario hollow-bounty   # attach a scripted one-shot
+pnpm start --campaign <name>          # load-or-create a named campaign
 ```
 
 The Warden needs an OpenAI-compatible chat API with tool calling. It picks up

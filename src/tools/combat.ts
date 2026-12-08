@@ -140,14 +140,20 @@ const attackTool: Tool = {
       "Resolve one attack completely: to-hit vs AC, crits, damage, and HP are computed and applied " +
       "by the engine. attacker is the player character name (weapon required, e.g. 'longsword') " +
       "or an entity with a statblock (attack name from its block, e.g. 'scimitar'). " +
+      "For a unique creature without a statblock, pass its attack line yourself via toHit, " +
+      "damageDice, damageMod (and range 'melee'/'ranged') — the engine still resolves everything. " +
       "Use this for EVERY attack in combat — do not roll attack or damage dice yourself. " +
       "Narrate exactly what it returns.",
     parameters: {
       type: "object",
       properties: {
         attacker: { type: "string" },
-        weapon: { type: "string", description: "player: weapon name; monster: attack name from the statblock" },
+        weapon: { type: "string", description: "player: weapon name; monster: attack name; unique creature: a short label" },
         target: { type: "string" },
+        toHit: { type: "integer", description: "unique creatures without a statblock: the attack's to-hit bonus" },
+        damageDice: { type: "string", description: "unique creatures without a statblock: damage dice, e.g. '1d8'" },
+        damageMod: { type: "number", description: "unique creatures without a statblock: damage modifier" },
+        range: { type: "string", enum: ["melee", "ranged"], description: "unique creatures without a statblock" },
       },
       required: ["attacker", "weapon", "target"],
     },
@@ -181,21 +187,38 @@ const attackTool: Tool = {
       }
       const monster = e?.statblock ? await findMonster(e.statblock) : undefined;
       const atk = monster?.attacks.find((a) => a.name === weaponName);
-      if (!atk) {
-        return {
-          ok: false,
-          json: {
-            error: e?.statblock
-              ? `statblock '${e.statblock}' has no attack '${weaponName}'; available: ${monster?.attacks.map((a) => a.name).join(", ")}`
-              : `attacker '${attackerName}' is not the player and has no statblock; create it with one`,
-          },
-        };
+      if (atk) {
+        const profile = monsterAttackProfile(atk);
+        toHit = atk.toHit;
+        ({ damageDice, damageMod, melee } = profile);
+        damageType = atk.type;
+        label = `${e!.name}'s ${atk.name}`;
+      } else {
+        // Unique creature without a statblock: caller-supplied attack line.
+        const toHitArg = args.toHit;
+        const diceArg = args.damageDice;
+        const modArg = args.damageMod;
+        if (
+          typeof toHitArg !== "number" ||
+          typeof diceArg !== "string" ||
+          typeof modArg !== "number"
+        ) {
+          return {
+            ok: false,
+            json: {
+              error: e?.statblock
+                ? `statblock '${e.statblock}' has no attack '${weaponName}'; available: ${monster?.attacks.map((a) => a.name).join(", ")}`
+                : `attacker '${attackerName}' has no statblock; pass the attack line: toHit, damageDice, damageMod (+ range), or create the entity with a statblock`,
+            },
+          };
+        }
+        toHit = toHitArg;
+        damageDice = diceArg;
+        damageMod = modArg;
+        melee = args.range === "ranged" ? false : true;
+        damageType = "damage";
+        label = `${e?.name ?? attackerName}'s ${weaponName}`;
       }
-      const profile = monsterAttackProfile(atk);
-      toHit = atk.toHit;
-      ({ damageDice, damageMod, melee } = profile);
-      damageType = atk.type;
-      label = `${e!.name}'s ${atk.name}`;
     }
 
     let target: ResolvedTarget & { sheet?: CharacterSheet; entity?: Entity };

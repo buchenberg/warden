@@ -65,7 +65,11 @@ function makeLineReader(input: NodeJS.ReadableStream) {
   };
 }
 
-export async function startRepl(opts: { campaign?: string; mockScript?: string }): Promise<void> {
+export async function startRepl(opts: {
+  campaign?: string;
+  scenario?: string;
+  mockScript?: string;
+}): Promise<void> {
   let state: ReturnType<typeof newState>;
   if (opts.campaign) {
     try {
@@ -76,6 +80,15 @@ export async function startRepl(opts: { campaign?: string; mockScript?: string }
     }
   } else {
     state = newState("campaign");
+  }
+  if (opts.scenario) {
+    const { loadScenario } = await import("./content/scenario.js");
+    const scenario = await loadScenario(opts.scenario);
+    if (state.scenarioId !== scenario.id) {
+      state.scenarioId = scenario.id;
+      state.act = 1;
+      console.log(system(`scenario: ${scenario.title} — ${scenario.premise.trim()}`));
+    }
   }
   const tools = buildTools();
   let llm: Llm;
