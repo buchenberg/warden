@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.294426030Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.294426030Z",
-  "labels": ["cleanup"]
+  "updated_at": "2026-12-08T20:39:54.700778332Z",
+  "labels": ["cleanup"],
+  "comments": [
+    {
+      "id": "dbaf02c8-d245-4975-901b-f768ffd33e91",
+      "author": "greg",
+      "text": "Verified: 137 tests green, tsc clean. Engine no longer imports content (structural WeaponProfile/MonsterAttackProfile); rules_lookup extracted to tools/rules.ts and registered via buildRulesTools; ensureCombatStats() makes the resolveTarget write explicit; parseExpression tautology removed; dead makeSeededRng re-export/findSpell/STANDARD_ARRAY gone; fact auto-ids collision-safe with a regression test. Commit 042e393.",
+      "created_at": "2026-12-08T20:39:54.700777540Z"
+    }
+  ]
 }
