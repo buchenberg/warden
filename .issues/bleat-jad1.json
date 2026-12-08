@@ -1,0 +1,11 @@
+{
+  "id": "bleat-jad1",
+  "title": "Web gateway + browser client (phase 1: single player)",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "task",
+  "created_at": "2026-12-08T21:19:19.654707885Z",
+  "created_by": "greg",
+  "updated_at": "2026-12-08T21:19:19.654707885Z",
+  "labels": ["feature"]
+}
