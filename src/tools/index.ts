@@ -27,12 +27,12 @@ export interface ToolResult {
 export interface ToolContext {
   state: CampaignState;
   /** Present when a session is attached; tools emit domain events here. */
-  events?: EventBus;
+  events?: EventBus | undefined;
   /**
    * Random source for every roll a tool makes (injectable for reproducible
    * tests and sessions). Defaults to Math.random.
    */
-  rng?: Rng;
+  rng?: Rng | undefined;
 }
 
 export interface Tool {

@@ -2,7 +2,7 @@
  * The Ink TUI: narration history, character status footer, and input.
  * Runs the same agent loop as the REPL — this is presentation only.
  */
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { render, Static, Box, Text } from "ink";
 import TextInput from "ink-text-input";
 import { buildTools } from "../tools/entities.js";
@@ -100,11 +100,11 @@ function App({
 }
 
 export async function startTui(opts: {
-  campaign?: string;
-  scenario?: string;
-  mockScript?: string;
-  resume?: boolean;
-  events?: EventBus;
+  campaign?: string | undefined;
+  scenario?: string | undefined;
+  mockScript?: string | undefined;
+  resume?: boolean | undefined;
+  events?: EventBus | undefined;
 }): Promise<void> {
   // Ink's TextInput needs raw-mode stdin; fall back to the line REPL when
   // stdin is not an interactive terminal (piped input, CI, no TTY).

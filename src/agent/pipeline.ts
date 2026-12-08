@@ -41,9 +41,9 @@ export interface TurnContext {
    * read this instead of re-deriving "state.turn - 1", which silently
    * misreports when the recorder has not run.
    */
-  turnNumber?: number;
+  turnNumber?: number | undefined;
   /** The session's event bus, when one is attached; middleware emits here. */
-  events?: EventBus;
+  events?: EventBus | undefined;
 }
 
 /**

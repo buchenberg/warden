@@ -33,10 +33,10 @@ export function proficiencyBonus(level: number): number {
 export interface SheetInput {
   name: string;
   class: string;
-  level?: number;
+  level?: number | undefined;
   abilities: Record<string, number>;
-  hpMax?: number;
-  ac?: number;
+  hpMax?: number | undefined;
+  ac?: number | undefined;
 }
 
 /** Validate input and build a level-1 sheet with derived stats filled in. */

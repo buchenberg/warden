@@ -54,11 +54,11 @@ function makeLineReader(input: NodeJS.ReadableStream) {
 }
 
 export async function startRepl(opts: {
-  campaign?: string;
-  scenario?: string;
-  mockScript?: string;
-  resume?: boolean;
-  events?: EventBus;
+  campaign?: string | undefined;
+  scenario?: string | undefined;
+  mockScript?: string | undefined;
+  resume?: boolean | undefined;
+  events?: EventBus | undefined;
 }): Promise<void> {
   const store: CampaignStore = resolveStore();
   const boot = await bootstrapSession(opts, store);

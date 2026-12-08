@@ -3,7 +3,7 @@ import { abilityModifier, applyHpDelta, createSheet, proficiencyBonus } from "..
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
-import { migrate, newState } from "../src/store/state.js";
+import { migrate, newState, type LegacySave } from "../src/store/state.js";
 
 describe("character engine", () => {
   it("derives level-1 stats from the standard array", () => {
@@ -138,11 +138,12 @@ describe("entity tools via the agent loop", () => {
   });
 
   it("migrates old saves missing newer fields", () => {
-    const old = newState("old") as unknown as Record<string, unknown>;
+    const old: LegacySave = {
+      ...newState("old"),
+      character: { name: "K", class: "fighter", level: 1, abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, hp: { current: 10, max: 10 }, ac: 10, proficiencyBonus: 2 },
+    };
     delete old.entities;
-    const sheet = { name: "K", class: "fighter", level: 1, abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, hp: { current: 10, max: 10 }, ac: 10, proficiencyBonus: 2 };
-    old.character = sheet;
-    const migrated = migrate(old as never);
+    const migrated = migrate(old);
     expect(migrated.entities).toEqual({});
     expect(migrated.character?.inventory).toEqual([]);
     expect(migrated.character?.gold).toBe(0);

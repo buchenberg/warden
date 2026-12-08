@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeSeededRng, rollExpression } from "../src/engine/dice.js";
+import { makeSeededRng } from "../src/engine/dice.js";
 import {
   characterAttackProfile,
   resolveAttack,
@@ -8,7 +8,7 @@ import {
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
-import { migrate, newState } from "../src/store/state.js";
+import { migrate, newState, type LegacySave } from "../src/store/state.js";
 import { EventBus } from "../src/events/bus.js";
 import { setCharacterDirect, registerEntityDirect } from "./helpers.js";
 
@@ -285,19 +285,21 @@ describe("combatant identity (bleat-fsc4)", () => {
   });
 
   it("migrate fills missing combatant ids for pre-id saves", () => {
-    const state = newState("old-encounter");
-    setCharacterDirect(state, { name: "Kael", class: "fighter" });
-    state.encounter = {
-      round: 2,
-      // pre-id shape: display names only
-      order: [
-        { name: "Kael", initiative: 14, isPlayer: true },
-        { name: "Goblin One", initiative: 11, isPlayer: false },
-      ],
-      activeIndex: 1,
-      deathSaves: { "goblin-1": { successes: 1, failures: 0 } },
-    } as never;
-    const migrated = migrate(state);
+    const legacy: LegacySave = {
+      ...newState("old-encounter"),
+      character: { name: "Kael", class: "fighter", level: 1, abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, hp: { current: 11, max: 11 }, ac: 12, proficiencyBonus: 2 },
+      encounter: {
+        round: 2,
+        // pre-id shape: display names only
+        order: [
+          { name: "Kael", initiative: 14, isPlayer: true },
+          { name: "Goblin One", initiative: 11, isPlayer: false },
+        ],
+        activeIndex: 1,
+        deathSaves: { "goblin-1": { successes: 1, failures: 0 } },
+      },
+    };
+    const migrated = migrate(legacy);
     expect(migrated.encounter?.order[0]?.id).toBe("Kael");
     expect(migrated.encounter?.order[1]?.id).toBe("goblin-one");
   });

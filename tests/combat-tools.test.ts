@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildTools } from "../src/tools/entities.js";
-import { ToolError } from "../src/tools/errors.js";
 import { newState } from "../src/store/state.js";
 import { makeSeededRng } from "../src/engine/dice.js";
 import { createSheet } from "../src/engine/character.js";

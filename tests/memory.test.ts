@@ -3,7 +3,7 @@ import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
 import { newState, migrate } from "../src/store/state.js";
-import { retrieveMemories, maybeSummarize, SUMMARY_THRESHOLD } from "../src/agent/memory.js";
+import { retrieveMemories, SUMMARY_THRESHOLD } from "../src/agent/memory.js";
 import { KEEP_RECENT_TURNS } from "../src/agent/llm.js";
 import { loadCampaign, saveCampaign } from "../src/store/persist.js";
 import { mkdtemp } from "node:fs/promises";
@@ -140,7 +140,7 @@ describe("mid-combat reload", () => {
   });
 
   it("migrates saves missing summaryUpTo", () => {
-    const state = migrate(newState("old") as never);
+    const state = migrate(newState("old"));
     expect(state.summaryUpTo).toBe(0);
   });
 });

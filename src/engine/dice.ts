@@ -60,7 +60,9 @@ export function parseExpression(expr: string): ParsedTerm[] {
         if (n < 1 || n > count) throw new Error(`keep count out of range in: ${part}`);
         keep = { n, highest: g.keep.startsWith("kh") };
       }
-      return { kind: "dice" as const, sign, count, sides, keep };
+      return keep
+        ? { kind: "dice" as const, sign, count, sides, keep }
+        : { kind: "dice" as const, sign, count, sides };
     }
     const flat = parseInt(body, 10);
     if (Number.isNaN(flat)) throw new Error(`unparseable term: ${part}`);

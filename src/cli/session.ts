@@ -12,10 +12,10 @@ import { nextCampaignName, pickCampaign } from "./campaign-picker.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
 
 export interface SessionOptions {
-  campaign?: string;
-  scenario?: string;
-  mockScript?: string;
-  resume?: boolean;
+  campaign?: string | undefined;
+  scenario?: string | undefined;
+  mockScript?: string | undefined;
+  resume?: boolean | undefined;
 }
 
 export interface BootstrappedSession {

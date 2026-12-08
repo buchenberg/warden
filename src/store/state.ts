@@ -8,7 +8,7 @@ import { slugify } from "./lookup.js";
 export interface Item {
   name: string;
   qty: number;
-  description?: string;
+  description?: string | undefined;
 }
 
 export interface CharacterSheet {
@@ -30,9 +30,9 @@ export interface Entity {
   name: string;
   kind: "npc" | "creature" | "object" | "place";
   description: string;
-  hp?: { current: number; max: number };
-  ac?: number;
-  statblock?: string; // SRD monster id, e.g. "goblin"
+  hp?: { current: number; max: number } | undefined;
+  ac?: number | undefined;
+  statblock?: string | undefined; // SRD monster id, e.g. "goblin"
   notes: Record<string, string>;
 }
 
@@ -135,8 +135,25 @@ export function recordTurn(
   return number;
 }
 
+/**
+ * A save document as an older warden may have written it: sections may be
+ * absent and nested shapes may predate newer fields — exactly what migrate()
+ * fills in. Current CampaignState shapes are assignable to it, so normal
+ * saves pass through unchanged.
+ */
+export interface LegacySave extends Partial<Omit<CampaignState, "character" | "encounter">> {
+  character?: Partial<CharacterSheet> | null;
+  encounter?: LegacyEncounter | null;
+}
+
+/** Pre-id encounters stored display names only; migrate assigns ids. */
+export interface LegacyEncounter extends Omit<Encounter, "order" | "deathSaves"> {
+  order: (Omit<Combatant, "id"> & { id?: string | undefined })[];
+  deathSaves?: Record<string, { successes: number; failures: number }> | undefined;
+}
+
 /** Fill in fields missing from older save files. */
-export function migrate(state: CampaignState): CampaignState {
+export function migrate(state: LegacySave): CampaignState {
   state.entities ??= {};
   state.encounter ??= null;
   state.summaryUpTo ??= 0;
@@ -150,11 +167,12 @@ export function migrate(state: CampaignState): CampaignState {
   // Pre-id combatants (encounter.order stored display names only): the
   // player's identity is the character name; an entity's is its slug id.
   if (state.encounter) {
+    state.encounter.deathSaves ??= {};
     for (const c of state.encounter.order) {
-      if (!c.id) {
-        c.id = c.isPlayer ? (state.character?.name ?? c.name) : slugify(c.name);
-      }
+      c.id ??= c.isPlayer ? (state.character?.name ?? c.name) : slugify(c.name);
     }
   }
-  return state;
+  // Every field has been defaulted above; the one cast is the function's
+  // contract with its callers.
+  return state as unknown as CampaignState;
 }

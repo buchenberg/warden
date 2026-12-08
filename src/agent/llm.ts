@@ -38,9 +38,9 @@ export interface LlmConfig {
   baseUrl: string;
   model: string;
   /** Request timeout in ms (default 120s); a hung provider can no longer hang the turn. */
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
   /** Base backoff for 429 retries in ms; doubles each retry (default 1s). Injectable for tests. */
-  backoffMs?: number;
+  backoffMs?: number | undefined;
 }
 
 /** Requests hard-fail after this long instead of hanging the turn. */
@@ -72,13 +72,10 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
       "No API key found. Set WARDEN_API_KEY, or export DEEPSEEK_API_KEY / OPENROUTER_API_KEY.",
     );
   }
+  const cfg: LlmConfig = { apiKey, baseUrl, model };
   const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : undefined;
-  return {
-    apiKey,
-    baseUrl,
-    model,
-    ...(Number.isFinite(timeoutMs) ? { timeoutMs } : {}),
-  };
+  if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
+  return cfg;
 }
 
 /** Real client against an OpenAI-compatible /chat/completions endpoint. */

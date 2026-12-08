@@ -131,7 +131,7 @@ interface WardenSpell {
   concentration: boolean;
   classes: string;
   description: string;
-  higherLevel?: string;
+  higherLevel?: string | undefined;
 }
 
 interface WardenMagicItem {
@@ -248,7 +248,7 @@ export function mapSpell(s: O5eSpell): WardenSpell {
     concentration: !!s.concentration,
     classes: (s.dnd_class ?? "").trim(),
     description: shorten(s.desc, 900),
-    higherLevel: s.higher_level ? shorten(s.higher_level, 300) : undefined,
+    higherLevel: s.higher_level ? shorten(s.higher_level || "", 300) : undefined,
   };
 }
 

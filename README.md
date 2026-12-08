@@ -46,29 +46,53 @@ pnpm start --tui                # Ink TUI (needs an interactive terminal)
 pnpm start --resume             # pick a saved campaign to resume
 pnpm start --campaign <name>          # load-or-create a named campaign
 pnpm start --scenario hollow-bounty   # attach a scripted one-shot
+pnpm start --mock '<json>'      # scripted LLM for offline runs (see below)
 ```
 
-Campaigns save to `saves/` (SQLite, one `.db` file per campaign; real-time —
-every turn commits as it finishes). Set `WARDEN_STORE=json` for the original
-flat JSON saves.
+Campaigns save to `saves/` as SQLite — one `.db` file per campaign, committed
+in real time (each turn is durable the moment the Warden finishes speaking).
+Corrupt or unreadable saves abort instead of being overwritten; only a
+missing save starts a fresh campaign. Set `WARDEN_STORE=json` for the
+original flat JSON saves.
 
-The Warden needs an OpenAI-compatible chat API with tool calling. It picks up
-the first of these keys from the environment:
+REPL commands: `/save`, `/load <name>`, `/facts` (durable memories),
+`/summary` (the rolling story summary), `/help`, `/quit`.
+
+The Warden needs an OpenAI-compatible chat API with tool calling. It picks
+the first of these keys from the environment (your own key wins — it gets
+your rate limits, not a shared pool):
 
 | Env var | Default base | Default model |
 |---|---|---|
+| `WARDEN_API_KEY` | `https://api.openai.com/v1` | `gpt-4o-mini` |
 | `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/v1` | `mistralai/mistral-small-3.2-24b-instruct` |
 
-Overrides: `WARDEN_API_BASE`, `WARDEN_MODEL`. Any OpenAI-compatible provider
+Overrides: `WARDEN_API_BASE` (provider base URL), `WARDEN_MODEL`,
+`WARDEN_TIMEOUT_MS` (per-request timeout, default 120s). Rate-limited (429)
+replies retry up to three times with backoff. Any OpenAI-compatible provider
 (Mistral API, OpenRouter, DeepSeek, local llama.cpp/vLLM, …) works.
 
-REPL commands: `/save`, `/load <name>`, `/quit`. Campaigns save as JSON under
-`saves/`.
+### Offline / scripted runs
+
+`--mock` takes a JSON array of scripted replies and never touches the
+network — handy for smoke runs and demos:
+
+```bash
+pnpm start --mock '[
+  { "content": null, "toolCalls": [{ "id": "c1", "name": "roll_dice",
+      "args": "{\"expression\":\"1d20+3\",\"reason\":\"perception check\"}" }] },
+  { "content": "You hear goblins in the reeds.", "toolCalls": [] }
+]'
+```
+
+Scripted runs still use the real engine, tools, and save files — set
+`WARDEN_SAVES_DIR` to keep them away from real campaigns.
 
 ## Develop
 
 ```bash
 pnpm test        # vitest
-pnpm typecheck   # tsc --noEmit
+pnpm typecheck   # tsc --noEmit (src + tests)
+pnpm coverage    # vitest with v8 coverage
 ```

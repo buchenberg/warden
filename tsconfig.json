@@ -8,10 +8,11 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "outDir": "dist",
     "types": [
       "node"
-    ]
+    ],
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true
   },
   "include": [
     "src",

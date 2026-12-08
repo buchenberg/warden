@@ -20,7 +20,7 @@ import { findEntity, slugify } from "../store/lookup.js";
 function combatantTarget(
   state: CampaignState,
   name: string,
-): { sheet?: CharacterSheet; entity?: Entity; name: string } {
+): { sheet?: CharacterSheet | undefined; entity?: Entity | undefined; name: string } {
   const found = findEntity(state, name);
   const target = found.sheet ?? found.entity;
   if (!target) throw new ToolError(`no combatant named '${name}'`, "not_found");
@@ -47,7 +47,8 @@ interface ResolvedTarget {
  */
 async function ensureCombatStats(e: Entity): Promise<void> {
   if (e.ac === undefined && e.statblock) {
-    e.ac = (await findMonster(e.statblock))?.ac;
+    const ac = (await findMonster(e.statblock))?.ac;
+    if (ac !== undefined) e.ac = ac;
   }
   if (!e.hp && e.statblock) {
     const monster = await findMonster(e.statblock);
