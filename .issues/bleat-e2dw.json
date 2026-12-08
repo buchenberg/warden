@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.120494977Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.120494977Z",
-  "labels": ["testing"]
+  "updated_at": "2026-12-08T20:25:25.818365391Z",
+  "labels": ["testing"],
+  "comments": [
+    {
+      "id": "ea66a544-3f47-4dd2-a9e0-9537d87361f0",
+      "author": "greg",
+      "text": "Verified: 112 tests green across 16 files (two consecutive full runs), tsc --noEmit now covers tests. Vacuous formula-restating/seed-hunting combat asserts replaced with pinned golden values via injected rng; new combat-tools error-contract suite, SqliteStore list/projection tests, and piped-stdin REPL integration (incl. /load-missing and TUI non-TTY fallback). /load crash was fixed under bleat-hg87. Not covered: Ink TUI rendering under a real TTY (untestable in CI). Commit b4ba88e.",
+      "created_at": "2026-12-08T20:25:25.818364429Z"
+    }
+  ]
 }
