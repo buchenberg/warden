@@ -6,13 +6,21 @@
   "issue_type": "task",
   "created_at": "2026-12-08T16:59:28.015115987Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T16:59:37.732518759Z",
+  "updated_at": "2026-12-08T17:57:41.749469188Z",
   "dependencies": [
     {
       "created_at": "2026-12-08T16:59:37.732517664Z",
       "created_by": "greg",
       "depends_on_id": "bleat-7b4w",
       "type": "blocks"
+    }
+  ],
+  "comments": [
+    {
+      "id": "3c1f8bad-b0da-46b5-aa51-cfcf94158058",
+      "author": "greg",
+      "text": "Verified live: (1) mid-combat reload — encounter order/round and 0-HP dying state resumed correctly across sessions; (2) rolling summary fired at 12 turns with quality continuity (bounty, stats, context), tracked via summaryUpTo; (3) add_memory live-verified — patron fact recorded at importance 5 with a key, listed via /facts; (4) fixed a live-found gap: the Warden had no visibility of game state — added an authoritative state excerpt to context (HP/conditions/encounter/whose turn) plus prompt hard rules for unconscious and healing. 34 tests green.",
+      "created_at": "2026-12-08T17:57:41.749468539Z"
     }
   ]
 }
