@@ -120,16 +120,24 @@ export class MockLlm implements Llm {
   }
 }
 
-/** Assemble the message list: system prompt, summary, recent transcript, new input. */
+/** Assemble the message list: system prompt, state, summary, durable facts, recent transcript, new input. */
 export function assembleMessages(
   history: { player: string; warden: string }[],
   summary: string,
+  stateBlock: string,
+  memories: string[],
   playerInput: string,
   maxTurns = 8,
 ): ChatMessage[] {
   const messages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }];
+  if (stateBlock.trim()) {
+    messages.push({ role: "system", content: `Current game state (authoritative — your narration must match it):\n${stateBlock}` });
+  }
   if (summary.trim()) {
     messages.push({ role: "system", content: `Story so far:\n${summary}` });
+  }
+  if (memories.length) {
+    messages.push({ role: "system", content: `Durable facts of the campaign:\n${memories.map((f) => `- ${f}`).join("\n")}` });
   }
   for (const t of history.slice(-maxTurns)) {
     messages.push({ role: "user", content: t.player });

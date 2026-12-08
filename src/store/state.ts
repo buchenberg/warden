@@ -90,6 +90,7 @@ export interface CampaignState {
   diceLog: DiceLogEntry[];
   transcript: Turn[];
   summary: string;
+  summaryUpTo: number; // last turn number included in the rolling summary
 }
 
 export function newState(campaignName: string): CampaignState {
@@ -107,6 +108,7 @@ export function newState(campaignName: string): CampaignState {
     diceLog: [],
     transcript: [],
     summary: "",
+    summaryUpTo: 0,
   };
 }
 
@@ -125,6 +127,8 @@ export function recordTurn(
 export function migrate(state: CampaignState): CampaignState {
   state.entities ??= {};
   state.encounter ??= null;
+  state.summaryUpTo ??= 0;
+  state.memories ??= [];
   if (state.character) {
     state.character.inventory ??= [];
     state.character.gold ??= 0;

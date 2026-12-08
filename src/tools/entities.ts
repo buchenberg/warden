@@ -8,6 +8,7 @@ import type { Tool, ToolContext, ToolResult } from "./index.js";
 import { rollDice } from "./index.js";
 import { buildCombatTools } from "./combat.js";
 import { findMonster } from "../content/srd.js";
+import { buildMemoryTools } from "./memory.js";
 
 function slug(name: string): string {
   return name
@@ -264,11 +265,12 @@ const updateEntity: Tool = {
   },
 };
 
-/** Full milestone-3 toolset: dice, entities, combat, rules data. */
+/** Full milestone-4 toolset: dice, entities, combat, rules data, memory. */
 export function buildTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
   for (const tool of [rollDice, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
   for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
+  for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
   return tools;
 }
 

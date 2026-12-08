@@ -17,6 +17,8 @@ import { mechanic, paint, prompt, system, warden } from "./cli/colors.js";
 const HELP = `commands:
   /save          save the campaign
   /load <name>   load a campaign
+  /facts         list durable memories
+  /summary       show the rolling summary
   /quit          save and exit
 anything else is said to the Warden.`;
 
@@ -111,6 +113,16 @@ export async function startRepl(opts: { campaign?: string; mockScript?: string }
     }
     if (input === "/help") {
       console.log(system(HELP));
+      continue;
+    }
+    if (input === "/facts") {
+      for (const m of state.memories) {
+        console.log(mechanic(`    [${m.importance}] ${m.fact}`));
+      }
+      continue;
+    }
+    if (input === "/summary") {
+      console.log(system(state.summary || "(no summary yet — too few turns)"));
       continue;
     }
 
