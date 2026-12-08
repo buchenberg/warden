@@ -11,7 +11,13 @@ const opts = {
   campaign: flag("--campaign"),
   scenario: flag("--scenario"),
   mockScript: flag("--mock"),
+  resume: args.includes("--resume"),
 };
+
+if (opts.resume && opts.campaign) {
+  console.error("use either --campaign <name> or --resume, not both");
+  process.exit(1);
+}
 
 if (args.includes("--tui")) {
   startTui(opts).catch((err) => {

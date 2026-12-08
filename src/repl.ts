@@ -10,6 +10,7 @@ import readline from "node:readline";
 import { buildTools } from "./tools/entities.js";
 import { newState } from "./store/state.js";
 import { resolveStore, type CampaignStore } from "./store/campaign-store.js";
+import { nextCampaignName, pickCampaign } from "./cli/campaign-picker.js";
 import { defaultPipeline } from "./agent/middleware/index.js";
 import { runTurn } from "./agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "./agent/llm.js";
@@ -70,10 +71,20 @@ export async function startRepl(opts: {
   campaign?: string;
   scenario?: string;
   mockScript?: string;
+  resume?: boolean;
 }): Promise<void> {
   const store: CampaignStore = resolveStore();
   let state: ReturnType<typeof newState>;
-  if (opts.campaign) {
+  if (opts.resume) {
+    const picked = await pickCampaign(store);
+    if (picked) {
+      state = await store.load(picked);
+      console.log(system(`resumed '${state.campaignName}' (turn ${state.turn})`));
+    } else {
+      state = newState(await nextCampaignName(store));
+      console.log(system(`new campaign '${state.campaignName}'`));
+    }
+  } else if (opts.campaign) {
     try {
       state = await store.load(opts.campaign);
     } catch {
@@ -81,14 +92,8 @@ export async function startRepl(opts: {
       console.log(system(`no save '${opts.campaign}' — starting a fresh campaign`));
     }
   } else {
-    // Resume the default campaign when one exists — starting fresh here
-    // would silently overwrite it on the first turn commit.
-    try {
-      state = await store.load("campaign");
-      console.log(system(`resumed '${state.campaignName}' (turn ${state.turn})`));
-    } catch {
-      state = newState("campaign");
-    }
+    state = newState(await nextCampaignName(store));
+    console.log(system(`new campaign '${state.campaignName}'`));
   }
   if (opts.scenario) {
     const { loadScenario } = await import("./content/scenario.js");

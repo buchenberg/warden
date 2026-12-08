@@ -10,7 +10,7 @@
  * existing campaigns pick this store up transparently.
  */
 import { existsSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readdir, stat } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import type { CampaignState } from "./state.js";
@@ -86,6 +86,27 @@ export class SqliteStore implements CampaignStore {
     this.db = new DatabaseSync(this.dbPath);
     this.db.exec(SCHEMA);
     return this.db;
+  }
+
+  /** Saved campaigns (.db plus migratable legacy .json), most recently modified first. */
+  async list(): Promise<string[]> {
+    try {
+      const entries = await Promise.all(
+        (await readdir(saveDir()))
+          .filter((f) => f.endsWith(".db") || f.endsWith(".json"))
+          .map(async (f) => ({ name: f.replace(/\.(db|json)$/, ""), file: f, mtime: (await stat(path.join(saveDir(), f))).mtimeMs })),
+      );
+      const seen = new Map<string, { mtime: number }>();
+      for (const e of entries) {
+        const prev = seen.get(e.name);
+        if (!prev || e.mtime > prev.mtime) seen.set(e.name, { mtime: e.mtime });
+      }
+      return [...seen.entries()]
+        .sort((a, b) => b[1].mtime - a[1].mtime)
+        .map(([name]) => name);
+    } catch {
+      return []; // no saves dir yet
+    }
   }
 
   async load(name: string): Promise<CampaignState> {

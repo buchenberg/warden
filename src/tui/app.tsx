@@ -8,6 +8,7 @@ import TextInput from "ink-text-input";
 import { buildTools } from "../tools/entities.js";
 import { newState } from "../store/state.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
+import { nextCampaignName, pickCampaign } from "../cli/campaign-picker.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
 import { runTurn } from "../agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
@@ -115,6 +116,7 @@ export async function startTui(opts: {
   campaign?: string;
   scenario?: string;
   mockScript?: string;
+  resume?: boolean;
 }): Promise<void> {
   // Ink's TextInput needs raw-mode stdin; fall back to the line REPL when
   // stdin is not an interactive terminal (piped input, CI, no TTY).
@@ -125,20 +127,17 @@ export async function startTui(opts: {
   }
   const store: CampaignStore = resolveStore();
   let state: ReturnType<typeof newState>;
-  if (opts.campaign) {
+  if (opts.resume) {
+    const picked = await pickCampaign(store);
+    state = picked ? await store.load(picked) : newState(await nextCampaignName(store));
+  } else if (opts.campaign) {
     try {
       state = await store.load(opts.campaign);
     } catch {
       state = newState(opts.campaign);
     }
   } else {
-    // Resume the default campaign when one exists — starting fresh here
-    // would silently overwrite it on the first turn commit.
-    try {
-      state = await store.load("campaign");
-    } catch {
-      state = newState("campaign");
-    }
+    state = newState(await nextCampaignName(store));
   }
   if (opts.scenario) {
     const { loadScenario } = await import("../content/scenario.js");

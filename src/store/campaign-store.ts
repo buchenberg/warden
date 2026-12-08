@@ -10,6 +10,8 @@ import { SqliteStore } from "./sqlite-store.js";
 export interface CampaignStore {
   /** Load a campaign by name; throws when no save exists. */
   load(name: string): Promise<CampaignState>;
+  /** Names of saved campaigns, most recently played first. */
+  list(): Promise<string[]>;
   /** Write the full campaign snapshot; returns the file written. */
   save(state: CampaignState): Promise<string>;
   /**

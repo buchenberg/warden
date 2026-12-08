@@ -36,11 +36,16 @@ See `PLAN.md` for the full design and roadmap.
 
 ```bash
 pnpm install
-pnpm start                      # line REPL
+pnpm start                      # line REPL, new campaign (auto-named)
 pnpm start --tui                # Ink TUI (needs an interactive terminal)
-pnpm start --scenario hollow-bounty   # attach a scripted one-shot
+pnpm start --resume             # pick a saved campaign to resume
 pnpm start --campaign <name>          # load-or-create a named campaign
+pnpm start --scenario hollow-bounty   # attach a scripted one-shot
 ```
+
+Campaigns save to `saves/` (SQLite, one `.db` file per campaign; real-time —
+every turn commits as it finishes). Set `WARDEN_STORE=json` for the original
+flat JSON saves.
 
 The Warden needs an OpenAI-compatible chat API with tool calling. It picks up
 the first of these keys from the environment:
