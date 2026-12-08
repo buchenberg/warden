@@ -8,6 +8,7 @@ import TextInput from "ink-text-input";
 import { buildTools } from "../tools/entities.js";
 import { newState } from "../store/state.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
+import { CampaignNotFoundError } from "../store/errors.js";
 import { nextCampaignName, pickCampaign } from "../cli/campaign-picker.js";
 import type { EventBus } from "../events/bus.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
@@ -135,7 +136,10 @@ export async function startTui(opts: {
   } else if (opts.campaign) {
     try {
       state = await store.load(opts.campaign);
-    } catch {
+    } catch (err) {
+      // Only a genuinely missing save may become a fresh campaign; a corrupt
+      // save aborts rather than being overwritten.
+      if (!(err instanceof CampaignNotFoundError)) throw err;
       state = newState(opts.campaign);
     }
   } else {

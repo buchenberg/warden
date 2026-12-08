@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { CampaignState } from "./state.js";
 import { migrate } from "./state.js";
+import { CampaignCorruptError, CampaignNotFoundError, CampaignVersionError } from "./errors.js";
 
 const SAVE_DIR = "saves";
 
@@ -22,7 +23,23 @@ export async function saveCampaign(state: CampaignState): Promise<string> {
 
 export async function loadCampaign(name: string): Promise<CampaignState> {
   const file = path.join(saveDir(), `${name}.json`);
-  const raw = JSON.parse(await readFile(file, "utf8")) as CampaignState;
-  if (raw.version !== 1) throw new Error(`unsupported campaign version: ${raw.version}`);
-  return migrate(raw);
+  let text: string;
+  try {
+    text = await readFile(file, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") throw new CampaignNotFoundError(name);
+    throw new CampaignCorruptError(name, (err as Error).message);
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    throw new CampaignCorruptError(name, `invalid JSON (${(err as Error).message})`);
+  }
+  if (typeof raw !== "object" || raw === null) {
+    throw new CampaignCorruptError(name, "save is not a campaign document");
+  }
+  const state = raw as CampaignState;
+  if (state.version !== 1) throw new CampaignVersionError(name, state.version);
+  return migrate(state);
 }

@@ -7,6 +7,7 @@ import { newState, recordTurn } from "../src/store/state.js";
 import { SqliteStore, } from "../src/store/sqlite-store.js";
 import { JsonFileStore } from "../src/store/json-file-store.js";
 import { resolveStore } from "../src/store/campaign-store.js";
+import { CampaignCorruptError, CampaignNotFoundError, CampaignVersionError } from "../src/store/errors.js";
 import { runTurn } from "../src/agent/loop.js";
 import { defaultPipeline } from "../src/agent/middleware/index.js";
 import { MockLlm } from "../src/agent/llm.js";
@@ -74,6 +75,30 @@ describe("sqlite campaign store", () => {
 
   it("load throws when neither db nor legacy json exists", async () => {
     await expect(new SqliteStore().load("missing")).rejects.toThrow();
+  });
+
+  it("load types a missing campaign as CampaignNotFoundError", async () => {
+    await expect(new SqliteStore().load("missing")).rejects.toBeInstanceOf(CampaignNotFoundError);
+    await expect(new JsonFileStore().load("missing")).rejects.toBeInstanceOf(CampaignNotFoundError);
+  });
+
+  it("a corrupt legacy JSON save is a real error, never a fresh start", async () => {
+    // the hg87 trap: a corrupt save must abort, not be silently overwritten
+    await writeFile(path.join(dir, "broken.json"), "{not valid json");
+    await expect(new SqliteStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
+    await expect(new JsonFileStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
+  });
+
+  it("a corrupt database file is a real error", async () => {
+    await writeFile(path.join(dir, "broken.db"), "this is not a sqlite file");
+    await expect(new SqliteStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
+  });
+
+  it("an unsupported save version is a real error", async () => {
+    const state = playedState();
+    const onDisk = { ...state, version: 99 };
+    await writeFile(path.join(dir, "future.json"), JSON.stringify(onDisk));
+    await expect(new SqliteStore().load("future")).rejects.toBeInstanceOf(CampaignVersionError);
   });
 });
 

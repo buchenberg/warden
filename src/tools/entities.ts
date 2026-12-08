@@ -140,6 +140,7 @@ const updateEntity: Tool = {
     },
   },
   async run(args, ctx) {
+    const fail = (error: string): ToolResult => ({ ok: false, json: { error } });
     const name = String(args.name ?? "");
     const state = ctx.state;
     const found = findEntity(state, name);
@@ -151,33 +152,36 @@ const updateEntity: Tool = {
       changes.push(`already registered: ${sheet?.name ?? entity?.name}`);
     }
 
+    // ---------- validate: nothing below mutates state ----------
+    // A tool call either applies every change or none: if the LLM retries a
+    // failed call, re-running it must not double-apply part of it.
+
+    let pendingCreate: Entity | null = null;
     if (!sheet && !entity) {
       const create = args.create as { kind?: string; description?: string; hpMax?: number; ac?: number; statblock?: string } | undefined;
       if (!create?.kind || !create.description) {
-        return { ok: false, json: { error: `no tracked entity '${name}'; pass create:{kind,description} to register it` } };
+        return fail(`no tracked entity '${name}'; pass create:{kind,description} to register it`);
       }
       const kind = create.kind as Entity["kind"];
       if (!["npc", "creature", "object", "place"].includes(kind)) {
-        return { ok: false, json: { error: `invalid kind '${kind}'` } };
+        return fail(`invalid kind '${kind}'`);
       }
-      const hpMax = create.hpMax;
-      const ac = create.ac;
       const statblock = create.statblock?.trim().toLowerCase() || undefined;
       if (statblock && !/^[a-z0-9-]+$/.test(statblock)) {
-        return { ok: false, json: { error: `invalid statblock id '${statblock}'` } };
+        return fail(`invalid statblock id '${statblock}'`);
       }
       // Derive missing stats from the statblock so the Warden never has to.
-      let derivedHp = hpMax && hpMax > 0 ? hpMax : undefined;
-      let derivedAc = ac && ac > 0 ? ac : undefined;
+      let derivedHp = create.hpMax && create.hpMax > 0 ? create.hpMax : undefined;
+      let derivedAc = create.ac && create.ac > 0 ? create.ac : undefined;
       if (statblock) {
         const monster = await findMonster(statblock);
         if (!monster) {
-          return { ok: false, json: { error: `unknown statblock '${statblock}'` } };
+          return fail(`unknown statblock '${statblock}'`);
         }
         derivedHp ??= monster.hp.average;
         derivedAc ??= monster.ac;
       }
-      entity = {
+      pendingCreate = {
         id: slug(name),
         name: name.trim(),
         kind,
@@ -187,52 +191,106 @@ const updateEntity: Tool = {
         statblock,
         notes: {},
       };
-      state.entities[entity.id] = entity;
-      changes.push(`registered ${kind}: ${entity.name}`);
-      if (statblock) changes.push(`statblock ${statblock}: AC ${derivedAc}, HP ${derivedHp}`);
+      entity = pendingCreate; // for validating hp_delta below; inserted only in apply
     }
 
     // HP
     const hpDelta = num(args, "hp_delta");
+    if (hpDelta !== undefined && !Number.isFinite(hpDelta)) {
+      return fail("hp_delta must be a number");
+    }
+    if (hpDelta !== undefined && !sheet && !entity?.hp) {
+      return fail(`entity '${entity?.name ?? name}' has no HP to change; create it with hpMax (or a statblock)`);
+    }
+
+    // Inventory, gold, conditions (character only)
+    const addItems = (args.add_items as Item[] | undefined) ?? [];
+    const removeItems = (args.remove_items as Item[] | undefined) ?? [];
+    const goldDelta = num(args, "gold_delta");
+    const addConditions = (args.add_conditions as string[] | undefined) ?? [];
+    const removeConditions = (args.remove_conditions as string[] | undefined) ?? [];
+    const characterOnly =
+      addItems.length > 0 || removeItems.length > 0 || goldDelta !== undefined ||
+      addConditions.length > 0 || removeConditions.length > 0;
+    if (!sheet && characterOnly) {
+      return fail(`inventory, gold, and conditions only apply to the player character, not '${entity?.name ?? name}'`);
+    }
+    if (!entity && args.set_notes) {
+      return fail(`set_notes only applies to tracked entities, not the player character '${sheet?.name ?? name}'`);
+    }
+    if (sheet) {
+      if (goldDelta !== undefined && !Number.isFinite(goldDelta)) {
+        return fail("gold_delta must be a number");
+      }
+      for (const raw of addItems) {
+        if (!String(raw?.name ?? "").trim()) return fail("add_items requires name");
+      }
+      // Removals are checked against the current inventory, cumulatively
+      // within this call, so a failed call cannot leave partial changes.
+      const plannedRemovals = new Map<string, number>();
+      for (const raw of removeItems) {
+        const itemName = String(raw?.name ?? "").trim();
+        const qty = Math.max(1, Math.floor(Number(raw.qty ?? 1)));
+        const existing = sheet.inventory.find((i) => i.name.toLowerCase() === itemName.toLowerCase());
+        if (!existing) return fail(`no item '${itemName}' to remove`);
+        const alreadyPlanned = plannedRemovals.get(itemName.toLowerCase()) ?? 0;
+        if (existing.qty < alreadyPlanned + qty) {
+          return fail(`only ${existing.qty}× ${itemName} to remove`);
+        }
+        plannedRemovals.set(itemName.toLowerCase(), alreadyPlanned + qty);
+      }
+    }
+
+    if (
+      changes.length === 0 && !pendingCreate &&
+      hpDelta === undefined && !characterOnly && !args.set_notes
+    ) {
+      return fail("no changes given: provide hp_delta, items, gold, conditions, or set_notes");
+    }
+
+    // ---------- apply: no failures past this point ----------
+    if (pendingCreate) {
+      state.entities[pendingCreate.id] = pendingCreate;
+      changes.push(`registered ${pendingCreate.kind}: ${pendingCreate.name}`);
+      if (pendingCreate.statblock) {
+        changes.push(`statblock ${pendingCreate.statblock}: AC ${pendingCreate.ac}, HP ${pendingCreate.hp?.max}`);
+      }
+    }
+
     if (hpDelta !== undefined) {
       if (sheet) {
         const r = applyHpDelta(sheet, hpDelta);
         changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${r.current}/${r.max}${r.dead ? " (unconscious/dying — narrate it)" : ""}`);
-      } else if (entity) {
-        if (!entity.hp) return { ok: false, json: { error: `entity '${entity.name}' has no HP to change; create it with hpMax` } };
+      } else if (entity?.hp) {
         const current = Math.max(0, Math.min(entity.hp.max, entity.hp.current + hpDelta));
         changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${current}/${entity.hp.max}${current === 0 ? " (down)" : ""}`);
         entity.hp.current = current;
       }
     }
 
-    // Inventory (character only)
     if (sheet) {
-      for (const raw of (args.add_items as Item[] | undefined) ?? []) {
+      for (const raw of addItems) {
         const itemName = String(raw?.name ?? "").trim();
-        if (!itemName) return { ok: false, json: { error: "add_items requires name" } };
         const qty = Math.max(1, Math.floor(Number(raw.qty ?? 1)));
         const existing = sheet.inventory.find((i) => i.name.toLowerCase() === itemName.toLowerCase());
         if (existing) existing.qty += qty;
         else sheet.inventory.push({ name: itemName, qty, description: raw.description });
         changes.push(`gained ${qty}× ${itemName}`);
       }
-      for (const raw of (args.remove_items as Item[] | undefined) ?? []) {
+      for (const raw of removeItems) {
         const itemName = String(raw?.name ?? "").trim();
         const qty = Math.max(1, Math.floor(Number(raw.qty ?? 1)));
         const existing = sheet.inventory.find((i) => i.name.toLowerCase() === itemName.toLowerCase());
-        if (!existing) return { ok: false, json: { error: `no item '${itemName}' to remove` } };
-        if (existing.qty < qty) return { ok: false, json: { error: `only ${existing.qty}× ${itemName} to remove` } };
+        if (!existing || existing.qty < qty) continue; // validated above
         existing.qty -= qty;
         if (existing.qty === 0) sheet.inventory = sheet.inventory.filter((i) => i !== existing);
         changes.push(`lost ${qty}× ${itemName}`);
       }
-      const goldDelta = num(args, "gold_delta");
       if (goldDelta !== undefined) {
         sheet.gold = Math.max(0, Math.round(sheet.gold + goldDelta));
         changes.push(`gold → ${sheet.gold}`);
       }
-      for (const c of (args.add_conditions as string[] | undefined) ?? []) {
+      for (const c of addConditions) {
         const cond = String(c).trim().toLowerCase();
         if (!cond) continue;
         if (!sheet.conditions.includes(cond)) {
@@ -240,7 +298,7 @@ const updateEntity: Tool = {
           changes.push(`condition: ${cond}`);
         }
       }
-      for (const c of (args.remove_conditions as string[] | undefined) ?? []) {
+      for (const c of removeConditions) {
         const cond = String(c).trim().toLowerCase();
         sheet.conditions = sheet.conditions.filter((x) => x !== cond);
         changes.push(`condition cleared: ${cond}`);
@@ -256,9 +314,6 @@ const updateEntity: Tool = {
       }
     }
 
-    if (changes.length === 0) {
-      return { ok: false, json: { error: "no changes given: provide hp_delta, items, gold, conditions, or set_notes" } };
-    }
     return {
       ok: true,
       json: { name: sheet?.name ?? entity?.name, changes, character: sheet, entity },

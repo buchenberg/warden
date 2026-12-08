@@ -8,7 +8,11 @@ import { JsonFileStore } from "./json-file-store.js";
 import { SqliteStore } from "./sqlite-store.js";
 
 export interface CampaignStore {
-  /** Load a campaign by name; throws when no save exists. */
+  /**
+   * Load a campaign by name. Throws CampaignNotFoundError only when no save
+   * exists; any other throw means the save is present but unreadable, and
+   * callers must abort rather than start fresh (which would overwrite it).
+   */
   load(name: string): Promise<CampaignState>;
   /** Names of saved campaigns, most recently played first. */
   list(): Promise<string[]>;

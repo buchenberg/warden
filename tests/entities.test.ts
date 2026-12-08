@@ -137,3 +137,64 @@ describe("entity tools via the agent loop", () => {
     expect(migrated.character?.gold).toBe(0);
   });
 });
+
+describe("update_entity atomicity (validate before mutate)", () => {
+  const makeState = () => {
+    const state = newState("atomic");
+    state.character = createSheet({
+      name: "Kael",
+      class: "fighter",
+      abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    });
+    state.character.inventory.push({ name: "rope", qty: 1 });
+    return state;
+  };
+  const updateEntity = () => buildTools().get("update_entity")!;
+
+  it("applies nothing when any part of the call is invalid", async () => {
+    const state = makeState();
+    const result = await updateEntity().run(
+      { name: "Kael", hp_delta: -4, remove_items: [{ name: "torch" }] },
+      { state },
+    );
+    expect(result.ok).toBe(false);
+    // the damage must NOT have been applied before the item check failed
+    expect(state.character?.hp.current).toBe(11);
+    expect(state.character?.inventory).toHaveLength(1);
+  });
+
+  it("does not register an entity when a later change in the same call fails", async () => {
+    const state = makeState();
+    const result = await updateEntity().run(
+      { name: "barkeep", create: { kind: "npc", description: "innkeeper" }, hp_delta: -2 },
+      { state },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.json).toMatchObject({ error: /no HP to change/ });
+    expect(state.entities["barkeep"]).toBeUndefined();
+  });
+
+  it("validates cumulative removals within one call", async () => {
+    const state = makeState();
+    const result = await updateEntity().run(
+      { name: "Kael", remove_items: [{ name: "rope", qty: 1 }, { name: "rope", qty: 1 }] },
+      { state },
+    );
+    expect(result.ok).toBe(false);
+    expect(state.character?.inventory[0]?.qty).toBe(1);
+  });
+
+  it("rejects character-only changes aimed at an entity", async () => {
+    const state = makeState();
+    state.entities["goblin"] = {
+      id: "goblin", name: "goblin", kind: "creature", description: "scavenger",
+      hp: { current: 7, max: 7 }, ac: 15, notes: {},
+    };
+    const result = await updateEntity().run(
+      { name: "goblin", add_items: [{ name: "sword" }] },
+      { state },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.json).toMatchObject({ error: /only apply to the player character/ });
+  });
+});

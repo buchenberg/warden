@@ -16,6 +16,7 @@ import path from "node:path";
 import type { CampaignState } from "./state.js";
 import { migrate } from "./state.js";
 import type { CampaignStore } from "./campaign-store.js";
+import { CampaignCorruptError, CampaignVersionError } from "./errors.js";
 
 const SAVE_DIR = "saves";
 
@@ -113,20 +114,34 @@ export class SqliteStore implements CampaignStore {
     const file = this.fileFor(name);
     if (!existsSync(file)) {
       // First run since the sqlite store shipped: migrate the legacy JSON
-      // save if one exists, otherwise report "no save" to the caller.
+      // save if one exists, otherwise report "no save" (typed) to the caller.
       const { loadCampaign } = await import("./persist.js");
-      const state = await loadCampaign(name); // throws when no JSON save either
+      const state = await loadCampaign(name); // typed: not-found vs corrupt
       await this.save(state);
       return state;
     }
-    const db = this.open(name);
+    let db: DatabaseSync;
+    try {
+      db = this.open(name);
+    } catch (err) {
+      throw new CampaignCorruptError(name, (err as Error).message);
+    }
     const row = db
       .prepare("SELECT state_json FROM campaign WHERE id = 1")
       .get() as { state_json: string } | undefined;
-    if (!row) throw new Error(`campaign '${name}' has no state snapshot`);
-    const raw = JSON.parse(row.state_json) as CampaignState;
-    if (raw.version !== 1) throw new Error(`unsupported campaign version: ${raw.version}`);
-    return migrate(raw);
+    if (!row) throw new CampaignCorruptError(name, "database has no state snapshot");
+    let raw: unknown;
+    try {
+      raw = JSON.parse(row.state_json);
+    } catch (err) {
+      throw new CampaignCorruptError(name, `snapshot is invalid JSON (${(err as Error).message})`);
+    }
+    if (typeof raw !== "object" || raw === null) {
+      throw new CampaignCorruptError(name, "snapshot is not a campaign document");
+    }
+    const state = raw as CampaignState;
+    if (state.version !== 1) throw new CampaignVersionError(name, state.version);
+    return migrate(state);
   }
 
   async save(state: CampaignState): Promise<string> {
