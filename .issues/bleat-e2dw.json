@@ -1,0 +1,11 @@
+{
+  "id": "bleat-e2dw",
+  "title": "Test honesty pass: typecheck tests, fixed-seed asserts, cover combat tools/stores/REPL",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "task",
+  "created_at": "2026-12-08T20:14:33.120494977Z",
+  "created_by": "greg",
+  "updated_at": "2026-12-08T20:14:33.120494977Z",
+  "labels": ["testing"]
+}
