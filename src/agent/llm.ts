@@ -1,0 +1,124 @@
+/**
+ * Thin OpenAI-compatible chat client (works with OpenRouter, DeepSeek, and
+ * similar providers). Tool calling is the core of the harness.
+ */
+import { SYSTEM_PROMPT } from "./prompt.js";
+
+export interface ChatMessage {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string | null;
+  tool_calls?: { id: string; type: "function"; function: { name: string; arguments: string } }[];
+  tool_call_id?: string;
+}
+
+export interface Llm {
+  /** One API call: may return content, tool calls, or both. */
+  chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply>;
+}
+
+export interface ToolSchema {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+}
+
+export interface LlmReply {
+  content: string | null;
+  toolCalls: { id: string; name: string; args: string }[];
+}
+
+export interface LlmConfig {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+}
+
+export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
+  const apiKey = env.WARDEN_API_KEY ?? env.OPENROUTER_API_KEY ?? env.DEEPSEEK_API_KEY ?? "";
+  const baseUrl =
+    env.WARDEN_API_BASE ??
+    (env.WARDEN_API_KEY
+      ? "https://api.openai.com/v1"
+      : env.OPENROUTER_API_KEY
+        ? "https://openrouter.ai/api/v1"
+        : "https://api.deepseek.com/v1");
+  const model = env.WARDEN_MODEL ?? (baseUrl.includes("deepseek") ? "deepseek-chat" : "mistralai/mistral-small-3.2-24b-instruct");
+  if (!apiKey) {
+    throw new Error("No API key found. Set WARDEN_API_KEY (or OPENROUTER_API_KEY / DEEPSEEK_API_KEY).");
+  }
+  return { apiKey, baseUrl, model };
+}
+
+/** Real client against an OpenAI-compatible /chat/completions endpoint. */
+export class HttpLlm implements Llm {
+  constructor(private cfg: LlmConfig) {}
+
+  async chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply> {
+    const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${this.cfg.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: this.cfg.model,
+        messages,
+        tools: tools.map((t) => ({
+          type: "function",
+          function: { name: t.name, description: t.description, parameters: t.parameters },
+        })),
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`LLM request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+    }
+    const data = (await res.json()) as {
+      choices: { message: { content: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[];
+    };
+    const msg = data.choices[0]?.message;
+    if (!msg) throw new Error("LLM returned no message");
+    return {
+      content: msg.content,
+      toolCalls: (msg.tool_calls ?? []).map((tc) => ({
+        id: tc.id,
+        name: tc.function.name,
+        args: tc.function.arguments,
+      })),
+    };
+  }
+}
+
+/**
+ * Scripted mock for tests and offline smoke runs: replays a fixed sequence of
+ * replies (each optionally containing tool calls) in order.
+ */
+export class MockLlm implements Llm {
+  private i = 0;
+  constructor(private script: LlmReply[]) {}
+
+  async chat(_messages: ChatMessage[], _tools: ToolSchema[]): Promise<LlmReply> {
+    const reply = this.script[this.i];
+    if (!reply) throw new Error(`MockLlm script exhausted after ${this.i} replies`);
+    this.i++;
+    return reply;
+  }
+}
+
+/** Assemble the message list: system prompt, summary, recent transcript, new input. */
+export function assembleMessages(
+  history: { player: string; warden: string }[],
+  summary: string,
+  playerInput: string,
+  maxTurns = 8,
+): ChatMessage[] {
+  const messages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }];
+  if (summary.trim()) {
+    messages.push({ role: "system", content: `Story so far:\n${summary}` });
+  }
+  for (const t of history.slice(-maxTurns)) {
+    messages.push({ role: "user", content: t.player });
+    messages.push({ role: "assistant", content: t.warden });
+  }
+  messages.push({ role: "user", content: playerInput });
+  return messages;
+}
