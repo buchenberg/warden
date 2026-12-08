@@ -3,6 +3,7 @@
  * story must go; this tool moves it forward.
  */
 import type { Tool } from "./index.js";
+import { ToolError } from "./errors.js";
 import { loadScenario, currentAct } from "../content/scenario.js";
 
 const advanceAct: Tool = {
@@ -18,21 +19,18 @@ const advanceAct: Tool = {
   async run(_args, ctx) {
     const state = ctx.state;
     if (!state.scenarioId) {
-      return { ok: false, json: { error: "no scenario attached to this campaign" } };
+      throw new ToolError("no scenario attached to this campaign", "invalid_operation");
     }
     const scenario = await loadScenario(state.scenarioId);
     if (state.act >= scenario.acts.length) {
-      return {
-        ok: false,
-        json: {
-          error: `already in the final act — reach an ending: ${scenario.endings.map((e) => e.title).join("; ")}`,
-        },
-      };
+      throw new ToolError(
+        `already in the final act — reach an ending: ${scenario.endings.map((e) => e.title).join("; ")}`,
+        "invalid_operation",
+      );
     }
     state.act++;
     const act = currentAct(scenario, state.act);
     return {
-      ok: true,
       json: {
         act: state.act,
         title: act.title,

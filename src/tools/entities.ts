@@ -6,6 +6,7 @@ import type { CampaignState, CharacterSheet, Entity, Item } from "../store/state
 import { applyHpDelta, createSheet } from "../engine/character.js";
 import type { Tool, ToolContext, ToolResult } from "./index.js";
 import { rollDice } from "./index.js";
+import { ToolError, type ToolErrorCode } from "./errors.js";
 import { buildCombatTools } from "./combat.js";
 import { findMonster } from "../content/srd.js";
 import { buildMemoryTools } from "./memory.js";
@@ -76,9 +77,9 @@ const setCharacter: Tool = {
         ac: num(args, "ac"),
       });
     } catch (err) {
-      return { ok: false, json: { error: (err as Error).message } };
+      throw new ToolError((err as Error).message, "invalid_args");
     }
-    return { ok: true, json: { character: ctx.state.character } };
+    return { json: { character: ctx.state.character } };
   },
 };
 
@@ -98,9 +99,9 @@ const queryEntity: Tool = {
   run(args, ctx) {
     const name = String(args.name ?? "");
     const found = findEntity(ctx.state, name);
-    if (found.sheet) return { ok: true, json: { type: "character", sheet: found.sheet } };
-    if (found.entity) return { ok: true, json: { type: "entity", entity: found.entity } };
-    return { ok: false, json: { error: `no tracked character or entity named '${name}'` } };
+    if (found.sheet) return { json: { type: "character", sheet: found.sheet } };
+    if (found.entity) return { json: { type: "entity", entity: found.entity } };
+    throw new ToolError(`no tracked character or entity named '${name}'`, "not_found");
   },
 };
 
@@ -140,7 +141,9 @@ const updateEntity: Tool = {
     },
   },
   async run(args, ctx) {
-    const fail = (error: string): ToolResult => ({ ok: false, json: { error } });
+    const fail: (error: string, code?: ToolErrorCode) => never = (error, code = "invalid_args") => {
+      throw new ToolError(error, code);
+    };
     const name = String(args.name ?? "");
     const state = ctx.state;
     const found = findEntity(state, name);
@@ -160,15 +163,15 @@ const updateEntity: Tool = {
     if (!sheet && !entity) {
       const create = args.create as { kind?: string; description?: string; hpMax?: number; ac?: number; statblock?: string } | undefined;
       if (!create?.kind || !create.description) {
-        return fail(`no tracked entity '${name}'; pass create:{kind,description} to register it`);
+        fail(`no tracked entity '${name}'; pass create:{kind,description} to register it`, "not_found");
       }
       const kind = create.kind as Entity["kind"];
       if (!["npc", "creature", "object", "place"].includes(kind)) {
-        return fail(`invalid kind '${kind}'`);
+        fail(`invalid kind '${kind}'`);
       }
       const statblock = create.statblock?.trim().toLowerCase() || undefined;
       if (statblock && !/^[a-z0-9-]+$/.test(statblock)) {
-        return fail(`invalid statblock id '${statblock}'`);
+        fail(`invalid statblock id '${statblock}'`);
       }
       // Derive missing stats from the statblock so the Warden never has to.
       let derivedHp = create.hpMax && create.hpMax > 0 ? create.hpMax : undefined;
@@ -176,7 +179,7 @@ const updateEntity: Tool = {
       if (statblock) {
         const monster = await findMonster(statblock);
         if (!monster) {
-          return fail(`unknown statblock '${statblock}'`);
+          fail(`unknown statblock '${statblock}'`, "not_found");
         }
         derivedHp ??= monster.hp.average;
         derivedAc ??= monster.ac;
@@ -197,10 +200,10 @@ const updateEntity: Tool = {
     // HP
     const hpDelta = num(args, "hp_delta");
     if (hpDelta !== undefined && !Number.isFinite(hpDelta)) {
-      return fail("hp_delta must be a number");
+      fail("hp_delta must be a number");
     }
     if (hpDelta !== undefined && !sheet && !entity?.hp) {
-      return fail(`entity '${entity?.name ?? name}' has no HP to change; create it with hpMax (or a statblock)`);
+      fail(`entity '${entity?.name ?? name}' has no HP to change; create it with hpMax (or a statblock)`, "invalid_operation");
     }
 
     // Inventory, gold, conditions (character only)
@@ -213,17 +216,17 @@ const updateEntity: Tool = {
       addItems.length > 0 || removeItems.length > 0 || goldDelta !== undefined ||
       addConditions.length > 0 || removeConditions.length > 0;
     if (!sheet && characterOnly) {
-      return fail(`inventory, gold, and conditions only apply to the player character, not '${entity?.name ?? name}'`);
+      fail(`inventory, gold, and conditions only apply to the player character, not '${entity?.name ?? name}'`);
     }
     if (!entity && args.set_notes) {
-      return fail(`set_notes only applies to tracked entities, not the player character '${sheet?.name ?? name}'`);
+      fail(`set_notes only applies to tracked entities, not the player character '${sheet?.name ?? name}'`);
     }
     if (sheet) {
       if (goldDelta !== undefined && !Number.isFinite(goldDelta)) {
-        return fail("gold_delta must be a number");
+        fail("gold_delta must be a number");
       }
       for (const raw of addItems) {
-        if (!String(raw?.name ?? "").trim()) return fail("add_items requires name");
+        if (!String(raw?.name ?? "").trim()) fail("add_items requires name");
       }
       // Removals are checked against the current inventory, cumulatively
       // within this call, so a failed call cannot leave partial changes.
@@ -232,10 +235,10 @@ const updateEntity: Tool = {
         const itemName = String(raw?.name ?? "").trim();
         const qty = Math.max(1, Math.floor(Number(raw.qty ?? 1)));
         const existing = sheet.inventory.find((i) => i.name.toLowerCase() === itemName.toLowerCase());
-        if (!existing) return fail(`no item '${itemName}' to remove`);
+        if (!existing) fail(`no item '${itemName}' to remove`, "not_found");
         const alreadyPlanned = plannedRemovals.get(itemName.toLowerCase()) ?? 0;
         if (existing.qty < alreadyPlanned + qty) {
-          return fail(`only ${existing.qty}× ${itemName} to remove`);
+          fail(`only ${existing.qty}× ${itemName} to remove`, "invalid_operation");
         }
         plannedRemovals.set(itemName.toLowerCase(), alreadyPlanned + qty);
       }
@@ -245,7 +248,7 @@ const updateEntity: Tool = {
       changes.length === 0 && !pendingCreate &&
       hpDelta === undefined && !characterOnly && !args.set_notes
     ) {
-      return fail("no changes given: provide hp_delta, items, gold, conditions, or set_notes");
+      fail("no changes given: provide hp_delta, items, gold, conditions, or set_notes");
     }
 
     // ---------- apply: no failures past this point ----------
@@ -315,7 +318,6 @@ const updateEntity: Tool = {
     }
 
     return {
-      ok: true,
       json: { name: sheet?.name ?? entity?.name, changes, character: sheet, entity },
     };
   },

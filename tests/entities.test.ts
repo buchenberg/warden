@@ -153,11 +153,9 @@ describe("update_entity atomicity (validate before mutate)", () => {
 
   it("applies nothing when any part of the call is invalid", async () => {
     const state = makeState();
-    const result = await updateEntity().run(
-      { name: "Kael", hp_delta: -4, remove_items: [{ name: "torch" }] },
-      { state },
-    );
-    expect(result.ok).toBe(false);
+    await expect(
+      updateEntity().run({ name: "Kael", hp_delta: -4, remove_items: [{ name: "torch" }] }, { state }),
+    ).rejects.toMatchObject({ code: "not_found" });
     // the damage must NOT have been applied before the item check failed
     expect(state.character?.hp.current).toBe(11);
     expect(state.character?.inventory).toHaveLength(1);
@@ -165,22 +163,23 @@ describe("update_entity atomicity (validate before mutate)", () => {
 
   it("does not register an entity when a later change in the same call fails", async () => {
     const state = makeState();
-    const result = await updateEntity().run(
-      { name: "barkeep", create: { kind: "npc", description: "innkeeper" }, hp_delta: -2 },
-      { state },
-    );
-    expect(result.ok).toBe(false);
-    expect(result.json).toMatchObject({ error: /no HP to change/ });
+    await expect(
+      updateEntity().run(
+        { name: "barkeep", create: { kind: "npc", description: "innkeeper" }, hp_delta: -2 },
+        { state },
+      ),
+    ).rejects.toMatchObject({ code: "invalid_operation", message: /no HP to change/ });
     expect(state.entities["barkeep"]).toBeUndefined();
   });
 
   it("validates cumulative removals within one call", async () => {
     const state = makeState();
-    const result = await updateEntity().run(
-      { name: "Kael", remove_items: [{ name: "rope", qty: 1 }, { name: "rope", qty: 1 }] },
-      { state },
-    );
-    expect(result.ok).toBe(false);
+    await expect(
+      updateEntity().run(
+        { name: "Kael", remove_items: [{ name: "rope", qty: 1 }, { name: "rope", qty: 1 }] },
+        { state },
+      ),
+    ).rejects.toMatchObject({ code: "invalid_operation" });
     expect(state.character?.inventory[0]?.qty).toBe(1);
   });
 
@@ -190,11 +189,8 @@ describe("update_entity atomicity (validate before mutate)", () => {
       id: "goblin", name: "goblin", kind: "creature", description: "scavenger",
       hp: { current: 7, max: 7 }, ac: 15, notes: {},
     };
-    const result = await updateEntity().run(
-      { name: "goblin", add_items: [{ name: "sword" }] },
-      { state },
-    );
-    expect(result.ok).toBe(false);
-    expect(result.json).toMatchObject({ error: /only apply to the player character/ });
+    await expect(
+      updateEntity().run({ name: "goblin", add_items: [{ name: "sword" }] }, { state }),
+    ).rejects.toMatchObject({ code: "invalid_args", message: /only apply to the player character/ });
   });
 });

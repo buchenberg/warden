@@ -3,6 +3,7 @@
  * transcript window. Facts are retrieved into context each turn.
  */
 import type { Tool } from "./index.js";
+import { ToolError } from "./errors.js";
 
 const addMemory: Tool = {
   spec: {
@@ -26,9 +27,9 @@ const addMemory: Tool = {
     const fact = String(args.fact ?? "").trim();
     const importance = args.importance;
     const key = String(args.key ?? "").trim() || null;
-    if (!fact) return { ok: false, json: { error: "fact required" } };
+    if (!fact) throw new ToolError("fact required", "invalid_args");
     if (typeof importance !== "number" || !Number.isInteger(importance) || importance < 1 || importance > 5) {
-      return { ok: false, json: { error: "importance must be an integer 1..5" } };
+      throw new ToolError("importance must be an integer 1..5", "invalid_args");
     }
 
     const state = ctx.state;
@@ -39,10 +40,10 @@ const addMemory: Tool = {
       existing.fact = fact;
       existing.importance = importance;
       existing.turn = state.turn;
-      return { ok: true, json: { id, updated: true, previous, fact, importance } };
+      return { json: { id, updated: true, previous, fact, importance } };
     }
     state.memories.push({ id, fact, importance, turn: state.turn });
-    return { ok: true, json: { id, fact, importance, total: state.memories.length } };
+    return { json: { id, fact, importance, total: state.memories.length } };
   },
 };
 

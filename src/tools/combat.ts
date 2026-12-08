@@ -14,6 +14,7 @@ import {
 import { abilityModifier } from "../engine/character.js";
 import { findMonster, findWeapon, monsters, conditions, weapons, spells, magicItems } from "../content/srd.js";
 import type { Tool } from "./index.js";
+import { ToolError } from "./errors.js";
 
 function combatantTarget(
   state: CampaignState,
@@ -26,7 +27,7 @@ function combatantTarget(
   for (const e of Object.values(state.entities)) {
     if (e.name.toLowerCase() === q) return { entity: e, name: e.name };
   }
-  throw new Error(`no combatant named '${name}'`);
+  throw new ToolError(`no combatant named '${name}'`, "not_found");
 }
 
 function slugify(name: string): string {
@@ -59,7 +60,7 @@ async function resolveTarget(state: CampaignState, name: string): Promise<Resolv
     }
   }
   if (ac === undefined || !e.hp) {
-    throw new Error(`entity '${e.name}' has no AC or HP; create it with ac, hpMax (or a statblock) before combat`);
+    throw new ToolError(`entity '${e.name}' has no AC or HP; create it with ac, hpMax (or a statblock) before combat`, "invalid_operation");
   }
   return { ac, hp: e.hp, isPlayer: false, label: e.name, entity: e };
 }
@@ -92,13 +93,13 @@ const beginCombat: Tool = {
   },
   async run(args, ctx) {
     const list = (args.participants as { name?: string; dexterityScore?: number }[] | undefined) ?? [];
-    if (list.length < 2) return { ok: false, json: { error: "combat needs at least two participants" } };
+    if (list.length < 2) throw new ToolError("combat needs at least two participants", "invalid_args");
     const state = ctx.state;
 
     const order = [];
     for (const p of list) {
       const name = String(p.name ?? "").trim();
-      if (!name) return { ok: false, json: { error: "participant needs a name" } };
+      if (!name) throw new ToolError("participant needs a name", "invalid_args");
       let mod: number;
       if (state.character && state.character.name.toLowerCase() === name.toLowerCase()) {
         mod = abilityModifier(state.character.abilities.dex);
@@ -123,7 +124,6 @@ const beginCombat: Tool = {
 
     state.encounter = { round: 1, order, activeIndex: 0, deathSaves: {} };
     return {
-      ok: true,
       json: {
         round: 1,
         order: order.map((o) => `${o.initiative} — ${o.name}`),
@@ -169,7 +169,7 @@ const attackTool: Tool = {
     if (isPlayer) {
       const sheet = state.character!;
       const weapon = await findWeapon(weaponName);
-      if (!weapon) return { ok: false, json: { error: `unknown weapon '${weaponName}'` } };
+      if (!weapon) throw new ToolError(`unknown weapon '${weaponName}'`, "not_found");
       const profile = characterAttackProfile(
         { abilities: sheet.abilities, proficiencyBonus: sheet.proficiencyBonus },
         weapon,
@@ -203,14 +203,12 @@ const attackTool: Tool = {
           typeof diceArg !== "string" ||
           typeof modArg !== "number"
         ) {
-          return {
-            ok: false,
-            json: {
-              error: e?.statblock
-                ? `statblock '${e.statblock}' has no attack '${weaponName}'; available: ${monster?.attacks.map((a) => a.name).join(", ")}`
-                : `attacker '${attackerName}' has no statblock; pass the attack line: toHit, damageDice, damageMod (+ range), or create the entity with a statblock`,
-            },
-          };
+          throw new ToolError(
+            e?.statblock
+              ? `statblock '${e.statblock}' has no attack '${weaponName}'; available: ${monster?.attacks.map((a) => a.name).join(", ")}`
+              : `attacker '${attackerName}' has no statblock; pass the attack line: toHit, damageDice, damageMod (+ range), or create the entity with a statblock`,
+            "invalid_operation",
+          );
         }
         toHit = toHitArg;
         damageDice = diceArg;
@@ -221,12 +219,7 @@ const attackTool: Tool = {
       }
     }
 
-    let target: ResolvedTarget & { sheet?: CharacterSheet; entity?: Entity };
-    try {
-      target = await resolveTarget(state, targetName);
-    } catch (err) {
-      return { ok: false, json: { error: (err as Error).message } };
-    }
+    const target = await resolveTarget(state, targetName);
 
     const outcome = resolveAttack(
       {
@@ -246,7 +239,7 @@ const attackTool: Tool = {
       if (target.sheet) target.sheet.hp.current = outcome.hpAfter!;
       else if (target.entity?.hp) target.entity.hp.current = outcome.hpAfter!;
     }
-    return { ok: true, json: { attacker: label, target: target.label, ...outcome } };
+    return { json: { attacker: label, target: target.label, ...outcome } };
   },
 };
 
@@ -266,18 +259,13 @@ const deathSave: Tool = {
   run(args, ctx) {
     const state = ctx.state;
     const name = String(args.name ?? "").trim();
-    let t: { sheet?: CharacterSheet; entity?: Entity };
-    try {
-      t = combatantTarget(state, name);
-    } catch (err) {
-      return { ok: false, json: { error: (err as Error).message } };
-    }
+    const t = combatantTarget(state, name);
     const holder = t.sheet ?? t.entity;
     if (!holder?.hp || holder.hp.current !== 0) {
-      return { ok: false, json: { error: `${name} is not at 0 HP; death saves only apply then` } };
+      throw new ToolError(`${name} is not at 0 HP; death saves only apply then`, "invalid_operation");
     }
     const encounter = state.encounter;
-    if (!encounter) return { ok: false, json: { error: "no active encounter" } };
+    if (!encounter) throw new ToolError("no active encounter", "invalid_operation");
     const key = t.sheet ? t.sheet.name : t.entity!.id;
     const tally = encounter.deathSaves[key] ?? { successes: 0, failures: 0 };
     const result = rollDeathSave(tally);
@@ -289,7 +277,7 @@ const deathSave: Tool = {
     if (result.dead) {
       holder.hp.current = 0;
     }
-    return { ok: true, json: { name, ...result } };
+    return { json: { name, ...result } };
   },
 };
 
@@ -303,7 +291,7 @@ const nextCombatant: Tool = {
   },
   run(_args, ctx) {
     const encounter = ctx.state.encounter;
-    if (!encounter) return { ok: false, json: { error: "no active encounter" } };
+    if (!encounter) throw new ToolError("no active encounter", "invalid_operation");
     encounter.activeIndex++;
     if (encounter.activeIndex >= encounter.order.length) {
       encounter.activeIndex = 0;
@@ -311,7 +299,6 @@ const nextCombatant: Tool = {
     }
     const active = encounter.order[encounter.activeIndex];
     return {
-      ok: true,
       json: { round: encounter.round, whoseTurn: active?.name, order: encounter.order.map((o) => `${o.initiative} — ${o.name}`) },
     };
   },
@@ -324,9 +311,9 @@ const endCombat: Tool = {
     parameters: { type: "object", properties: {} },
   },
   run(_args, ctx) {
-    if (!ctx.state.encounter) return { ok: false, json: { error: "no active encounter" } };
+    if (!ctx.state.encounter) throw new ToolError("no active encounter", "invalid_operation");
     ctx.state.encounter = null;
-    return { ok: true, json: { ended: true } };
+    return { json: { ended: true } };
   },
 };
 
@@ -347,7 +334,7 @@ const rulesLookup: Tool = {
   },
   async run(args) {
     const q = String(args.query ?? "").trim().toLowerCase();
-    if (!q) return { ok: false, json: { error: "query required" } };
+    if (!q) throw new ToolError("query required", "invalid_args");
     const [conds, mons, weps, sps, items] = await Promise.all([
       conditions(),
       monsters(),
@@ -382,8 +369,8 @@ const rulesLookup: Tool = {
         results.push({ type: "magic item", name: i.name, itemType: i.type, rarity: i.rarity, requiresAttunement: i.requiresAttunement, description: i.description });
       }
     }
-    if (results.length === 0) return { ok: true, json: { results: [], note: `nothing in the SRD pack matches '${q}'` } };
-    return { ok: true, json: { results: results.slice(0, 6) } };
+    if (results.length === 0) return { json: { results: [], note: `nothing in the SRD pack matches '${q}'` } };
+    return { json: { results: results.slice(0, 6) } };
   },
 };
 

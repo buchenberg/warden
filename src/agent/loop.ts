@@ -7,6 +7,7 @@
  */
 import type { Llm, ChatMessage } from "./llm.js";
 import type { Tool, ToolContext } from "../tools/index.js";
+import { dispatchTool } from "../tools/index.js";
 import { defaultPipeline } from "./middleware/index.js";
 import { runHook, runBeforeRound, runAfterToolCall, type TurnMiddleware, type TurnContext } from "./pipeline.js";
 
@@ -63,18 +64,10 @@ export async function runTurn(
       })),
     });
     for (const call of reply.toolCalls) {
-      const tool = tools.get(call.name);
-      let resultJson: unknown;
-      if (!tool) {
-        resultJson = { error: `unknown tool: ${call.name}` };
-      } else {
-        try {
-          resultJson = (await tool.run(JSON.parse(call.args || "{}"), ctx)).json;
-        } catch (err) {
-          resultJson = { error: `tool ${call.name} failed: ${(err as Error).message}` };
-        }
-      }
-      const record = { name: call.name, args: call.args, result: JSON.stringify(resultJson) };
+      // One place where tool failures become model-visible results: the
+      // dispatcher owns the error contract (args-parse vs tool failure).
+      const dispatched = await dispatchTool(tools, call, ctx);
+      const record = { name: call.name, args: call.args, result: JSON.stringify(dispatched.json) };
       turn.toolLog.push(record);
       await runAfterToolCall(middlewares, turn, record);
       const toolMsg: ChatMessage = { role: "tool", tool_call_id: call.id, content: record.result };
