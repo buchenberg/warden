@@ -137,3 +137,83 @@ describe("combat tool edge cases (error contract + turn order)", () => {
     expect(state.encounter!.deathSaves["Kael"]).toEqual({ successes: 0, failures: 1 });
   });
 });
+
+describe("initiative enforcement in attack (bleat-ezbz)", () => {
+  const tools = buildTools();
+
+  function encounterState(activeIndex = 0) {
+    const state = newState("initiative");
+    state.character = createSheet({
+      name: "Kael",
+      class: "fighter",
+      abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    });
+    state.entities = {
+      "goblin-1": {
+        id: "goblin-1", name: "Goblin One", kind: "creature", description: "scavenger",
+        hp: { current: 7, max: 7 }, ac: 15, statblock: "goblin", notes: {},
+      },
+      lurker: {
+        id: "lurker", name: "Lurker", kind: "creature", description: "ambusher",
+        hp: { current: 5, max: 5 }, ac: 12, notes: {},
+      },
+    };
+    state.encounter = {
+      round: 1,
+      order: [
+        { id: "Kael", name: "Kael", initiative: 15, isPlayer: true },
+        { id: "goblin-1", name: "Goblin One", initiative: 3, isPlayer: false },
+      ],
+      activeIndex,
+      deathSaves: {},
+    };
+    return state;
+  }
+
+  it("the active combatant may attack", async () => {
+    const state = encounterState(0); // Kael's turn
+    const result = await tools.get("attack")!.run(
+      { attacker: "Kael", weapon: "longsword", target: "Goblin One" },
+      { state, rng: makeSeededRng(1) },
+    );
+    expect((result.json as { outOfInitiative?: boolean }).outOfInitiative).toBeUndefined();
+  });
+
+  it("a listed combatant cannot attack out of turn — the error says whose turn it is", async () => {
+    const state = encounterState(1); // Goblin One's turn
+    await expect(
+      tools.get("attack")!.run({ attacker: "Kael", weapon: "longsword", target: "Goblin One" }, { state }),
+    ).rejects.toMatchObject({
+      code: "invalid_operation",
+      message: "it is Goblin One's turn — Kael cannot attack now; call next_combatant when their turn comes",
+    });
+    // the goblin, whose turn it is, may attack
+    const result = await tools.get("attack")!.run(
+      { attacker: "Goblin One", weapon: "scimitar", target: "Kael" },
+      { state, rng: makeSeededRng(1) },
+    );
+    expect((result.json as { outOfInitiative?: boolean }).outOfInitiative).toBeUndefined();
+  });
+
+  it("an attacker outside the initiative order is allowed and flagged (reaction/ambush)", async () => {
+    const state = encounterState(0); // Kael's turn
+    const result = await tools.get("attack")!.run(
+      {
+        attacker: "Lurker", weapon: "claw", target: "Kael",
+        toHit: 4, damageDice: "1d4", damageMod: 1, range: "melee",
+      },
+      { state, rng: makeSeededRng(1) },
+    );
+    expect(result.json).toMatchObject({ outOfInitiative: true, note: expect.stringMatching(/initiative order/) });
+  });
+
+  it("no encounter: free-form combat still works", async () => {
+    const state = encounterState(0);
+    state.encounter = null;
+    const result = await tools.get("attack")!.run(
+      { attacker: "Kael", weapon: "longsword", target: "Goblin One" },
+      { state, rng: makeSeededRng(1) },
+    );
+    expect((result.json as { outOfInitiative?: boolean }).outOfInitiative).toBeUndefined();
+  });
+});

@@ -140,6 +140,9 @@ const attackTool: Tool = {
       "For a unique creature without a statblock, pass its attack line yourself via toHit, " +
       "damageDice, damageMod (and range 'melee'/'ranged') — the engine still resolves everything. " +
       "Use this for EVERY attack in combat — do not roll attack or damage dice yourself. " +
+      "During an encounter only the combatant whose turn it is may attack (the result names whose turn it is; " +
+      "call next_combatant to pass initiative). Attackers outside the initiative order — reactions, " +
+      "ambushes — are allowed and flagged in the result. " +
       "Narrate exactly what it returns.",
     parameters: {
       type: "object",
@@ -163,6 +166,27 @@ const attackTool: Tool = {
 
     let toHit: number, damageDice: string, damageMod: number, melee: boolean, damageType: string, label: string;
     const isPlayer = !!state.character && state.character.name.toLowerCase() === attackerName.toLowerCase();
+
+    // Initiative is enforced, not decorative: a listed combatant may attack
+    // only on their turn. Attackers outside the order (reactions, ambushes)
+    // are allowed and flagged so the narration stays honest.
+    let outOfInitiative = false;
+    const encounter = state.encounter;
+    if (encounter) {
+      const attackerId = isPlayer
+        ? state.character!.name
+        : (findEntity(state, attackerName).entity?.id ?? slugify(attackerName));
+      const entry = encounter.order.find((o) => o.id === attackerId);
+      const active = encounter.order[encounter.activeIndex];
+      if (entry && active && entry.id !== active.id) {
+        throw new ToolError(
+          `it is ${active.name}'s turn — ${entry.name} cannot attack now; ` +
+            `call next_combatant when their turn comes`,
+          "invalid_operation",
+        );
+      }
+      outOfInitiative = !entry;
+    }
     if (isPlayer) {
       const sheet = state.character!;
       const weapon = await findWeapon(weaponName);
@@ -246,7 +270,14 @@ const attackTool: Tool = {
       const hp = target.sheet?.hp ?? target.entity?.hp;
       if (hp) hp.current = outcome.hpAfter!;
     }
-    return { json: { attacker: label, target: target.label, ...outcome } };
+    return {
+      json: {
+        attacker: label,
+        target: target.label,
+        ...(outOfInitiative ? { outOfInitiative: true, note: "attacker is not in the initiative order (reaction/ambush)" } : {}),
+        ...outcome,
+      },
+    };
   },
 };
 

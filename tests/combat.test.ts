@@ -375,13 +375,14 @@ describe("combat audit trail (bleat-9acd)", () => {
     const rolled: string[] = [];
     bus.on("dice:rolled", (e) => rolled.push(e.reason));
     const state = combatState();
+    const ctx = { state, events: bus, rng: makeSeededRng(1) }; // seeded: Kael wins initiative and may attack
     await tools.get("begin_combat")!.run(
       { participants: [{ name: "Kael" }, { name: "Goblin One" }] },
-      { state, events: bus },
+      ctx,
     );
     await tools.get("attack")!.run(
       { attacker: "Kael", weapon: "longsword", target: "Goblin One" },
-      { state, events: bus },
+      ctx,
     );
     expect(rolled.filter((r) => r.startsWith("initiative ("))).toHaveLength(2);
     expect(rolled.some((r) => r.startsWith("attack:"))).toBe(true);
