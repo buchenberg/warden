@@ -22,6 +22,11 @@ Key invariants:
   (`src/agent/pipeline.ts`, `src/agent/middleware/`) that hook
   `assemble` / `beforeRound` / `afterToolCall` / `finalize`. New behavior
   slots in as a unit without touching the loop.
+- **The engine publishes, frontends subscribe** — domain events
+  (`turn:started`, `dice:rolled`, `tool:result`, `narration`,
+  `turn:committed`, `summary:updated`) flow over a typed `EventBus`
+  (`src/events/bus.ts`). The engine never knows its consumers; the REPL and
+  TUI are just subscribers, and new frontends plug in the same way.
 
 ## Status
 

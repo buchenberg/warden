@@ -4,6 +4,7 @@
  */
 import { rollExpression, type RollBreakdown } from "../engine/dice.js";
 import type { CampaignState, DiceLogEntry } from "../store/state.js";
+import type { EventBus } from "../events/bus.js";
 
 /** JSON-schema description sent to the LLM. */
 export interface ToolSpec {
@@ -19,6 +20,8 @@ export interface ToolResult {
 
 export interface ToolContext {
   state: CampaignState;
+  /** Present when a session is attached; tools emit domain events here. */
+  events?: EventBus;
 }
 
 export interface Tool {
@@ -68,6 +71,7 @@ export const rollDice: Tool = {
       rolls: roll.dice,
     };
     ctx.state.diceLog.push(entry);
+    ctx.events?.emit("dice:rolled", entry);
     return { ok: true, json: { ...entry, formatted: formatRoll(roll) } };
   },
 };

@@ -13,7 +13,8 @@ export function rollingSummary(llm: Llm): TurnMiddleware {
   return {
     name: "rolling-summary",
     async finalize(ctx) {
-      await maybeSummarize(llm, ctx.state);
+      const updated = await maybeSummarize(llm, ctx.state);
+      if (updated) ctx.events?.emit("summary:updated", { summary: ctx.state.summary });
     },
   };
 }

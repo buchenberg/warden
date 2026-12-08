@@ -11,6 +11,7 @@ import { buildTools } from "./tools/entities.js";
 import { newState } from "./store/state.js";
 import { resolveStore, type CampaignStore } from "./store/campaign-store.js";
 import { nextCampaignName, pickCampaign } from "./cli/campaign-picker.js";
+import type { EventBus } from "./events/bus.js";
 import { defaultPipeline } from "./agent/middleware/index.js";
 import { runTurn } from "./agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "./agent/llm.js";
@@ -23,12 +24,6 @@ const HELP = `commands:
   /summary       show the rolling summary
   /quit          save and exit
 anything else is said to the Warden.`;
-
-function printDice(state: ReturnType<typeof newState>): void {
-  for (const entry of state.diceLog.slice(-3)) {
-    console.log(mechanic(`    [dice] ${entry.expression} (${entry.reason}) → ${entry.total}`));
-  }
-}
 
 function printStatus(state: ReturnType<typeof newState>): void {
   const c = state.character;
@@ -72,6 +67,7 @@ export async function startRepl(opts: {
   scenario?: string;
   mockScript?: string;
   resume?: boolean;
+  events?: EventBus;
 }): Promise<void> {
   const store: CampaignStore = resolveStore();
   let state: ReturnType<typeof newState>;
@@ -115,6 +111,13 @@ export async function startRepl(opts: {
   console.log(system(`— The Warden — (${state.campaignName}, turn ${state.turn})`));
   console.log(system(HELP));
 
+  // Event-driven rendering: the engine emits, the REPL just prints. Rolls
+  // stream live as they happen; narration lands when the turn is durable.
+  opts.events?.on("dice:rolled", (e) =>
+    console.log(mechanic(`    [dice] ${e.expression} (${e.reason}) → ${e.total}`)),
+  );
+  opts.events?.on("narration", (e) => console.log(`\n${paint("warden>", 1, 95)} ${warden(e.text)}\n`));
+
   const nextLine = makeLineReader(process.stdin);
   while (true) {
     process.stdout.write(prompt("you> "));
@@ -153,13 +156,9 @@ export async function startRepl(opts: {
       continue;
     }
 
-    const before = state.diceLog.length;
     try {
-      const outcome = await runTurn(llm, tools, { state }, input, defaultPipeline(llm, { store }));
-      console.log(`\n${paint("warden>", 1, 95)} ${warden(outcome.narration)}\n`);
-      printDice(state);
+      await runTurn(llm, tools, { state, events: opts.events }, input, defaultPipeline(llm, { store }));
       printStatus(state);
-      if (state.diceLog.length > before) console.log("");
     } catch (err) {
       console.error(`error: ${(err as Error).message}`);
     }

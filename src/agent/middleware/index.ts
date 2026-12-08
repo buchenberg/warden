@@ -12,6 +12,7 @@ import { transcriptRecorder } from "./transcript-recorder.js";
 import { rollingSummary } from "./rolling-summary.js";
 import { debugLog } from "./debug-log.js";
 import { turnPersister } from "./turn-persister.js";
+import { gameEvents } from "./events.js";
 
 export function defaultPipeline(
   llm: Llm,
@@ -23,6 +24,9 @@ export function defaultPipeline(
     transcriptRecorder(),
   ];
   if (opts.store) pipeline.push(turnPersister(opts.store));
+  // events after the persister: narration is announced once the turn is
+  // durable, but before the summarizer's extra LLM call delays the render.
+  pipeline.push(gameEvents());
   pipeline.push(rollingSummary(llm));
   return pipeline;
 }

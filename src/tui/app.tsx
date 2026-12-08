@@ -9,6 +9,7 @@ import { buildTools } from "../tools/entities.js";
 import { newState } from "../store/state.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
 import { nextCampaignName, pickCampaign } from "../cli/campaign-picker.js";
+import type { EventBus } from "../events/bus.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
 import { runTurn } from "../agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
@@ -117,6 +118,7 @@ export async function startTui(opts: {
   scenario?: string;
   mockScript?: string;
   resume?: boolean;
+  events?: EventBus;
 }): Promise<void> {
   // Ink's TextInput needs raw-mode stdin; fall back to the line REPL when
   // stdin is not an interactive terminal (piped input, CI, no TTY).
@@ -167,6 +169,14 @@ export async function startTui(opts: {
     rerender(<App state={state} llm={llm} entries={entries} onSubmit={doSubmit} />);
   };
 
+  // Event-driven rendering: the engine emits, the TUI just draws. Rolls
+  // stream live; narration lands once the turn is durable.
+  opts.events?.on("dice:rolled", (e) =>
+    push({ kind: "dice", text: `    [dice] ${e.expression} (${e.reason}) → ${e.total}` }),
+  );
+  opts.events?.on("narration", (e) => push({ kind: "warden", text: e.text }));
+  opts.events?.on("summary:updated", () => push({ kind: "system", text: "(story summary updated)" }));
+
   const doSubmit = async (input: string) => {
     if (input === "/quit") {
       const file = await store.save(state);
@@ -183,13 +193,8 @@ export async function startTui(opts: {
       return;
     }
     push({ kind: "player", text: input });
-    const before = state.diceLog.length;
     try {
-      const outcome = await runTurn(llm, tools, { state }, input, defaultPipeline(llm, { store }));
-      push({ kind: "warden", text: outcome.narration });
-      for (const entry of state.diceLog.slice(before)) {
-        push({ kind: "dice", text: `    [dice] ${entry.expression} (${entry.reason}) → ${entry.total}` });
-      }
+      await runTurn(llm, tools, { state, events: opts.events }, input, defaultPipeline(llm, { store }));
     } catch (err) {
       push({ kind: "system", text: `error: ${(err as Error).message}` });
     }

@@ -1,5 +1,6 @@
 import { startRepl } from "./repl.js";
 import { startTui } from "./tui/app.js";
+import { EventBus } from "./events/bus.js";
 
 const args = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
@@ -7,11 +8,15 @@ const flag = (name: string): string | undefined => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 
+// The session's event bus: the engine emits, frontends subscribe.
+const bus = new EventBus();
+
 const opts = {
   campaign: flag("--campaign"),
   scenario: flag("--scenario"),
   mockScript: flag("--mock"),
   resume: args.includes("--resume"),
+  events: bus,
 };
 
 if (opts.resume && opts.campaign) {

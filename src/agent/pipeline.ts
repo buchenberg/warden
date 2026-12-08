@@ -9,6 +9,7 @@
 import type { ChatMessage } from "./llm.js";
 import type { Tool } from "../tools/index.js";
 import type { CampaignState } from "../store/state.js";
+import type { EventBus } from "../events/bus.js";
 
 /** One executed tool call, as recorded in the transcript and TurnOutcome. */
 export interface ToolCallRecord {
@@ -34,6 +35,8 @@ export interface TurnContext {
   narration: string;
   /** LLM rounds used by the cycle so far (set by the core). */
   rounds: number;
+  /** The session's event bus, when one is attached; middleware emits here. */
+  events?: EventBus;
 }
 
 /**

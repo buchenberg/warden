@@ -37,6 +37,7 @@ export async function runTurn(
     toolLog: [],
     narration: "",
     rounds: 0,
+    events: ctx.events,
   };
 
   await runHook(middlewares, "assemble", turn);
