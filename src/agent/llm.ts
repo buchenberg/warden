@@ -34,17 +34,21 @@ export interface LlmConfig {
 }
 
 export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
-  const apiKey = env.WARDEN_API_KEY ?? env.OPENROUTER_API_KEY ?? env.DEEPSEEK_API_KEY ?? "";
+  // Prefer the user's own provider key (own rate limits) over shared keys.
+  const apiKey = env.WARDEN_API_KEY ?? env.DEEPSEEK_API_KEY ?? env.OPENROUTER_API_KEY ?? "";
   const baseUrl =
     env.WARDEN_API_BASE ??
     (env.WARDEN_API_KEY
       ? "https://api.openai.com/v1"
-      : env.OPENROUTER_API_KEY
-        ? "https://openrouter.ai/api/v1"
-        : "https://api.deepseek.com/v1");
-  const model = env.WARDEN_MODEL ?? (baseUrl.includes("deepseek") ? "deepseek-chat" : "mistralai/mistral-small-3.2-24b-instruct");
+      : env.DEEPSEEK_API_KEY
+        ? "https://api.deepseek.com/v1"
+        : "https://openrouter.ai/api/v1");
+  const model =
+    env.WARDEN_MODEL ?? (baseUrl.includes("deepseek") ? "deepseek-chat" : "mistralai/mistral-small-3.2-24b-instruct");
   if (!apiKey) {
-    throw new Error("No API key found. Set WARDEN_API_KEY (or OPENROUTER_API_KEY / DEEPSEEK_API_KEY).");
+    throw new Error(
+      "No API key found. Set WARDEN_API_KEY, or export DEEPSEEK_API_KEY / OPENROUTER_API_KEY.",
+    );
   }
   return { apiKey, baseUrl, model };
 }
@@ -54,37 +58,49 @@ export class HttpLlm implements Llm {
   constructor(private cfg: LlmConfig) {}
 
   async chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply> {
-    const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${this.cfg.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.cfg.model,
-        messages,
-        tools: tools.map((t) => ({
-          type: "function",
-          function: { name: t.name, description: t.description, parameters: t.parameters },
+    // One retry with backoff on transient 429s (upstream rate limits).
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${this.cfg.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: this.cfg.model,
+          messages,
+          tools: tools.map((t) => ({
+            type: "function",
+            function: { name: t.name, description: t.description, parameters: t.parameters },
+          })),
+        }),
+      });
+      if (res.status === 429 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
+      if (!res.ok) {
+        const body = (await res.text()).slice(0, 300);
+        throw new Error(
+          `LLM request failed (${res.status}): ${body}\n` +
+            `  provider: ${this.cfg.baseUrl}  model: ${this.cfg.model}\n` +
+            `  tip: set WARDEN_MODEL / WARDEN_API_BASE / WARDEN_API_KEY to switch providers`,
+        );
+      }
+      const data = (await res.json()) as {
+        choices: { message: { content: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[];
+      };
+      const msg = data.choices[0]?.message;
+      if (!msg) throw new Error("LLM returned no message");
+      return {
+        content: msg.content,
+        toolCalls: (msg.tool_calls ?? []).map((tc) => ({
+          id: tc.id,
+          name: tc.function.name,
+          args: tc.function.arguments,
         })),
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`LLM request failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+      };
     }
-    const data = (await res.json()) as {
-      choices: { message: { content: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[];
-    };
-    const msg = data.choices[0]?.message;
-    if (!msg) throw new Error("LLM returned no message");
-    return {
-      content: msg.content,
-      toolCalls: (msg.tool_calls ?? []).map((tc) => ({
-        id: tc.id,
-        name: tc.function.name,
-        args: tc.function.arguments,
-      })),
-    };
   }
 }
 
