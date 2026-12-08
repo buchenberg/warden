@@ -49,7 +49,7 @@ describe("sqlite campaign store", () => {
   it("commitTurn writes turn, rolls, and snapshot without a full save", async () => {
     const store = new SqliteStore();
     const state = playedState();
-    await store.commitTurn(state);
+    await store.commitTurn(state, 1);
 
     // simulate a crash: a fresh store instance (and process) loads the file
     const reloaded = await new SqliteStore().load("test-campaign");
@@ -59,7 +59,7 @@ describe("sqlite campaign store", () => {
     expect(reloaded.turn).toBe(2);
 
     // projections are queryable and idempotent on repeat commit
-    await store.commitTurn(state);
+    await store.commitTurn(state, 1);
     const reloaded2 = await new SqliteStore().load("test-campaign");
     expect(reloaded2.transcript).toHaveLength(1);
     expect(reloaded2.diceLog).toHaveLength(1);

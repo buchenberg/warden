@@ -168,10 +168,13 @@ export class SqliteStore implements CampaignStore {
     return this.dbPath;
   }
 
-  async commitTurn(state: CampaignState): Promise<void> {
-    const turnNumber = state.turn - 1;
+  async commitTurn(state: CampaignState, turnNumber: number): Promise<void> {
     const turn = state.transcript.find((t) => t.number === turnNumber);
-    if (!turn) return; // nothing recorded for this turn — nothing to commit
+    if (!turn) {
+      // The recorder middleware owns turn bookkeeping; a missing transcript
+      // entry means it never ran — fail loudly instead of skipping the commit.
+      throw new Error(`commitTurn: turn ${turnNumber} is not in the transcript — was the recorder middleware skipped?`);
+    }
     await mkdir(saveDir(), { recursive: true });
     const db = this.open(state.campaignName);
     withTransaction(db, () => {

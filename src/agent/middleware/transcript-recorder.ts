@@ -10,7 +10,7 @@ export function transcriptRecorder(): TurnMiddleware {
   return {
     name: "transcript-recorder",
     finalize(ctx) {
-      recordTurn(ctx.state, ctx.input, ctx.narration, ctx.toolLog);
+      ctx.turnNumber = recordTurn(ctx.state, ctx.input, ctx.narration, ctx.toolLog);
     },
   };
 }

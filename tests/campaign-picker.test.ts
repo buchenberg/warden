@@ -11,7 +11,7 @@ function storeWith(names: string[]): CampaignStore {
       throw new Error("not used");
     },
     save: async () => "not used",
-    commitTurn: async () => {},
+    commitTurn: async (_state, _turn) => {},
   };
 }
 

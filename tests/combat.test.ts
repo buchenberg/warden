@@ -8,7 +8,7 @@ import {
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
-import { newState } from "../src/store/state.js";
+import { migrate, newState } from "../src/store/state.js";
 import { setCharacterDirect, registerEntityDirect } from "./helpers.js";
 
 describe("combat engine", () => {
@@ -210,5 +210,44 @@ describe("combat tools via the agent loop", () => {
     const result = JSON.parse(state.transcript[0]?.toolCalls[0]?.result ?? "{}");
     const names = result.results.map((r: { type: string; name: string }) => `${r.type}:${r.name}`);
     expect(names).toContain("condition:Unconscious");
+  });
+});
+
+describe("combatant identity (bleat-fsc4)", () => {
+  const tools = buildTools();
+
+  it("begin_combat assigns stable ids: character name for the player, entity id for creatures", async () => {
+    const state = newState("ids");
+    setCharacterDirect(state, { name: "Kael", class: "fighter" });
+    registerEntityDirect(state, {
+      id: "goblin-1", name: "Goblin One", kind: "creature", description: "scavenger",
+      hp: { current: 7, max: 7 }, ac: 15, statblock: "goblin",
+    });
+    const begin = await tools.get("begin_combat")!.run(
+      { participants: [{ name: "Kael" }, { name: "Goblin One" }] },
+      { state },
+    );
+    expect(state.encounter?.order).toHaveLength(2);
+    const ids = state.encounter!.order.map((c) => c.id).sort();
+    expect(ids).toEqual(["goblin-1", "kael".replace("kael", "Kael")].sort());
+    expect(JSON.parse(JSON.stringify(begin.json))).toMatchObject({ whoseTurn: expect.any(String) });
+  });
+
+  it("migrate fills missing combatant ids for pre-id saves", () => {
+    const state = newState("old-encounter");
+    setCharacterDirect(state, { name: "Kael", class: "fighter" });
+    state.encounter = {
+      round: 2,
+      // pre-id shape: display names only
+      order: [
+        { name: "Kael", initiative: 14, isPlayer: true },
+        { name: "Goblin One", initiative: 11, isPlayer: false },
+      ],
+      activeIndex: 1,
+      deathSaves: { "goblin-1": { successes: 1, failures: 0 } },
+    } as never;
+    const migrated = migrate(state);
+    expect(migrated.encounter?.order[0]?.id).toBe("Kael");
+    expect(migrated.encounter?.order[1]?.id).toBe("goblin-one");
   });
 });

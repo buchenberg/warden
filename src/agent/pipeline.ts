@@ -35,6 +35,13 @@ export interface TurnContext {
   narration: string;
   /** LLM rounds used by the cycle so far (set by the core). */
   rounds: number;
+  /**
+   * The number of the turn just recorded — set by the transcript recorder
+   * in its finalize hook. Downstream middleware (persister, events) must
+   * read this instead of re-deriving "state.turn - 1", which silently
+   * misreports when the recorder has not run.
+   */
+  turnNumber?: number;
   /** The session's event bus, when one is attached; middleware emits here. */
   events?: EventBus;
 }

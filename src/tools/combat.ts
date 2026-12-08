@@ -2,8 +2,7 @@
  * Combat tools: rules-enforced. The engine resolves initiative, attacks,
  * crits, damage and death saves; the Warden narrates what the tools return.
  */
-import type { CampaignState } from "../store/state.js";
-import type { CharacterSheet, Entity } from "../store/state.js";
+import type { CampaignState, CharacterSheet, Combatant, Entity } from "../store/state.js";
 import {
   characterAttackProfile,
   monsterAttackProfile,
@@ -96,29 +95,31 @@ const beginCombat: Tool = {
     if (list.length < 2) throw new ToolError("combat needs at least two participants", "invalid_args");
     const state = ctx.state;
 
-    const order = [];
+    const order: Combatant[] = [];
     for (const p of list) {
       const name = String(p.name ?? "").trim();
       if (!name) throw new ToolError("participant needs a name", "invalid_args");
+      const isPlayer = !!state.character && state.character.name.toLowerCase() === name.toLowerCase();
       let mod: number;
-      if (state.character && state.character.name.toLowerCase() === name.toLowerCase()) {
-        mod = abilityModifier(state.character.abilities.dex);
+      let id: string; // stable identity: character name or entity id
+      if (isPlayer) {
+        mod = abilityModifier(state.character!.abilities.dex);
+        id = state.character!.name;
       } else {
-        const score = p.dexterityScore;
-        if (typeof score !== "number") {
-          // Try the entity's statblock, else assume +0.
-          const e = state.entities[
-            name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-          ];
-          const monster = e?.statblock ? await findMonster(e.statblock) : undefined;
-          mod = monster ? abilityModifier(monster.abilities.dex) : 0;
-        } else {
-          mod = abilityModifier(score);
-        }
+        const e =
+          state.entities[slugify(name)] ??
+          Object.values(state.entities).find((x) => x.name.toLowerCase() === name.toLowerCase());
+        const monster = e?.statblock ? await findMonster(e.statblock) : undefined;
+        id = e?.id ?? slugify(name);
+        mod =
+          typeof p.dexterityScore === "number"
+            ? abilityModifier(p.dexterityScore)
+            : monster
+              ? abilityModifier(monster.abilities.dex)
+              : 0;
       }
       const initiative = rollD20() + mod;
-      const isPlayer = !!state.character && state.character.name.toLowerCase() === name.toLowerCase();
-      order.push({ name: isPlayer ? state.character!.name : name, initiative, isPlayer });
+      order.push({ id, name: isPlayer ? state.character!.name : name, initiative, isPlayer });
     }
     order.sort((a, b) => b.initiative - a.initiative);
 
@@ -266,6 +267,7 @@ const deathSave: Tool = {
     }
     const encounter = state.encounter;
     if (!encounter) throw new ToolError("no active encounter", "invalid_operation");
+    // Same identity as Combatant.id: the character's name or the entity's id.
     const key = t.sheet ? t.sheet.name : t.entity!.id;
     const tally = encounter.deathSaves[key] ?? { successes: 0, failures: 0 };
     const result = rollDeathSave(tally);
@@ -299,7 +301,7 @@ const nextCombatant: Tool = {
     }
     const active = encounter.order[encounter.activeIndex];
     return {
-      json: { round: encounter.round, whoseTurn: active?.name, order: encounter.order.map((o) => `${o.initiative} — ${o.name}`) },
+      json: { round: encounter.round, whoseTurn: active?.name, whoseTurnId: active?.id, order: encounter.order.map((o) => `${o.initiative} — ${o.name}`) },
     };
   },
 };

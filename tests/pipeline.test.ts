@@ -4,7 +4,11 @@ import { MockLlm, type ChatMessage, type LlmReply } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
 import { newState } from "../src/store/state.js";
 import { defaultPipeline } from "../src/agent/middleware/index.js";
+import { turnPersister } from "../src/agent/middleware/turn-persister.js";
+import { gameEvents } from "../src/agent/middleware/events.js";
 import type { TurnMiddleware } from "../src/agent/pipeline.js";
+import type { CampaignStore } from "../src/store/campaign-store.js";
+import { EventBus } from "../src/events/bus.js";
 
 /** LLM stub that records the messages it was called with. */
 function recordingLlm(script: LlmReply[]): Llm & { calls: ChatMessage[][] } {
@@ -92,6 +96,28 @@ describe("turn pipeline", () => {
       "summary exploded",
     );
     expect(ok).toHaveBeenCalledTimes(1); // hook before the throw ran; hook after did not
+  });
+
+  it("turn-persister fails loudly when the recorder has not run (no silent skip)", async () => {
+    const store: CampaignStore = {
+      load: async () => { throw new Error("unused"); },
+      list: async () => [],
+      save: async () => "unused",
+      commitTurn: async () => {},
+    };
+    const llm = recordingLlm([{ content: "hi", toolCalls: [] }]);
+    await expect(
+      runTurn(llm, buildTools(), { state: newState("t") }, "go", [turnPersister(store)]),
+    ).rejects.toThrow(/recorder/);
+  });
+
+  it("game-events refuses to emit a wrong turn number without the recorder", async () => {
+    const bus = new EventBus();
+    const llm = recordingLlm([{ content: "hi", toolCalls: [] }]);
+    await expect(
+      runTurn(llm, buildTools(), { state: newState("t"), events: bus }, "go", [gameEvents()]),
+    ).rejects.toThrow(/recorder/);
+    expect(bus).toBeDefined();
   });
 
   it("the default pipeline still records and summarizes like the monolithic loop did", async () => {

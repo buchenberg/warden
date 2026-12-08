@@ -16,12 +16,16 @@ export function gameEvents(): TurnMiddleware {
       ctx.events?.emit("tool:result", { name: call.name, args: call.args, result: call.result });
     },
     finalize(ctx) {
+      if (!ctx.events) return;
+      if (ctx.turnNumber === undefined) {
+        throw new Error("game-events: no recorded turn — the transcript recorder must run first (pipeline order bug)");
+      }
       // narration first (frontends render it), then the commit signal after
       // the recorder and persister have run (they sit earlier in the
       // pipeline, so their finalize hooks have already fired).
-      ctx.events?.emit("narration", { turn: ctx.state.turn - 1, text: ctx.narration });
-      ctx.events?.emit("turn:committed", {
-        turn: ctx.state.turn - 1,
+      ctx.events.emit("narration", { turn: ctx.turnNumber, text: ctx.narration });
+      ctx.events.emit("turn:committed", {
+        turn: ctx.turnNumber,
         narration: ctx.narration,
         toolCalls: ctx.toolLog.length,
       });

@@ -34,7 +34,7 @@ export class JsonFileStore implements CampaignStore {
     return saveCampaign(state);
   }
 
-  async commitTurn(state: CampaignState): Promise<void> {
+  async commitTurn(state: CampaignState, _turnNumber: number): Promise<void> {
     await saveCampaign(state);
   }
 }

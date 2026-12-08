@@ -35,7 +35,9 @@ export interface Entity {
 }
 
 export interface Combatant {
-  name: string; // character name or entity id
+  /** Stable identity: the character's name (player) or the entity's id. */
+  id: string;
+  name: string; // display name
   initiative: number;
   isPlayer: boolean;
 }
@@ -114,15 +116,21 @@ export function newState(campaignName: string): CampaignState {
   };
 }
 
-/** Record a completed turn into the transcript. */
+/**
+ * Record a completed turn into the transcript. Returns the number of the
+ * turn that was recorded — the single authoritative value downstream
+ * middleware (persister, events) must carry, never re-derive.
+ */
 export function recordTurn(
   state: CampaignState,
   player: string,
   warden: string,
   toolCalls: Turn["toolCalls"],
-): void {
-  state.transcript.push({ number: state.turn, player, warden, toolCalls });
+): number {
+  const number = state.turn;
+  state.transcript.push({ number, player, warden, toolCalls });
   state.turn++;
+  return number;
 }
 
 /** Fill in fields missing from older save files. */
@@ -136,6 +144,17 @@ export function migrate(state: CampaignState): CampaignState {
     state.character.inventory ??= [];
     state.character.gold ??= 0;
     state.character.conditions ??= [];
+  }
+  // Pre-id combatants (encounter.order stored display names only): the
+  // player's identity is the character name; an entity's is its slug id.
+  if (state.encounter) {
+    for (const c of state.encounter.order) {
+      if (!c.id) {
+        c.id = c.isPlayer
+          ? (state.character?.name ?? c.name)
+          : c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      }
+    }
   }
   return state;
 }

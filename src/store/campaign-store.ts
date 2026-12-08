@@ -21,9 +21,10 @@ export interface CampaignStore {
   /**
    * Durably commit the just-finished turn (narration + its rolls) without
    * waiting for an explicit save. Called by the turn-persister middleware
-   * every turn; must be idempotent for the same turn.
+   * every turn with the number the transcript recorder recorded; must be
+   * idempotent for the same turn.
    */
-  commitTurn(state: CampaignState): Promise<void>;
+  commitTurn(state: CampaignState, turnNumber: number): Promise<void>;
 }
 
 /**
