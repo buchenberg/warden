@@ -241,8 +241,10 @@ const attackTool: Tool = {
     }
 
     if (outcome.hit && outcome.damage !== undefined) {
-      if (target.sheet) target.sheet.hp.current = outcome.hpAfter!;
-      else if (target.entity?.hp) target.entity.hp.current = outcome.hpAfter!;
+      // hpAfter came through the engine's shared clamp (applyHpDelta); the
+      // assignment here is the only mutation.
+      const hp = target.sheet?.hp ?? target.entity?.hp;
+      if (hp) hp.current = outcome.hpAfter!;
     }
     return { json: { attacker: label, target: target.label, ...outcome } };
   },

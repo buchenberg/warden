@@ -245,13 +245,11 @@ const updateEntity: Tool = {
     }
 
     if (hpDelta !== undefined) {
-      if (sheet) {
-        const r = applyHpDelta(sheet, hpDelta);
-        changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${r.current}/${r.max}${r.dead ? " (unconscious/dying — narrate it)" : ""}`);
-      } else if (entity?.hp) {
-        const current = Math.max(0, Math.min(entity.hp.max, entity.hp.current + hpDelta));
-        changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${current}/${entity.hp.max}${current === 0 ? " (down)" : ""}`);
-        entity.hp.current = current;
+      const hp = sheet?.hp ?? entity?.hp;
+      if (hp) {
+        const r = applyHpDelta(hp, hpDelta);
+        hp.current = r.current;
+        changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${r.current}/${r.max}${r.down ? (sheet ? " (unconscious/dying — narrate it)" : " (down)") : ""}`);
       }
     }
 

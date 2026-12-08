@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abilityModifier, createSheet, proficiencyBonus } from "../src/engine/character.js";
+import { abilityModifier, applyHpDelta, createSheet, proficiencyBonus } from "../src/engine/character.js";
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
@@ -25,6 +25,17 @@ describe("character engine", () => {
     expect(proficiencyBonus(1)).toBe(2);
     expect(proficiencyBonus(5)).toBe(3);
     expect(proficiencyBonus(9)).toBe(4);
+  });
+
+  it("applyHpDelta: one clamp for every HP change — pure, capped, down not dead", () => {
+    const hp = { current: 7, max: 10 };
+    expect(applyHpDelta(hp, -4)).toEqual({ current: 3, max: 10, down: false });
+    expect(applyHpDelta(hp, -20)).toEqual({ current: 0, max: 10, down: true }); // floors at 0
+    expect(applyHpDelta(hp, 99)).toEqual({ current: 10, max: 10, down: false }); // caps at max
+    expect(applyHpDelta({ current: 7, max: 10 }, -2.5)).toEqual({ current: 5, max: 10, down: false }); // rounds
+    // pure: the input pool is never mutated — callers own the assignment
+    expect(hp).toEqual({ current: 7, max: 10 });
+    expect(() => applyHpDelta(hp, Number.NaN)).toThrow(/must be a number/);
   });
 
   it("rejects invalid sheets", () => {

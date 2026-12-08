@@ -81,10 +81,27 @@ export function createSheet(input: SheetInput): CharacterSheet {
   };
 }
 
-/** Apply an HP delta, clamped to [0, max]. Returns {current, dead}. */
-export function applyHpDelta(sheet: CharacterSheet, delta: number): { current: number; max: number; dead: boolean } {
+export interface HpPool {
+  current: number;
+  max: number;
+}
+
+/** The result of an HP change. 0 HP is "down" (unconscious/dying) — dead is
+ * a death-save outcome, not an HP value. */
+export interface HpDeltaResult {
+  current: number;
+  max: number;
+  down: boolean;
+}
+
+/**
+ * Apply an HP delta to any hit-point pool, clamped to [0, max] — the one
+ * HP clamping rule in the engine; every path that changes HP goes through
+ * it. Pure: returns the new value, the caller assigns it. Healing past max
+ * caps there; damage floors at 0.
+ */
+export function applyHpDelta(hp: HpPool, delta: number): HpDeltaResult {
   if (!Number.isFinite(delta)) throw new Error("hp delta must be a number");
-  const current = Math.max(0, Math.min(sheet.hp.max, Math.round(sheet.hp.current + delta)));
-  sheet.hp.current = current;
-  return { current, max: sheet.hp.max, dead: current === 0 };
+  const current = Math.max(0, Math.min(hp.max, Math.round(hp.current + delta)));
+  return { current, max: hp.max, down: current === 0 };
 }

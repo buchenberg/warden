@@ -4,7 +4,7 @@
  * outcomes. Dice come from the dice engine; nothing is model-invented.
  */
 import { makeSeededRng, rollExpression, type Rng } from "./dice.js";
-import { abilityModifier } from "./character.js";
+import { abilityModifier, applyHpDelta } from "./character.js";
 import type { MonsterAttack, Weapon } from "../content/srd.js";
 
 export interface AttackOutcome {
@@ -97,7 +97,7 @@ export function resolveAttack(input: AttackInput, rng: Rng = Math.random): Attac
   const diceExpr = crit ? `${input.damageDice}+${input.damageDice}` : input.damageDice;
   const damageRoll = rollExpression(diceExpr, rng);
   const damage = damageRoll.total + input.damageMod;
-  const hpAfter = Math.max(0, input.targetHp.current - damage);
+  const hpAfter = applyHpDelta(input.targetHp, -damage).current;
   const massive = input.targetHp.current > 0 && damage >= input.targetHp.current + input.targetHp.max;
 
   outcome.damageRoll = damageRoll.total;
