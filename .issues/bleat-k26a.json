@@ -6,7 +6,7 @@
   "issue_type": "task",
   "created_at": "2026-12-08T16:59:28.056537868Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T17:57:41.822984945Z",
+  "updated_at": "2026-12-08T18:06:26.048964076Z",
   "dependencies": [
     {
       "created_at": "2026-12-08T16:59:37.770674544Z",
@@ -21,6 +21,12 @@
       "author": "greg",
       "text": "Carry-over from M4 live play: deepseek-chat rarely proactively calls death_save when the player is at 0 HP (waits for player input instead). Worth prompt tuning or a turn-start reminder in the state block during M5 polish.",
       "created_at": "2026-12-08T17:57:41.822984398Z"
+    },
+    {
+      "id": "3fe27cb9-47a5-46cc-b258-4836006882d5",
+      "author": "greg",
+      "text": "Verified live: full playthrough of the 'hollow-bounty' one-shot across sessions (16 turns, reloads mid-story) — scenario block steered pacing, advance_act fired (act 1->2), Kess acted per her listed motivation, Maddock's confrontation ran through combat tools (begin_combat/attack/rules_lookup), and the ending condition ('Justice, Sort Of' — Maddock's fate witnessed and delivered to Hale) played out with a proper closing scene. Also shipped: Ink TUI (--tui) with pty fallback, scenario NPC statblocks (Maddock=bandit, Kess=goblin), attack tool caller-supplied attack lines for unique creatures, and the turn-start death-save reminder in the state block. Known limitation: deepseek-chat called advance_act only once (act 2->3 never fired even as story content passed through it) — a model-compliance quirk; the tool itself is unit-tested. 40 tests green.",
+      "created_at": "2026-12-08T18:06:26.048963176Z"
     }
   ]
 }
