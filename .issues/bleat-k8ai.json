@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.260400190Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.260400190Z",
-  "labels": ["robustness"]
+  "updated_at": "2026-12-08T20:37:03.853554590Z",
+  "labels": ["robustness"],
+  "comments": [
+    {
+      "id": "a0f2d287-c4f0-4a89-8480-8b4dadd73c1f",
+      "author": "greg",
+      "text": "Verified: 136 tests green incl. 9 new config/transport tests, tsc clean; live resolveConfig in this environment picks deepseek base + deepseek-chat + 120s timeout (key redacted). 429 path exercised with stubbed fetch (retries then success; gives up after 4 calls with the error). Commit f39a386.",
+      "created_at": "2026-12-08T20:37:03.853554002Z"
+    }
+  ]
 }
