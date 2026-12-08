@@ -29,7 +29,22 @@ export interface Entity {
   kind: "npc" | "creature" | "object" | "place";
   description: string;
   hp?: { current: number; max: number };
+  ac?: number;
+  statblock?: string; // SRD monster id, e.g. "goblin"
   notes: Record<string, string>;
+}
+
+export interface Combatant {
+  name: string; // character name or entity id
+  initiative: number;
+  isPlayer: boolean;
+}
+
+export interface Encounter {
+  round: number;
+  order: Combatant[]; // sorted by initiative, descending
+  activeIndex: number;
+  deathSaves: Record<string, { successes: number; failures: number }>;
 }
 
 export interface Scene {
@@ -69,6 +84,7 @@ export interface CampaignState {
   act: number;
   character: CharacterSheet | null;
   entities: Record<string, Entity>;
+  encounter: Encounter | null;
   scene: Scene;
   memories: Memory[];
   diceLog: DiceLogEntry[];
@@ -85,6 +101,7 @@ export function newState(campaignName: string): CampaignState {
     act: 1,
     character: null,
     entities: {},
+    encounter: null,
     scene: { location: "unset", description: "", timeOfDay: "unset", presentNpcs: [] },
     memories: [],
     diceLog: [],
@@ -107,6 +124,7 @@ export function recordTurn(
 /** Fill in fields missing from older save files. */
 export function migrate(state: CampaignState): CampaignState {
   state.entities ??= {};
+  state.encounter ??= null;
   if (state.character) {
     state.character.inventory ??= [];
     state.character.gold ??= 0;

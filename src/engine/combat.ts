@@ -1,0 +1,168 @@
+/**
+ * Rules-enforced combat. The engine resolves attacks end to end — to-hit,
+ * crits, damage, massive damage, death saves — so the Warden only narrates
+ * outcomes. Dice come from the dice engine; nothing is model-invented.
+ */
+import { makeSeededRng, rollExpression, type Rng } from "./dice.js";
+import { abilityModifier } from "./character.js";
+import type { MonsterAttack, Weapon } from "../content/srd.js";
+
+export interface AttackOutcome {
+  attackRoll: number; // natural d20
+  total: number; // d20 + to-hit bonus
+  targetAc: number;
+  hit: boolean;
+  crit: boolean;
+  damageRoll?: number; // damage dice result (crit doubles dice)
+  damageMod?: number;
+  damage?: number; // total applied
+  damageType?: string;
+  hpAfter?: number;
+  hpMax?: number;
+  targetDown?: boolean; // reached 0 hp
+  targetDead?: boolean; // massive damage or failed death saves
+  notes: string[];
+}
+
+/** Roll one d20, with optional advantage/disadvantage. */
+export function rollD20(rng: Rng = Math.random, mode: "normal" | "advantage" | "disadvantage" = "normal"): number {
+  if (mode === "normal") return 1 + Math.floor(rng() * 20);
+  const a = 1 + Math.floor(rng() * 20);
+  const b = 1 + Math.floor(rng() * 20);
+  return mode === "advantage" ? Math.max(a, b) : Math.min(a, b);
+}
+
+export interface AttackInput {
+  toHit: number;
+  attackName: string;
+  targetAc: number;
+  targetUnconscious: boolean;
+  melee: boolean;
+  damageDice: string; // e.g. "1d8"
+  damageMod: number;
+  damageType: string;
+  targetHp: { current: number; max: number };
+}
+
+/**
+ * Resolve a full attack against a target: to-hit (with SRD rules for
+ * unconscious targets: advantage and melee auto-crit on hit), damage
+ * (crits double the dice), and the massive-damage instant-death rule.
+ * Pure: returns the outcome without mutating anything.
+ */
+export function resolveAttack(input: AttackInput, rng: Rng = Math.random): AttackOutcome {
+  const notes: string[] = [];
+  const advantage = input.targetUnconscious;
+  if (advantage) notes.push("target is unconscious: attack has advantage");
+
+  const natural = rollD20(rng, advantage ? "advantage" : "normal");
+  const total = natural + input.toHit;
+  const crit = natural === 20 || (input.targetUnconscious && input.melee && total >= input.targetAc);
+  const hit = crit || total >= input.targetAc || natural === 20;
+  if (crit && natural !== 20 && input.targetUnconscious && input.melee) {
+    notes.push("melee hit against unconscious target: automatic critical hit");
+  }
+
+  const outcome: AttackOutcome = {
+    attackRoll: natural,
+    total,
+    targetAc: input.targetAc,
+    hit,
+    crit,
+    notes,
+  };
+  if (!hit) return outcome;
+
+  // Damage: crits roll the weapon dice twice.
+  const diceExpr = crit ? `${input.damageDice}+${input.damageDice}` : input.damageDice;
+  const damageRoll = rollExpression(diceExpr, rng);
+  const damage = damageRoll.total + input.damageMod;
+  const hpAfter = Math.max(0, input.targetHp.current - damage);
+  const massive = input.targetHp.current > 0 && damage >= input.targetHp.current + input.targetHp.max;
+
+  outcome.damageRoll = damageRoll.total;
+  outcome.damageMod = input.damageMod;
+  outcome.damage = damage;
+  outcome.damageType = input.damageType;
+  outcome.hpAfter = hpAfter;
+  outcome.hpMax = input.targetHp.max;
+  outcome.targetDown = hpAfter === 0;
+  if (massive) {
+    outcome.targetDead = true;
+    notes.push("massive damage: target dies instantly");
+  }
+  return outcome;
+}
+
+export interface DeathSaveTally {
+  successes: number;
+  failures: number;
+}
+
+export interface DeathSaveOutcome {
+  roll: number;
+  tally: DeathSaveTally;
+  stable: boolean;
+  dead: boolean;
+  regainedConsciousness: boolean;
+  notes: string[];
+}
+
+/** Roll a death saving throw and update the tally. */
+export function rollDeathSave(tally: DeathSaveTally, rng: Rng = Math.random): DeathSaveOutcome {
+  const t: DeathSaveTally = { ...tally };
+  const notes: string[] = [];
+  const roll = rollD20(rng);
+  let stable = false;
+  let dead = false;
+  let regained = false;
+  if (roll === 1) {
+    t.failures += 2;
+    notes.push("a 1 counts as two failures");
+  } else if (roll === 20) {
+    t.successes = 0;
+    t.failures = 0;
+    regained = true;
+    notes.push("a 20: the creature returns to consciousness with 1 hit point");
+  } else if (roll >= 10) {
+    t.successes += 1;
+  } else {
+    t.failures += 1;
+  }
+  if (t.successes >= 3) {
+    stable = true;
+    notes.push("three successes: the creature is stable but unconscious");
+  }
+  if (t.failures >= 3) {
+    dead = true;
+    notes.push("three failures: the creature is dead");
+  }
+  return { roll, tally: t, stable, dead, regainedConsciousness: regained, notes };
+}
+
+/** To-hit and damage for the player character using a weapon. */
+export function characterAttackProfile(sheet: {
+  abilities: Weapon extends never ? never : { str: number; dex: number };
+  proficiencyBonus: number;
+}, weapon: Weapon): { toHit: number; damageDice: string; damageMod: number; melee: boolean } {
+  const strMod = abilityModifier(sheet.abilities.str);
+  const dexMod = abilityModifier(sheet.abilities.dex);
+  const finesse = weapon.properties.includes("finesse");
+  const melee = weapon.range === "melee";
+  // Ranged: dex. Finesse melee: better of str/dex. Other melee: str.
+  const mod = !melee ? dexMod : finesse ? Math.max(strMod, dexMod) : strMod;
+  return {
+    toHit: mod + sheet.proficiencyBonus,
+    damageDice: weapon.damage,
+    damageMod: mod,
+    melee,
+  };
+}
+
+/** Damage expression for a monster attack entry (dice + mod). */
+export function monsterAttackProfile(attack: MonsterAttack): { damageDice: string; damageMod: number; melee: boolean } {
+  return { damageDice: attack.damage.dice, damageMod: attack.damage.mod, melee: attack.range === "melee" };
+}
+
+/** Deterministic RNG for tests. */
+export { makeSeededRng };

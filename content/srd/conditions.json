@@ -1,0 +1,22 @@
+{
+  "conditions": [
+    {
+      "id": "blinded",
+      "name": "Blinded",
+      "text": "Can't see. Attack rolls against it have advantage, its attack rolls have disadvantage."
+    },
+    { "id": "charmed", "name": "Charmed", "text": "Can't attack the charmer; the charmer has advantage on ability checks to interact with it socially." },
+    { "id": "deafened", "name": "Deafened", "text": "Can't hear and automatically fails ability checks that require hearing." },
+    { "id": "frightened", "name": "Frightened", "text": "Disadvantage on ability checks and attack rolls while the source of fear is in sight; can't willingly move closer to it." },
+    { "id": "grappled", "name": "Grappled", "text": "Speed becomes 0; ends if the grappler is incapacitated or an effect removes it from reach." },
+    { "id": "incapacitated", "name": "Incapacitated", "text": "Can't take actions or reactions." },
+    { "id": "invisible", "name": "Invisible", "text": "Impossible to see: attack rolls against it have disadvantage, its attack rolls have advantage." },
+    { "id": "paralyzed", "name": "Paralyzed", "text": "Incapacitated, can't move or speak. Attacks against it have advantage. Any attack that hits from within 5 feet is a critical hit." },
+    { "id": "petrified", "name": "Petrified", "text": "Turned to stone: incapacitated, resistant to all damage, attacks against it have advantage and auto-crit from within 5 feet." },
+    { "id": "poisoned", "name": "Poisoned", "text": "Disadvantage on attack rolls and ability checks." },
+    { "id": "prone", "name": "Prone", "text": "Melee attacks against it have advantage; ranged attacks have disadvantage. Its own attacks have disadvantage." },
+    { "id": "restrained", "name": "Restrained", "text": "Speed 0, disadvantage on attacks and Dex saves; attacks against it have advantage." },
+    { "id": "stunned", "name": "Stunned", "text": "Incapacitated, can't move, fails Str and Dex saves; attacks against it have advantage." },
+    { "id": "unconscious", "name": "Unconscious", "text": "Incapacitated, prone, can't move or speak, unaware. Attacks against it have advantage. Any attack that hits from within 5 feet is a critical hit." }
+  ]
+}

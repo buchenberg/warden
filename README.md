@@ -6,8 +6,11 @@ live in a canonical store the Warden (the DM agent) touches only through tools.
 
 ## Status
 
-Milestone 1 — walking skeleton: REPL, campaign state store, `roll_dice` tool,
-agent loop with tool-call budget. See `PLAN.md` for the full design and roadmap.
+Milestone 3 — rules-enforced combat: SRD content pack (conditions, monsters,
+weapons), `rules_lookup`, and a combat engine where tools resolve initiative,
+attacks, crits (including melee auto-crits on unconscious targets), damage,
+massive-death, and death saves. Earlier: REPL + dice tool, character/entity
+tools. See `PLAN.md` for the full design and roadmap.
 
 ## Run
 

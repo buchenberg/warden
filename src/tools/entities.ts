@@ -6,6 +6,8 @@ import type { CampaignState, CharacterSheet, Entity, Item } from "../store/state
 import { applyHpDelta, createSheet } from "../engine/character.js";
 import type { Tool, ToolContext, ToolResult } from "./index.js";
 import { rollDice } from "./index.js";
+import { buildCombatTools } from "./combat.js";
+import { findMonster } from "../content/srd.js";
 
 function slug(name: string): string {
   return name
@@ -126,6 +128,8 @@ const updateEntity: Tool = {
             kind: { type: "string", enum: ["npc", "creature", "object", "place"] },
             description: { type: "string" },
             hpMax: { type: "integer" },
+            ac: { type: "integer", description: "armor class (required for creatures that fight)" },
+            statblock: { type: "string", description: "SRD monster id, e.g. 'goblin', 'wolf', 'skeleton'" },
           },
           required: ["kind", "description"],
         },
@@ -133,7 +137,7 @@ const updateEntity: Tool = {
       required: ["name"],
     },
   },
-  run(args, ctx) {
+  async run(args, ctx) {
     const name = String(args.name ?? "");
     const state = ctx.state;
     const found = findEntity(state, name);
@@ -141,8 +145,12 @@ const updateEntity: Tool = {
     let entity = found.entity;
     const changes: string[] = [];
 
+    if ((sheet || entity) && args.create) {
+      changes.push(`already registered: ${sheet?.name ?? entity?.name}`);
+    }
+
     if (!sheet && !entity) {
-      const create = args.create as { kind?: string; description?: string; hpMax?: number } | undefined;
+      const create = args.create as { kind?: string; description?: string; hpMax?: number; ac?: number; statblock?: string } | undefined;
       if (!create?.kind || !create.description) {
         return { ok: false, json: { error: `no tracked entity '${name}'; pass create:{kind,description} to register it` } };
       }
@@ -150,17 +158,36 @@ const updateEntity: Tool = {
       if (!["npc", "creature", "object", "place"].includes(kind)) {
         return { ok: false, json: { error: `invalid kind '${kind}'` } };
       }
-      const hpMax = num(create as unknown as Record<string, unknown>, "hpMax");
+      const hpMax = create.hpMax;
+      const ac = create.ac;
+      const statblock = create.statblock?.trim().toLowerCase() || undefined;
+      if (statblock && !/^[a-z0-9-]+$/.test(statblock)) {
+        return { ok: false, json: { error: `invalid statblock id '${statblock}'` } };
+      }
+      // Derive missing stats from the statblock so the Warden never has to.
+      let derivedHp = hpMax && hpMax > 0 ? hpMax : undefined;
+      let derivedAc = ac && ac > 0 ? ac : undefined;
+      if (statblock) {
+        const monster = await findMonster(statblock);
+        if (!monster) {
+          return { ok: false, json: { error: `unknown statblock '${statblock}'` } };
+        }
+        derivedHp ??= monster.hp.average;
+        derivedAc ??= monster.ac;
+      }
       entity = {
         id: slug(name),
         name: name.trim(),
         kind,
         description: String(create.description),
-        hp: hpMax && hpMax > 0 ? { current: hpMax, max: hpMax } : undefined,
+        hp: derivedHp && derivedHp > 0 ? { current: derivedHp, max: derivedHp } : undefined,
+        ac: derivedAc,
+        statblock,
         notes: {},
       };
       state.entities[entity.id] = entity;
       changes.push(`registered ${kind}: ${entity.name}`);
+      if (statblock) changes.push(`statblock ${statblock}: AC ${derivedAc}, HP ${derivedHp}`);
     }
 
     // HP
@@ -237,10 +264,11 @@ const updateEntity: Tool = {
   },
 };
 
-/** Milestone-2 toolset. */
+/** Full milestone-3 toolset: dice, entities, combat, rules data. */
 export function buildTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
   for (const tool of [rollDice, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
+  for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
   return tools;
 }
 

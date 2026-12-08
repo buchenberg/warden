@@ -8,7 +8,7 @@ import type { Tool } from "../tools/index.js";
 import type { ToolContext } from "../tools/index.js";
 import { recordTurn, type CampaignState } from "../store/state.js";
 
-export const MAX_TOOL_ROUNDS = 6;
+export const MAX_TOOL_ROUNDS = 10;
 
 export interface TurnOutcome {
   narration: string;

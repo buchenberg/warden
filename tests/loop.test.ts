@@ -43,18 +43,13 @@ describe("agent loop", () => {
       toolCalls: [{ id: `c`, name: "roll_dice", args: '{"expression":"1d6","reason":"again"}' }],
     };
     const llm = new MockLlm([
-      endless,
-      endless,
-      endless,
-      endless,
-      endless,
-      endless, // 6 tool rounds
+      ...Array.from({ length: 10 }, () => endless),
       { content: "(forced)", toolCalls: [] }, // forced final narration
     ]);
     const state = newState("test");
     const outcome = await runTurn(llm, buildTools(), { state }, "roll forever");
     expect(outcome.narration).toBe("(forced)");
-    expect(outcome.toolCalls).toHaveLength(6);
-    expect(state.diceLog).toHaveLength(6);
+    expect(outcome.toolCalls).toHaveLength(10);
+    expect(state.diceLog).toHaveLength(10);
   });
 });

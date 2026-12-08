@@ -1,0 +1,80 @@
+/**
+ * SRD content pack loader. Reads the JSON data files once and caches them.
+ * WARDEN_CONTENT_DIR overrides the default pack location.
+ */
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export interface MonsterAttack {
+  name: string;
+  toHit: number;
+  damage: { dice: string; mod: number };
+  type: string;
+  range: "melee" | "ranged";
+}
+
+export interface Monster {
+  id: string;
+  name: string;
+  ac: number;
+  hp: { average: number; hitDice: string };
+  speed: number;
+  abilities: { str: number; dex: number; con: number; int: number; wis: number; cha: number };
+  cr: string;
+  attacks: MonsterAttack[];
+  traits: string[];
+  description: string;
+}
+
+export interface Condition {
+  id: string;
+  name: string;
+  text: string;
+}
+
+export interface Weapon {
+  id: string;
+  name: string;
+  damage: string;
+  type: string;
+  range: "melee" | "ranged";
+  properties: string[];
+}
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+function packDir(): string {
+  return process.env.WARDEN_CONTENT_DIR ?? path.join(ROOT, "content", "srd");
+}
+
+async function loadPack<T>(file: string, key: string): Promise<T[]> {
+  const raw = JSON.parse(await readFile(path.join(packDir(), file), "utf8")) as Record<string, T[]>;
+  return raw[key] ?? [];
+}
+
+let monstersP: Promise<Monster[]> | undefined;
+let conditionsP: Promise<Condition[]> | undefined;
+let weaponsP: Promise<Weapon[]> | undefined;
+
+export function monsters(): Promise<Monster[]> {
+  return (monstersP ??= loadPack<Monster>("monsters.json", "monsters"));
+}
+export function conditions(): Promise<Condition[]> {
+  return (conditionsP ??= loadPack<Condition>("conditions.json", "conditions"));
+}
+export function weapons(): Promise<Weapon[]> {
+  return (weaponsP ??= loadPack<Weapon>("weapons.json", "weapons"));
+}
+
+export async function findMonster(query: string): Promise<Monster | undefined> {
+  const q = query.trim().toLowerCase().replace(/\s+/g, "-");
+  const list = await monsters();
+  return list.find((m) => m.id === q) ?? list.find((m) => m.name.toLowerCase() === query.trim().toLowerCase());
+}
+
+export async function findWeapon(query: string): Promise<Weapon | undefined> {
+  const q = query.trim().toLowerCase();
+  const list = await weapons();
+  return list.find((w) => w.id === q) ?? list.find((w) => w.name.toLowerCase() === q);
+}
