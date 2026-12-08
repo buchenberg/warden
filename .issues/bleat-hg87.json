@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:32.975476271Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:32.975476271Z",
-  "labels": ["correctness"]
+  "updated_at": "2026-12-08T20:17:45.941913195Z",
+  "labels": ["correctness"],
+  "comments": [
+    {
+      "id": "4b5dc861-95fb-409d-a194-59075cdf7274",
+      "author": "greg",
+      "text": "Verified: 77 tests green incl. 7 new atomicity/typed-error tests; live CLI run confirms corrupt save aborts (exit 1, no overwrite), missing save starts fresh, /load failures keep the session alive (also fixed a pre-existing off-by-one eating the first char of the campaign name). Commit cf3bed8.",
+      "created_at": "2026-12-08T20:17:45.941912224Z"
+    }
+  ]
 }
