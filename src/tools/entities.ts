@@ -2,35 +2,19 @@
  * Character and entity tools: the only way the Warden may create or change
  * tracked beings. All validation happens here, not in the model.
  */
-import type { CampaignState, CharacterSheet, Entity, Item } from "../store/state.js";
+import type { Entity, Item } from "../store/state.js";
 import { applyHpDelta, createSheet } from "../engine/character.js";
 import type { Tool, ToolContext, ToolResult } from "./index.js";
 import { rollDice } from "./index.js";
 import { ToolError, type ToolErrorCode } from "./errors.js";
 import { buildCombatTools } from "./combat.js";
 import { findMonster } from "../content/srd.js";
+import { findEntity, slugify } from "../store/lookup.js";
 import { buildMemoryTools } from "./memory.js";
 import { buildScenarioTools } from "./scenario.js";
 
-function slug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function findEntity(state: CampaignState, name: string): { sheet?: CharacterSheet; entity?: Entity } {
-  const q = name.trim().toLowerCase();
-  if (state.character && state.character.name.toLowerCase() === q) return { sheet: state.character };
-  const id = slug(name);
-  const entity = state.entities[id];
-  if (entity) return { entity };
-  // Fall back to fuzzy match on entity names.
-  for (const e of Object.values(state.entities)) {
-    if (e.name.toLowerCase() === q) return { entity: e };
-  }
-  return {};
-}
+// Canonical identity rules live in store/lookup.ts — one implementation
+// shared by every tool and the agent layer.
 
 function num(args: Record<string, unknown>, key: string): number | undefined {
   const v = args[key];
@@ -185,7 +169,7 @@ const updateEntity: Tool = {
         derivedAc ??= monster.ac;
       }
       pendingCreate = {
-        id: slug(name),
+        id: slugify(name),
         name: name.trim(),
         kind,
         description: String(create.description),

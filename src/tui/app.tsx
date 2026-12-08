@@ -6,33 +6,18 @@ import React, { useEffect, useState } from "react";
 import { render, Static, Box, Text } from "ink";
 import TextInput from "ink-text-input";
 import { buildTools } from "../tools/entities.js";
-import { newState } from "../store/state.js";
+import type { CampaignState } from "../store/state.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
-import { CampaignNotFoundError } from "../store/errors.js";
-import { nextCampaignName, pickCampaign } from "../cli/campaign-picker.js";
+import { bootstrapSession } from "../cli/session.js";
+import { statusLine } from "../cli/status.js";
 import type { EventBus } from "../events/bus.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
 import { runTurn } from "../agent/loop.js";
-import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
+import type { Llm } from "../agent/llm.js";
 
 interface Entry {
   kind: "player" | "warden" | "dice" | "status" | "system";
   text: string;
-}
-
-function statusLine(state: ReturnType<typeof newState>): string | null {
-  const c = state.character;
-  if (!c) return null;
-  const parts = [
-    `${c.name} (${c.class} ${c.level})`,
-    `HP ${c.hp.current}/${c.hp.max}`,
-    `AC ${c.ac}`,
-    `${c.gold} gp`,
-  ];
-  if (c.conditions.length) parts.push(c.conditions.join(", "));
-  if (state.encounter) parts.push(`round ${state.encounter.round}`);
-  if (state.scenarioId) parts.push(`act ${state.act}`);
-  return parts.join("  |  ");
 }
 
 function App({
@@ -41,7 +26,7 @@ function App({
   entries,
   onSubmit,
 }: {
-  state: ReturnType<typeof newState>;
+  state: CampaignState;
   llm: Llm;
   entries: Entry[];
   onSubmit: (input: string) => void;
@@ -129,38 +114,13 @@ export async function startTui(opts: {
     return startRepl(opts);
   }
   const store: CampaignStore = resolveStore();
-  let state: ReturnType<typeof newState>;
-  if (opts.resume) {
-    const picked = await pickCampaign(store);
-    state = picked ? await store.load(picked) : newState(await nextCampaignName(store));
-  } else if (opts.campaign) {
-    try {
-      state = await store.load(opts.campaign);
-    } catch (err) {
-      // Only a genuinely missing save may become a fresh campaign; a corrupt
-      // save aborts rather than being overwritten.
-      if (!(err instanceof CampaignNotFoundError)) throw err;
-      state = newState(opts.campaign);
-    }
-  } else {
-    state = newState(await nextCampaignName(store));
-  }
-  if (opts.scenario) {
-    const { loadScenario } = await import("../content/scenario.js");
-    const scenario = await loadScenario(opts.scenario);
-    if (state.scenarioId !== scenario.id) {
-      state.scenarioId = scenario.id;
-      state.act = 1;
-    }
-  }
+  const { state, llm, notices } = await bootstrapSession(opts, store);
   const tools = buildTools();
-  const llm: Llm = opts.mockScript
-    ? new MockLlm(JSON.parse(opts.mockScript))
-    : new HttpLlm(resolveConfig());
 
   const initial: Entry[] = [
     { kind: "system", text: `— The Warden — (${state.campaignName}, turn ${state.turn})` },
     { kind: "system", text: "type to act; /quit saves and exits" },
+    ...notices.map((text): Entry => ({ kind: "system", text })),
   ];
 
   const { rerender, unmount } = render(

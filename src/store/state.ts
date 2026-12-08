@@ -3,6 +3,8 @@
  * of truth: the Warden's context is derived from it, never authoritative.
  */
 
+import { slugify } from "./lookup.js";
+
 export interface Item {
   name: string;
   qty: number;
@@ -150,9 +152,7 @@ export function migrate(state: CampaignState): CampaignState {
   if (state.encounter) {
     for (const c of state.encounter.order) {
       if (!c.id) {
-        c.id = c.isPlayer
-          ? (state.character?.name ?? c.name)
-          : c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        c.id = c.isPlayer ? (state.character?.name ?? c.name) : slugify(c.name);
       }
     }
   }

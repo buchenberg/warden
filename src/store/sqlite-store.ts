@@ -17,12 +17,7 @@ import type { CampaignState } from "./state.js";
 import { migrate } from "./state.js";
 import type { CampaignStore } from "./campaign-store.js";
 import { CampaignCorruptError, CampaignVersionError } from "./errors.js";
-
-const SAVE_DIR = "saves";
-
-function saveDir(): string {
-  return process.env.WARDEN_SAVES_DIR ?? path.join(process.cwd(), SAVE_DIR);
-}
+import { saveDir } from "./paths.js";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS campaign (

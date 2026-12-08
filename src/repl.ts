@@ -8,14 +8,13 @@
  */
 import readline from "node:readline";
 import { buildTools } from "./tools/entities.js";
-import { newState } from "./store/state.js";
 import { resolveStore, type CampaignStore } from "./store/campaign-store.js";
 import { CampaignNotFoundError } from "./store/errors.js";
-import { nextCampaignName, pickCampaign } from "./cli/campaign-picker.js";
 import type { EventBus } from "./events/bus.js";
+import { bootstrapSession } from "./cli/session.js";
+import { statusLine } from "./cli/status.js";
 import { defaultPipeline } from "./agent/middleware/index.js";
 import { runTurn } from "./agent/loop.js";
-import { HttpLlm, MockLlm, resolveConfig, type Llm } from "./agent/llm.js";
 import { mechanic, paint, prompt, system, warden } from "./cli/colors.js";
 
 const HELP = `commands:
@@ -26,18 +25,9 @@ const HELP = `commands:
   /quit          save and exit
 anything else is said to the Warden.`;
 
-function printStatus(state: ReturnType<typeof newState>): void {
-  const c = state.character;
-  if (!c) return;
-  const parts = [
-    `${c.name} (${c.class} ${c.level})`,
-    `HP ${c.hp.current}/${c.hp.max}`,
-    `AC ${c.ac}`,
-    `${c.gold} gp`,
-  ];
-  if (c.inventory.length) parts.push(c.inventory.map((i) => `${i.qty}× ${i.name}`).join(", "));
-  if (c.conditions.length) parts.push(c.conditions.join(", "));
-  console.log(mechanic(`    ${parts.join("  |  ")}`));
+function printStatus(state: Parameters<typeof statusLine>[0]): void {
+  const line = statusLine(state);
+  if (line) console.log(mechanic(`    ${line}`));
 }
 
 /** Queue-backed line reader: works for TTY and piped stdin alike. */
@@ -71,47 +61,10 @@ export async function startRepl(opts: {
   events?: EventBus;
 }): Promise<void> {
   const store: CampaignStore = resolveStore();
-  let state: ReturnType<typeof newState>;
-  if (opts.resume) {
-    const picked = await pickCampaign(store);
-    if (picked) {
-      state = await store.load(picked);
-      console.log(system(`resumed '${state.campaignName}' (turn ${state.turn})`));
-    } else {
-      state = newState(await nextCampaignName(store));
-      console.log(system(`new campaign '${state.campaignName}'`));
-    }
-  } else if (opts.campaign) {
-    try {
-      state = await store.load(opts.campaign);
-    } catch (err) {
-      // Only a genuinely missing save may fall through to a fresh campaign.
-      // A corrupt/unreadable save aborts — overwriting it would destroy the
-      // player's only copy.
-      if (!(err instanceof CampaignNotFoundError)) throw err;
-      state = newState(opts.campaign);
-      console.log(system(`no save '${opts.campaign}' — starting a fresh campaign`));
-    }
-  } else {
-    state = newState(await nextCampaignName(store));
-    console.log(system(`new campaign '${state.campaignName}'`));
-  }
-  if (opts.scenario) {
-    const { loadScenario } = await import("./content/scenario.js");
-    const scenario = await loadScenario(opts.scenario);
-    if (state.scenarioId !== scenario.id) {
-      state.scenarioId = scenario.id;
-      state.act = 1;
-      console.log(system(`scenario: ${scenario.title} — ${scenario.premise.trim()}`));
-    }
-  }
+  const boot = await bootstrapSession(opts, store);
+  let state = boot.state;
+  for (const notice of boot.notices) console.log(system(notice));
   const tools = buildTools();
-  let llm: Llm;
-  if (opts.mockScript) {
-    llm = new MockLlm(JSON.parse(opts.mockScript));
-  } else {
-    llm = new HttpLlm(resolveConfig());
-  }
 
   console.log(system(`— The Warden — (${state.campaignName}, turn ${state.turn})`));
   console.log(system(HELP));
@@ -173,7 +126,7 @@ export async function startRepl(opts: {
     }
 
     try {
-      await runTurn(llm, tools, { state, events: opts.events }, input, defaultPipeline(llm, { store }));
+      await runTurn(boot.llm, tools, { state, events: opts.events }, input, defaultPipeline(boot.llm, { store }));
       printStatus(state);
     } catch (err) {
       console.error(`error: ${(err as Error).message}`);

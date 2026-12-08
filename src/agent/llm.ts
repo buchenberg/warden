@@ -27,6 +27,12 @@ export interface LlmReply {
   toolCalls: { id: string; name: string; args: string }[];
 }
 
+/**
+ * Turns kept verbatim in the model's context window — the single constant
+ * both context assembly (llm.ts) and the rolling summary (memory.ts) use.
+ */
+export const KEEP_RECENT_TURNS = 8;
+
 export interface LlmConfig {
   apiKey: string;
   baseUrl: string;
@@ -161,7 +167,7 @@ export function assembleMessages(
   scenarioBlock: string,
   memories: string[],
   playerInput: string,
-  maxTurns = 8,
+  maxTurns = KEEP_RECENT_TURNS,
 ): ChatMessage[] {
   const messages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }];
   if (stateBlock.trim()) {

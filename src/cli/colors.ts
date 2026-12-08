@@ -2,10 +2,14 @@
  * Minimal ANSI styling for the REPL. No dependency: colors are disabled when
  * stdout is not a TTY or NO_COLOR is set.
  */
-const enabled = process.stdout.isTTY && !process.env.NO_COLOR;
+function colorEnabled(): boolean {
+  // Checked per call, not at import time, so embedding contexts and tests
+  // that redirect stdout after import still behave correctly.
+  return !!process.stdout.isTTY && !process.env.NO_COLOR;
+}
 
 export function paint(text: string, ...codes: number[]): string {
-  if (!enabled) return text;
+  if (!colorEnabled()) return text;
   const open = codes.map((c) => `\x1b[${c}m`).join("");
   return `${open}${text}\x1b[0m`;
 }

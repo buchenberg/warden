@@ -15,26 +15,16 @@ import { findMonster, findWeapon, monsters, conditions, weapons, spells, magicIt
 import type { Tool } from "./index.js";
 import { logDice } from "./index.js";
 import { ToolError } from "./errors.js";
+import { findEntity, slugify } from "../store/lookup.js";
 
 function combatantTarget(
   state: CampaignState,
   name: string,
 ): { sheet?: CharacterSheet; entity?: Entity; name: string } {
-  const q = name.trim().toLowerCase();
-  if (state.character && state.character.name.toLowerCase() === q) return { sheet: state.character, name: state.character.name };
-  const id = slugify(name);
-  if (state.entities[id]) return { entity: state.entities[id], name: state.entities[id]!.name };
-  for (const e of Object.values(state.entities)) {
-    if (e.name.toLowerCase() === q) return { entity: e, name: e.name };
-  }
-  throw new ToolError(`no combatant named '${name}'`, "not_found");
-}
-
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const found = findEntity(state, name);
+  const target = found.sheet ?? found.entity;
+  if (!target) throw new ToolError(`no combatant named '${name}'`, "not_found");
+  return { sheet: found.sheet, entity: found.entity, name: target.name };
 }
 
 /** "+3" / "-2" / "" for a flat modifier in a dice expression. */
@@ -112,9 +102,7 @@ const beginCombat: Tool = {
         mod = abilityModifier(state.character!.abilities.dex);
         id = state.character!.name;
       } else {
-        const e =
-          state.entities[slugify(name)] ??
-          Object.values(state.entities).find((x) => x.name.toLowerCase() === name.toLowerCase());
+        const e = findEntity(state, name).entity;
         const monster = e?.statblock ? await findMonster(e.statblock) : undefined;
         id = e?.id ?? slugify(name);
         mod =

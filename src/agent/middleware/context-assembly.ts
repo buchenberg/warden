@@ -9,7 +9,9 @@ import type { TurnMiddleware } from "../pipeline.js";
 import { assembleMessages, type ChatMessage } from "../llm.js";
 import { retrieveMemories } from "../memory.js";
 import { loadScenario, scenarioBlock } from "../../content/scenario.js";
+import { characterStatusParts } from "../../cli/status.js";
 import type { CampaignState } from "../../store/state.js";
+import { findEntity } from "../../store/lookup.js";
 
 /**
  * Compact, authoritative excerpt of the game state for the Warden's context.
@@ -20,13 +22,7 @@ export function stateExcerpt(state: CampaignState): string {
   const lines: string[] = [];
   const c = state.character;
   if (c) {
-    const bits = [
-      `${c.name} (${c.class} ${c.level})`,
-      `HP ${c.hp.current}/${c.hp.max}`,
-      `AC ${c.ac}`,
-      `${c.gold} gp`,
-    ];
-    if (c.inventory.length) bits.push(c.inventory.map((i) => `${i.qty}× ${i.name}`).join(", "));
+    const bits = characterStatusParts(c);
     if (c.conditions.length) bits.push(`conditions: ${c.conditions.join(", ")}`);
     if (c.hp.current === 0) {
       bits.push("UNCONSCIOUS AND DYING: cannot act or move; roll death_save at the start of each of their turns");
@@ -46,17 +42,9 @@ export function stateExcerpt(state: CampaignState): string {
     const order = enc.order.map((o) => o.name).join(" → ");
     const active = enc.order[enc.activeIndex]?.name;
     lines.push(`- Encounter: round ${enc.order.length ? enc.round : 1}, order ${order}; it is ${active}'s turn`);
-    let activeHp0 = false;
-    if (active) {
-      if (state.character && active === state.character.name) {
-        activeHp0 = state.character.hp.current === 0;
-      } else {
-        const e = state.entities[
-          active.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-        ];
-        activeHp0 = e?.hp?.current === 0;
-      }
-    }
+    const activeHp0 = active
+      ? (findEntity(state, active).sheet ?? findEntity(state, active).entity)?.hp?.current === 0
+      : false;
     if (active && activeHp0) {
       lines.push(`- ${active} is at 0 HP: roll death_save for them NOW, before anything else`);
     }

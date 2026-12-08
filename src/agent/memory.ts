@@ -2,11 +2,9 @@
  * Tiered memory: durable facts (add_memory) retrieved into context, plus a
  * rolling summary of turns that fall out of the recent-transcript window.
  */
-import type { Llm } from "./llm.js";
+import { KEEP_RECENT_TURNS, type Llm } from "./llm.js";
 import type { CampaignState } from "../store/state.js";
 
-/** Turns kept verbatim in context. */
-export const KEEP_RECENT_TURNS = 8;
 /** Summarize once this many new turns fall out of the verbatim window. */
 export const SUMMARY_THRESHOLD = 4;
 /** Max durable facts injected per turn. */

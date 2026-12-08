@@ -6,6 +6,7 @@
 import type { CampaignState } from "./state.js";
 import type { CampaignStore } from "./campaign-store.js";
 import { loadCampaign, saveCampaign } from "./persist.js";
+import { saveDir } from "./paths.js";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { stat } from "node:fs/promises";
@@ -18,7 +19,7 @@ export class JsonFileStore implements CampaignStore {
   /** JSON saves, most recently modified first. */
   async list(): Promise<string[]> {
     try {
-      const dir = process.env.WARDEN_SAVES_DIR ?? path.join(process.cwd(), "saves");
+      const dir = saveDir();
       const entries = await Promise.all(
         (await readdir(dir))
           .filter((f) => f.endsWith(".json"))
