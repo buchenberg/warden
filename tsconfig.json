@@ -9,7 +9,12 @@
     "skipLibCheck": true,
     "jsx": "react-jsx",
     "outDir": "dist",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src",
+    "tests"
+  ]
 }

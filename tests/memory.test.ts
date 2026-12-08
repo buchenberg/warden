@@ -115,8 +115,8 @@ describe("mid-combat reload", () => {
       state.encounter = {
         round: 2,
         order: [
-          { name: "Goblin One", initiative: 15, isPlayer: false },
-          { name: "Kael", initiative: 12, isPlayer: true },
+          { id: "goblin-1", name: "Goblin One", initiative: 15, isPlayer: false },
+          { id: "Kael", name: "Kael", initiative: 12, isPlayer: true },
         ],
         activeIndex: 1,
         deathSaves: { Kael: { successes: 1, failures: 0 } },

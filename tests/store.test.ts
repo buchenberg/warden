@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { newState, recordTurn } from "../src/store/state.js";
@@ -92,6 +93,51 @@ describe("sqlite campaign store", () => {
   it("a corrupt database file is a real error", async () => {
     await writeFile(path.join(dir, "broken.db"), "this is not a sqlite file");
     await expect(new SqliteStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
+  });
+
+  it("commitTurn fails loudly when the turn is not in the transcript", async () => {
+    const state = playedState();
+    await expect(new SqliteStore().commitTurn(state, 99)).rejects.toThrow(/recorder middleware skipped/);
+  });
+
+  it("list returns saved campaigns most-recent-first and dedupes legacy json + db", async () => {
+    const store = new SqliteStore();
+    const older = newState("older");
+    const newer = newState("newer");
+    await store.save(older);
+    await new Promise((r) => setTimeout(r, 150)); // distinct mtimes (coarse under load)
+    await store.save(newer);
+    // legacy json for an already-migrated campaign: one entry, not two
+    await saveCampaign({ ...newer, campaignName: "newer" });
+    const names = await store.list();
+    expect(names[0]).toBe("newer");
+    expect(names).toContain("older");
+    expect(names.filter((n) => n === "newer")).toHaveLength(1);
+  });
+
+  it("turns and dice_log projections are queryable SQL", async () => {
+    const store = new SqliteStore();
+    const state = playedState(); // turn 1 with one roll
+    state.diceLog.push({ turn: 2, expression: "1d4", reason: "damage", total: 3, rolls: [3] });
+    recordTurn(state, "I strike again.", "It dies for sure.", []);
+    await store.save(state);
+
+    const db = new DatabaseSync(path.join(dir, "test-campaign.db"));
+    const turns = db.prepare("SELECT number, player FROM turns ORDER BY number").all() as { number: number; player: string }[];
+    expect(turns).toEqual([
+      { number: 1, player: "I attack the goblin." },
+      { number: 2, player: "I strike again." },
+    ]);
+    const dice = db.prepare("SELECT turn, expression FROM dice_log ORDER BY id").all() as { turn: number; expression: string }[];
+    expect(dice).toEqual([
+      { turn: 1, expression: "1d20+3" },
+      { turn: 2, expression: "1d4" },
+    ]);
+    // the snapshot stays authoritative: it knows the next turn number
+    const snap = JSON.parse(
+      (db.prepare("SELECT state_json FROM campaign WHERE id = 1").get() as { state_json: string }).state_json,
+    );
+    expect(snap.turn).toBe(3);
   });
 
   it("an unsupported save version is a real error", async () => {

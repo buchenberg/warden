@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { runTurn, MAX_TOOL_ROUNDS } from "../src/agent/loop.js";
-import { MockLlm, type ChatMessage, type LlmReply } from "../src/agent/llm.js";
+import { MockLlm, type ChatMessage, type Llm, type LlmReply } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
 import { newState } from "../src/store/state.js";
 import { defaultPipeline } from "../src/agent/middleware/index.js";
@@ -57,7 +57,7 @@ describe("turn pipeline", () => {
     await runTurn(llm, buildTools(), { state: newState("test") }, "go", [inject]);
 
     const last = llm.calls[0]!;
-    expect(last.some((m) => m.content?.includes("the door is trapped"))).toBe(true);
+    expect(last.some((m: ChatMessage) => m.content?.includes("the door is trapped"))).toBe(true);
   });
 
   it("passes the forced-narration round through beforeRound after the budget", async () => {
@@ -67,7 +67,7 @@ describe("turn pipeline", () => {
       beforeRound: (_ctx, round) => void rounds.push(round),
     };
     // A model that always wants one more tool call until forced.
-    const script = Array.from({ length: MAX_TOOL_ROUNDS }, () => ({
+    const script: LlmReply[] = Array.from({ length: MAX_TOOL_ROUNDS }, () => ({
       content: null,
       toolCalls: [{ id: "c", name: "roll_dice", args: '{"expression":"1d20","reason":"loop"}' }],
     }));

@@ -23,9 +23,7 @@ describe("combat engine", () => {
     expect(characterAttackProfile(sheet, bow)).toEqual({ toHit: 2, damageDice: "1d8", damageMod: 0, melee: false });
   });
 
-  it("resolves hits, misses, and natural 20s correctly", () => {
-    // Seeded so we can find a known natural roll.
-    const rng = makeSeededRng(0);
+  it("resolves a miss: seed 0 rolls a 6, total 10 misses AC 15, no damage", () => {
     const input = {
       toHit: 4,
       attackName: "scimitar",
@@ -37,90 +35,138 @@ describe("combat engine", () => {
       damageType: "slashing",
       targetHp: { current: 7, max: 7 },
     };
-    const outcome = resolveAttack(input, rng);
-    expect(outcome.total).toBe(outcome.attackRoll + 4);
-    expect(outcome.hit).toBe(outcome.attackRoll === 20 || outcome.total >= 15);
-    if (outcome.hit) {
-      expect(outcome.damage).toBeGreaterThan(0);
-      expect(outcome.hpAfter).toBe(Math.max(0, 7 - outcome.damage!));
-    }
-    expect(outcome.crit).toBe(outcome.attackRoll === 20);
+    const outcome = resolveAttack(input, makeSeededRng(0));
+    expect(outcome.attackRoll).toBe(6);
+    expect(outcome.total).toBe(10);
+    expect(outcome.hit).toBe(false);
+    expect(outcome.crit).toBe(false);
+    expect(outcome.damage).toBeUndefined();
+    expect(outcome.hpAfter).toBeUndefined();
   });
 
-  it("auto-crits melee hits on unconscious targets and applies advantage", () => {
-    // Find a seed where the first d20 (with advantage = max of two) hits AC 11.
-    for (let seed = 0; seed < 200; seed++) {
-      const rng = makeSeededRng(seed);
-      const outcome = resolveAttack(
-        {
-          toHit: 0,
-          attackName: "bite",
-          targetAc: 11,
-          targetUnconscious: true,
-          melee: true,
-          damageDice: "1d4",
-          damageMod: 2,
-          damageType: "piercing",
-          targetHp: { current: 5, max: 5 },
-        },
-        rng,
-      );
-      if (outcome.hit) {
-        expect(outcome.crit).toBe(true); // melee vs unconscious: crit
-        expect(outcome.notes.join(" ")).toMatch(/advantage/);
-        expect(outcome.damage! >= 3 + 2).toBe(true); // two dice + mod minimum
-        return;
-      }
-    }
-    throw new Error("no hitting seed found (unexpected)");
+  it("resolves a hit: seed 3 rolls a 15, damage 1d4(1)+2 = 3, target 7 -> 4", () => {
+    const input = {
+      toHit: 4,
+      attackName: "scimitar",
+      targetAc: 15,
+      targetUnconscious: false,
+      melee: true,
+      damageDice: "1d4",
+      damageMod: 2,
+      damageType: "slashing",
+      targetHp: { current: 7, max: 7 },
+    };
+    const outcome = resolveAttack(input, makeSeededRng(3));
+    expect(outcome.attackRoll).toBe(15);
+    expect(outcome.hit).toBe(true);
+    expect(outcome.crit).toBe(false);
+    expect(outcome.damage).toBe(3);
+    expect(outcome.hpAfter).toBe(4);
+    expect(outcome.targetDown).toBe(false);
   });
 
-  it("flags massive damage as instant death", () => {
-    const rng = makeSeededRng(12);
-    let outcome = resolveAttack(
+  it("natural 20 (seed 36) always crits: doubled dice 1d4+1d4 = 6, +2 = 8", () => {
+    const input = {
+      toHit: 4,
+      attackName: "scimitar",
+      targetAc: 25, // only a nat 20 lands
+      targetUnconscious: false,
+      melee: true,
+      damageDice: "1d4",
+      damageMod: 2,
+      damageType: "slashing",
+      targetHp: { current: 7, max: 7 },
+    };
+    const outcome = resolveAttack(input, makeSeededRng(36));
+    expect(outcome.attackRoll).toBe(20);
+    expect(outcome.hit).toBe(true);
+    expect(outcome.crit).toBe(true);
+    expect(outcome.damageRoll).toBe(6); // two d4s: 2 + 4
+    expect(outcome.damage).toBe(8);
+    expect(outcome.hpAfter).toBe(0);
+    expect(outcome.targetDown).toBe(true);
+    expect(outcome.damageRecord?.expression).toBe("1d4+1d4+2");
+  });
+
+  it("auto-crits melee hits on unconscious targets and applies advantage (seed 5: 16)", () => {
+    const outcome = resolveAttack(
       {
-        toHit: 5,
-        attackName: "greataxe",
+        toHit: 0,
+        attackName: "bite",
         targetAc: 11,
+        targetUnconscious: true,
+        melee: true,
+        damageDice: "1d4",
+        damageMod: 2,
+        damageType: "piercing",
+        targetHp: { current: 5, max: 5 },
+      },
+      makeSeededRng(5),
+    );
+    expect(outcome.attackRoll).toBe(16);
+    expect(outcome.hit).toBe(true);
+    expect(outcome.crit).toBe(true); // melee vs unconscious: auto-crit
+    expect(outcome.notes.join(" ")).toMatch(/advantage/);
+    expect(outcome.notes.join(" ")).toMatch(/automatic critical hit/);
+    expect(outcome.damage).toBe(6); // 1d4+1d4 = 4, +2
+  });
+
+  it("flags massive damage as instant death (seed 10: 14 damage vs 7/7)", () => {
+    const outcome = resolveAttack(
+      {
+        toHit: 4,
+        attackName: "greataxe",
+        targetAc: 5,
         targetUnconscious: false,
         melee: true,
-        damageDice: "1d12",
-        damageMod: 3,
+        damageDice: "1d8",
+        damageMod: 6,
         damageType: "slashing",
         targetHp: { current: 7, max: 7 },
       },
-      rng,
+      makeSeededRng(10),
     );
-    // Force the check deterministically: max damage 12+12+3=27 >= 7+7.
-    if (outcome.hit && outcome.damage! >= 14) {
-      expect(outcome.targetDead).toBe(true);
-      expect(outcome.notes.join(" ")).toMatch(/massive damage/);
-    } else {
-      // Re-roll until a hit with big damage shows the rule; guard the test's premise.
-      expect(outcome.targetDead).toBeUndefined();
-    }
+    expect(outcome.attackRoll).toBe(11);
+    expect(outcome.hit).toBe(true);
+    expect(outcome.crit).toBe(false);
+    expect(outcome.damage).toBe(14); // 1d8(8) + 6
+    expect(outcome.targetDead).toBe(true); // 14 >= 7 + 7
+    expect(outcome.notes.join(" ")).toMatch(/massive damage/);
   });
 
-  it("death saves: tallies, nat 1 double failure, nat 20 recovery, stable/dead", () => {
-    const rng = makeSeededRng(0);
-    // Walk seeds to exercise branches deterministically.
+  it("death saves: failure, nat 1 double failure, nat 20 recovery, stable, dead", () => {
+    // seed 0: a 6 — one failure
+    const fail = rollDeathSave({ successes: 0, failures: 0 }, makeSeededRng(0));
+    expect(fail.roll).toBe(6);
+    expect(fail.tally).toEqual({ successes: 0, failures: 1 });
+
+    // seed 7: a nat 1 — two failures
+    const nat1 = rollDeathSave({ successes: 0, failures: 0 }, makeSeededRng(7));
+    expect(nat1.roll).toBe(1);
+    expect(nat1.tally).toEqual({ successes: 0, failures: 2 });
+    expect(nat1.notes.join(" ")).toMatch(/two failures/);
+
+    // seed 36: a nat 20 — back up with 1 hp
+    const nat20 = rollDeathSave({ successes: 0, failures: 0 }, makeSeededRng(36));
+    expect(nat20.roll).toBe(20);
+    expect(nat20.regainedConsciousness).toBe(true);
+    expect(nat20.tally).toEqual({ successes: 0, failures: 0 });
+
+    // seed 1: a 13 with two successes already banked — stable
+    const stable = rollDeathSave({ successes: 2, failures: 0 }, makeSeededRng(1));
+    expect(stable.roll).toBe(13);
+    expect(stable.stable).toBe(true);
+    expect(stable.tally).toEqual({ successes: 3, failures: 0 });
+
+    // seed 0 twice: a 6 then a 1 — three failures, dead
     let tally = { successes: 0, failures: 0 };
-    for (let i = 0; i < 5; i++) {
-      const r = rollDeathSave(tally, makeSeededRng(i * 7 + 1));
-      if (r.dead || r.stable) break;
-      tally = r.tally;
-      expect(r.roll).toBeGreaterThanOrEqual(1);
-      expect(r.roll).toBeLessThanOrEqual(20);
-      expect(tally.successes + tally.failures).toBeGreaterThan(0);
-    }
-    // A nat-20 seed: brute force one.
-    for (let seed = 0; seed < 500; seed++) {
-      const r = rollDeathSave({ successes: 0, failures: 2 }, makeSeededRng(seed));
-      if (r.regainedConsciousness) {
-        expect(r.tally).toEqual({ successes: 0, failures: 0 });
-        return;
-      }
-    }
+    const rng = makeSeededRng(0);
+    const first = rollDeathSave(tally, rng);
+    expect(first.tally).toEqual({ successes: 0, failures: 1 });
+    const second = rollDeathSave(first.tally, rng);
+    expect(second.roll).toBe(1);
+    expect(second.tally).toEqual({ successes: 0, failures: 3 });
+    expect(second.dead).toBe(true);
   });
 });
 
@@ -136,6 +182,7 @@ describe("combat tools via the agent loop", () => {
       hp: { current: 7, max: 7 },
       ac: 15,
       statblock: "goblin",
+      notes: {},
     });
 
     const llm = new MockLlm([
@@ -153,23 +200,24 @@ describe("combat tools via the agent loop", () => {
       { content: null, toolCalls: [{ id: "a1", name: "attack", args: '{"attacker":"Kael","weapon":"longsword","target":"Goblin One"}' }] },
       { content: "Blades cross in the dark.", toolCalls: [] },
     ]);
-    await runTurn(llm, buildTools(), { state }, "I draw my sword!");
+    await runTurn(llm, buildTools(), { state, rng: makeSeededRng(1) }, "I draw my sword!");
 
     expect(state.encounter).not.toBeNull();
     expect(state.encounter!.order).toHaveLength(2);
-    // Initiative: 1d20+2 for the goblin, 1d20+dex mod for Kael — both present.
-    expect(state.encounter!.order.every((o) => o.initiative >= 3 && o.initiative <= 22)).toBe(true);
+    // Seeded rng (1): Kael wins initiative 15 (13+2), goblin 3 (1+2).
+    expect(state.encounter!.order.map((o) => o.name)).toEqual(["Kael", "Goblin One"]);
 
-    // Player attack: to-hit 1d20+5 (str 3? Kael default abilities from helper: str 15 -> +2, prof +2)
+    // Player attack (seeded): longsword 1d20+4 = 15 vs AC 15 — hit; 1d8(8)+2 = 10.
     const attackCall = state.transcript[0]?.toolCalls.find((c) => c.name === "attack");
     const attackResult = JSON.parse(attackCall?.result ?? "{}");
     expect(attackResult.attacker).toBe("Kael's longsword");
-    expect(attackResult.hit).toBe(attackResult.total >= 15 || attackResult.attackRoll === 20);
-    if (attackResult.hit) {
-      const expectedHp = Math.max(0, 7 - (attackResult.damageRoll + attackResult.damageMod));
-      expect(attackResult.hpAfter).toBe(expectedHp);
-      expect(state.entities["goblin-1"]?.hp.current).toBe(expectedHp);
-    }
+    expect(attackResult.attackRoll).toBe(11);
+    expect(attackResult.total).toBe(15);
+    expect(attackResult.hit).toBe(true);
+    expect(attackResult.damage).toBe(10);
+    expect(attackResult.hpAfter).toBe(0);
+    expect(attackResult.targetDown).toBe(true);
+    expect(state.entities["goblin-1"]!.hp!.current).toBe(0);
   });
 
   it("monster attacks apply engine damage to the player sheet", async () => {
@@ -183,6 +231,7 @@ describe("combat tools via the agent loop", () => {
       hp: { current: 7, max: 7 },
       ac: 15,
       statblock: "goblin",
+      notes: {},
     });
     const llm = new MockLlm([
       {
@@ -191,14 +240,15 @@ describe("combat tools via the agent loop", () => {
       },
       { content: "The goblin strikes!", toolCalls: [] },
     ]);
-    await runTurn(llm, buildTools(), { state }, "the goblin attacks me");
+    await runTurn(llm, buildTools(), { state, rng: makeSeededRng(1) }, "the goblin attacks me");
     const result = JSON.parse(state.transcript[0]?.toolCalls[0]?.result ?? "{}");
     expect(result.attacker).toBe("Goblin One's scimitar");
-    if (result.hit) {
-      expect(state.character?.hp.current).toBe(Math.max(0, 11 - (result.damageRoll + result.damageMod)));
-    } else {
-      expect(state.character?.hp.current).toBe(11);
-    }
+    // Seeded: scimitar 1d20+4 = 17 vs AC 12 — hit; 1d6(1)+2 = 3, Kael 11 -> 8.
+    expect(result.attackRoll).toBe(13);
+    expect(result.hit).toBe(true);
+    expect(result.damage).toBe(3);
+    expect(result.hpAfter).toBe(8);
+    expect(state.character?.hp.current).toBe(8);
   });
 
   it("rules_lookup finds conditions and monsters", async () => {
@@ -222,7 +272,7 @@ describe("combatant identity (bleat-fsc4)", () => {
     setCharacterDirect(state, { name: "Kael", class: "fighter" });
     registerEntityDirect(state, {
       id: "goblin-1", name: "Goblin One", kind: "creature", description: "scavenger",
-      hp: { current: 7, max: 7 }, ac: 15, statblock: "goblin",
+      hp: { current: 7, max: 7 }, ac: 15, statblock: "goblin", notes: {},
     });
     const begin = await tools.get("begin_combat")!.run(
       { participants: [{ name: "Kael" }, { name: "Goblin One" }] },
@@ -261,7 +311,7 @@ describe("combat audit trail (bleat-9acd)", () => {
     setCharacterDirect(state, { name: "Kael", class: "fighter" });
     registerEntityDirect(state, {
       id: "goblin-1", name: "Goblin One", kind: "creature", description: "scavenger",
-      hp: { current: 7, max: 7 }, ac: 10, statblock: "goblin",
+      hp: { current: 7, max: 7 }, ac: 10, statblock: "goblin", notes: {},
     });
     return state;
   }
