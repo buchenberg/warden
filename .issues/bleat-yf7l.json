@@ -6,5 +6,13 @@
   "issue_type": "task",
   "created_at": "2026-12-08T16:59:27.927532525Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T16:59:37.573263650Z"
+  "updated_at": "2026-12-08T17:15:04.349138453Z",
+  "comments": [
+    {
+      "id": "aea84ac8-90ed-406b-b2f2-770a27287c36",
+      "author": "greg",
+      "text": "Verified live: set_character derives correct stats (fighter, standard array -> HP 12, AC 11); update_entity applies damage/heals/inventory/gold with clamping; separate entities per goblin with own HP; per-attacker rolls after prompt hardening; damage persisted across save/reload. Acceptance met.",
+      "created_at": "2026-12-08T17:15:04.349137707Z"
+    }
+  ]
 }
