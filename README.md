@@ -16,6 +16,12 @@ Key invariants:
   state each turn, never authoritative over it.
 - **Memory is tiered** — verbatim recent turns, a rolling summary for older
   play, and durable facts retrieved by relevance.
+- **The turn is a middleware pipeline** — `runTurn` (`src/agent/loop.ts`) is
+  a pure LLM↔tool cycle; context assembly, transcript recording, rolling
+  summarization, and debug logging are `TurnMiddleware` units
+  (`src/agent/pipeline.ts`, `src/agent/middleware/`) that hook
+  `assemble` / `beforeRound` / `afterToolCall` / `finalize`. New behavior
+  slots in as a unit without touching the loop.
 
 ## Status
 
