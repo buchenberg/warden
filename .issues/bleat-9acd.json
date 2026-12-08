@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.084626010Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.084626010Z",
-  "labels": ["correctness"]
+  "updated_at": "2026-12-08T20:21:51.120006582Z",
+  "labels": ["correctness"],
+  "comments": [
+    {
+      "id": "0d6c1233-9e41-44de-8c0f-3a423e895f6d",
+      "author": "greg",
+      "text": "Verified: 93 tests green (5 new audit tests), tsc clean; live mock combat session shows initiative + attack rolls streaming to the REPL and persisted in the SQLite dice_log projection. resolveAttack returns RollRecords; logDice() is the single audit path shared with roll_dice; ToolContext.rng injectable. Commit af2e65b.",
+      "created_at": "2026-12-08T20:21:51.120005819Z"
+    }
+  ]
 }
