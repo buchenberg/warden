@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:06:06.936993279Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:06:06.936993279Z",
-  "labels": ["cli","persistence"]
+  "updated_at": "2026-12-08T20:07:26.455270386Z",
+  "labels": ["cli","persistence"],
+  "comments": [
+    {
+      "id": "660db7bb-7fda-48e1-be6f-5e73a6672bc9",
+      "author": "greg",
+      "text": "Implemented in 9d48789. --resume numbered picker (recent-first) in REPL+TUI; without it a fresh auto-named campaign (campaign, campaign-2, ...); --campaign keeps load-or-create; conflicting flags rejected. Fixed a resolve-order bug in the picker (rl.close fires 'close' synchronously, resolving null before the line). Verified: tsc clean; 64/64 vitest (7 new picker/name tests); live smokes — auto-naming never clobbers, picker lists and resumes, empty-dir and flag-conflict paths.",
+      "created_at": "2026-12-08T20:07:26.455269586Z"
+    }
+  ]
 }
