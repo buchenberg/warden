@@ -6,5 +6,13 @@
   "issue_type": "task",
   "created_at": "2026-12-08T18:27:53.357473115Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T18:27:53.357473115Z"
+  "updated_at": "2026-12-08T18:27:53.438020139Z",
+  "comments": [
+    {
+      "id": "74c4b79a-2bce-4a22-98b8-c39ea1b14e46",
+      "author": "greg",
+      "text": "Pull from the open5e JSON API (api.open5e.com, CC-BY) and generate content/srd JSON packs for the full SRD monster list, spells, and magic items, replacing the hand-authored subset. Map open5e statblocks to our Monster schema (attacks with toHit/damage, hitDice average HP); keep attribution per the SRD/CC-BY requirements (see .agents/skills/srd-5e/LICENSE and content/srd/NOTICE.md). Only ingest SRD-derived sources; document the license in the pack. Stretch: verify generated stats against the srd-5e skill reference text.",
+      "created_at": "2026-12-08T18:27:53.438019376Z"
+    }
+  ]
 }
