@@ -1,14 +1,16 @@
 {
   "id": "bleat-dpx9",
   "title": "open5e ingestion script: full SRD monster/spell/item pack",
-  "status": "in_progress",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "assignee": "greg",
   "created_at": "2026-12-08T18:27:53.357473115Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T18:31:49.765153978Z",
+  "updated_at": "2026-12-08T18:31:49.807718030Z",
   "started_at": "2026-12-08T18:28:49.798964236Z",
+  "closed_at": "2026-12-08T18:31:49.807718030Z",
+  "close_reason": "Ingestion script shipped; packs generated and verified",
   "comments": [
     {
       "id": "74c4b79a-2bce-4a22-98b8-c39ea1b14e46",
