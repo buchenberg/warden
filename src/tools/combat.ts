@@ -11,7 +11,7 @@ import {
   rollD20,
 } from "../engine/combat.js";
 import { abilityModifier } from "../engine/character.js";
-import { findMonster, findWeapon, monsters, conditions, weapons, spells, magicItems } from "../content/srd.js";
+import { findMonster, findWeapon } from "../content/srd.js";
 import type { Tool } from "./index.js";
 import { logDice } from "./index.js";
 import { ToolError } from "./errors.js";
@@ -39,14 +39,15 @@ interface ResolvedTarget {
   label: string;
 }
 
-async function resolveTarget(state: CampaignState, name: string): Promise<ResolvedTarget & { sheet?: CharacterSheet; entity?: Entity }> {
-  const t = combatantTarget(state, name);
-  if (t.sheet) return { ac: t.sheet.ac, hp: t.sheet.hp, isPlayer: true, label: t.sheet.name, sheet: t.sheet };
-  const e = t.entity!;
-  let ac = e.ac;
-  if (ac === undefined && e.statblock) {
-    ac = (await findMonster(e.statblock))?.ac;
-    if (ac !== undefined) e.ac = ac; // persist the derived value
+/**
+ * Fill in a combat-ready entity's missing AC/HP from its statblock. This is
+ * the one deliberate write in target resolution: the derived values are
+ * persisted so the Warden's narration, the state excerpt, and future calls
+ * all agree — and so a heal or damage never races a re-derivation.
+ */
+async function ensureCombatStats(e: Entity): Promise<void> {
+  if (e.ac === undefined && e.statblock) {
+    e.ac = (await findMonster(e.statblock))?.ac;
   }
   if (!e.hp && e.statblock) {
     const monster = await findMonster(e.statblock);
@@ -54,10 +55,17 @@ async function resolveTarget(state: CampaignState, name: string): Promise<Resolv
       e.hp = { current: monster.hp.average, max: monster.hp.average };
     }
   }
-  if (ac === undefined || !e.hp) {
+}
+
+async function resolveTarget(state: CampaignState, name: string): Promise<ResolvedTarget & { sheet?: CharacterSheet; entity?: Entity }> {
+  const t = combatantTarget(state, name);
+  if (t.sheet) return { ac: t.sheet.ac, hp: t.sheet.hp, isPlayer: true, label: t.sheet.name, sheet: t.sheet };
+  const e = t.entity!;
+  await ensureCombatStats(e); // deliberate write, see above
+  if (e.ac === undefined || !e.hp) {
     throw new ToolError(`entity '${e.name}' has no AC or HP; create it with ac, hpMax (or a statblock) before combat`, "invalid_operation");
   }
-  return { ac, hp: e.hp, isPlayer: false, label: e.name, entity: e };
+  return { ac: e.ac, hp: e.hp, isPlayer: false, label: e.name, entity: e };
 }
 
 const beginCombat: Tool = {
@@ -357,67 +365,11 @@ const endCombat: Tool = {
   },
 };
 
-const rulesLookup: Tool = {
-  spec: {
-    name: "rules_lookup",
-    description:
-      "Search the SRD rules data: conditions (blinded, prone, unconscious...), monsters " +
-      "(goblin, wolf, skeleton... with AC, HP, attacks), weapons (damage dice, properties), " +
-      "spells (fireball, healing word... with casting stats), and magic items (bag of holding...). " +
-      "Use it before adjudicating a condition, statting a creature, casting a spell, or equipping " +
-      "an item — cite the data, don't improvise it.",
-    parameters: {
-      type: "object",
-      properties: { query: { type: "string", description: "name or keyword, e.g. 'unconscious', 'goblin', 'fireball'" } },
-      required: ["query"],
-    },
-  },
-  async run(args) {
-    const q = String(args.query ?? "").trim().toLowerCase();
-    if (!q) throw new ToolError("query required", "invalid_args");
-    const [conds, mons, weps, sps, items] = await Promise.all([
-      conditions(),
-      monsters(),
-      weapons(),
-      spells(),
-      magicItems(),
-    ]);
-
-    const results: unknown[] = [];
-    for (const c of conds) {
-      if (c.name.toLowerCase().includes(q) || c.text.toLowerCase().includes(q)) {
-        results.push({ type: "condition", name: c.name, text: c.text });
-      }
-    }
-    for (const m of mons) {
-      if (m.name.toLowerCase().includes(q) || m.description.toLowerCase().includes(q)) {
-        results.push({ type: "monster", ...m });
-      }
-    }
-    for (const w of weps) {
-      if (w.name.toLowerCase().includes(q)) {
-        results.push({ type: "weapon", name: w.name, damage: w.damage, damageType: w.type, range: w.range, properties: w.properties });
-      }
-    }
-    for (const s of sps) {
-      if (s.name.toLowerCase().includes(q)) {
-        results.push({ type: "spell", name: s.name, level: s.level, school: s.school, castingTime: s.castingTime, range: s.range, duration: s.duration, concentration: s.concentration, classes: s.classes, description: s.description, higherLevel: s.higherLevel });
-      }
-    }
-    for (const i of items) {
-      if (i.name.toLowerCase().includes(q)) {
-        results.push({ type: "magic item", name: i.name, itemType: i.type, rarity: i.rarity, requiresAttunement: i.requiresAttunement, description: i.description });
-      }
-    }
-    if (results.length === 0) return { json: { results: [], note: `nothing in the SRD pack matches '${q}'` } };
-    return { json: { results: results.slice(0, 6) } };
-  },
-};
 
 /** Milestone-3 toolset: combat + rules data on top of dice and entities. */
 export function buildCombatTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
-  for (const tool of [beginCombat, attackTool, deathSave, nextCombatant, endCombat, rulesLookup]) {
+  for (const tool of [beginCombat, attackTool, deathSave, nextCombatant, endCombat]) {
     tools.set(tool.spec.name, tool);
   }
   return tools;

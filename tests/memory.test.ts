@@ -144,3 +144,21 @@ describe("mid-combat reload", () => {
     expect(state.summaryUpTo).toBe(0);
   });
 });
+
+describe("fact auto-ids never collide", () => {
+  it("allocates past the highest fact-N, not count+1", async () => {
+    const state = newState("ids");
+    state.memories = [
+      { id: "fact-1", fact: "first", importance: 3, turn: 1 },
+      { id: "fact-3", fact: "third (fact-2 was removed)", importance: 3, turn: 2 },
+    ];
+    // count+1 would produce fact-3 and silently overwrite the existing fact
+    const result = await buildTools().get("add_memory")!.run(
+      { fact: "fourth", importance: 2 },
+      { state },
+    );
+    expect(result.json).toMatchObject({ id: "fact-4" });
+    expect(state.memories.find((m) => m.id === "fact-3")?.fact).toBe("third (fact-2 was removed)");
+    expect(state.memories).toHaveLength(3);
+  });
+});

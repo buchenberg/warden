@@ -34,7 +34,7 @@ const TERM = /^(?<count>\d*)d(?<sides>\d+)(?<keep>(?:kh|kl)\d+)?$/;
  */
 export function parseExpression(expr: string): ParsedTerm[] {
   const cleaned = expr.replace(/\s+/g, "").toLowerCase();
-  if (cleaned === "" || !/^[-+]/.test("-" + cleaned.replace(/^[-+]/, ""))) {
+  if (cleaned === "" || cleaned === "-" || cleaned === "+") {
     throw new Error(`empty dice expression`);
   }
   // Normalize: allow leading sign on first term.

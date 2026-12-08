@@ -12,6 +12,7 @@ import { findMonster } from "../content/srd.js";
 import { findEntity, slugify } from "../store/lookup.js";
 import { buildMemoryTools } from "./memory.js";
 import { buildScenarioTools } from "./scenario.js";
+import { buildRulesTools } from "./rules.js";
 
 // Canonical identity rules live in store/lookup.ts — one implementation
 // shared by every tool and the agent layer.
@@ -312,6 +313,7 @@ export function buildTools(): Map<string, Tool> {
   for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
   for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
   for (const [name, tool] of buildScenarioTools()) tools.set(name, tool);
+  for (const [name, tool] of buildRulesTools()) tools.set(name, tool);
   return tools;
 }
 

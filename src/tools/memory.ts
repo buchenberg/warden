@@ -5,6 +5,20 @@
 import type { Tool } from "./index.js";
 import { ToolError } from "./errors.js";
 
+/**
+ * Auto-ids for facts are allocated past the highest existing fact-N, not
+ * count+1: deleting a fact must never make the next insert collide with
+ * (and silently overwrite) an older one.
+ */
+function nextFactId(state: { memories: { id: string }[] }): string {
+  let max = 0;
+  for (const m of state.memories) {
+    const n = /^fact-(\d+)$/.exec(m.id);
+    if (n) max = Math.max(max, Number(n[1]));
+  }
+  return `fact-${max + 1}`;
+}
+
 const addMemory: Tool = {
   spec: {
     name: "add_memory",
@@ -33,7 +47,7 @@ const addMemory: Tool = {
     }
 
     const state = ctx.state;
-    const id = key ?? `fact-${state.memories.length + 1}`;
+    const id = key ?? nextFactId(state);
     const existing = state.memories.find((m) => m.id === id);
     if (existing) {
       const previous = existing.fact;

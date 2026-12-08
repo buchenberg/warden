@@ -3,9 +3,25 @@
  * crits, damage, massive damage, death saves — so the Warden only narrates
  * outcomes. Dice come from the dice engine; nothing is model-invented.
  */
-import { makeSeededRng, rollExpression, type Rng } from "./dice.js";
+import { rollExpression, type Rng } from "./dice.js";
 import { abilityModifier, applyHpDelta } from "./character.js";
-import type { MonsterAttack, Weapon } from "../content/srd.js";
+
+/**
+ * The attack-relevant shape of a weapon. The engine stays pure: it defines
+ * the structure it needs, and the SRD content satisfies it structurally —
+ * no dependency from engine on content.
+ */
+export interface WeaponProfile {
+  damage: string;
+  range: "melee" | "ranged";
+  properties: string[];
+}
+
+/** The attack-relevant shape of a monster attack entry. */
+export interface MonsterAttackProfile {
+  damage: { dice: string; mod: number };
+  range: "melee" | "ranged";
+}
 
 export interface AttackOutcome {
   attackRoll: number; // natural d20
@@ -167,9 +183,9 @@ export function rollDeathSave(tally: DeathSaveTally, rng: Rng = Math.random): De
 
 /** To-hit and damage for the player character using a weapon. */
 export function characterAttackProfile(sheet: {
-  abilities: Weapon extends never ? never : { str: number; dex: number };
+  abilities: { str: number; dex: number };
   proficiencyBonus: number;
-}, weapon: Weapon): { toHit: number; damageDice: string; damageMod: number; melee: boolean } {
+}, weapon: WeaponProfile): { toHit: number; damageDice: string; damageMod: number; melee: boolean } {
   const strMod = abilityModifier(sheet.abilities.str);
   const dexMod = abilityModifier(sheet.abilities.dex);
   const finesse = weapon.properties.includes("finesse");
@@ -185,9 +201,6 @@ export function characterAttackProfile(sheet: {
 }
 
 /** Damage expression for a monster attack entry (dice + mod). */
-export function monsterAttackProfile(attack: MonsterAttack): { damageDice: string; damageMod: number; melee: boolean } {
+export function monsterAttackProfile(attack: MonsterAttackProfile): { damageDice: string; damageMod: number; melee: boolean } {
   return { damageDice: attack.damage.dice, damageMod: attack.damage.mod, melee: attack.range === "melee" };
 }
-
-/** Deterministic RNG for tests. */
-export { makeSeededRng };

@@ -111,8 +111,4 @@ export async function findWeapon(query: string): Promise<Weapon | undefined> {
   return list.find((w) => w.id === q) ?? list.find((w) => w.name.toLowerCase() === q);
 }
 
-export async function findSpell(query: string): Promise<Spell | undefined> {
-  const q = query.trim().toLowerCase();
-  const list = await spells();
-  return list.find((s) => s.id === q) ?? list.find((s) => s.name.toLowerCase() === query.trim().toLowerCase());
-}
+

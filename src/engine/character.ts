@@ -20,7 +20,6 @@ export const CLASS_HIT_DICE: Record<string, number> = {
   wizard: 6,
 };
 
-export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"] as const;
 
 export function abilityModifier(score: number): number {
