@@ -1,0 +1,11 @@
+{
+  "id": "bleat-hg87",
+  "title": "Stop silent data loss: typed load errors + transactional update_entity",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "task",
+  "created_at": "2026-12-08T20:14:32.975476271Z",
+  "created_by": "greg",
+  "updated_at": "2026-12-08T20:14:32.975476271Z",
+  "labels": ["correctness"]
+}
