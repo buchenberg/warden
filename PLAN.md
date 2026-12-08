@@ -25,26 +25,19 @@ sessions viable instead of drifting into hallucination.
 
 ## Architecture
 
-```
-┌─────────────────────────── TUI (Ink) ───────────────────────────┐
-│  narration pane │ status line (HP, AC, location, act) │ dice log │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │ player input / warden output
-┌──────────────────────────────┴──────────────────────────────────┐
-│  Agent loop (turn-based)                                        │
-│  context assembly: persona prompt + scene + summary + facts     │
-│  tool-call budget per turn, bounded narration                    │
-└──────┬───────────────────────────────────────────────────────┬──┘
-       │ tools                                                  │ LLM
-┌──────┴───────────────┐                          ┌────────────┴───┐
-│  Rules engine + state │ ◄── mutation via tools ── │  the Warden   │
-│  store (TypeScript)   │                          │  (LLM agent)  │
-└──────┬───────────────┘                          └────────────────┘
-       │ data
-┌──────┴───────────────────────────────────────────────────────────┐
-│  Content packs: content/ (SRD monsters, spells, items,            │
-│  conditions) + scenario.yaml (acts, scenes, encounters, endings)  │
-└──────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    TUI["TUI (Ink)<br/>narration pane · status line (HP, AC, location, act) · dice log"]
+    LOOP["Agent loop (turn-based)<br/>context assembly: persona prompt + scene + summary + facts<br/>tool-call budget per turn, bounded narration"]
+    LLM["the Warden (LLM agent)"]
+    ENGINE["Rules engine + state store (TypeScript)"]
+    CONTENT["Content packs: content/ (SRD monsters, spells, items,<br/>conditions) + scenario.yaml (acts, scenes, encounters, endings)"]
+
+    TUI -- "player input / warden output" --> LOOP
+    LOOP -- "tools" --> ENGINE
+    ENGINE -- "mutation via tools" --> LLM
+    LLM --> LOOP
+    ENGINE -- "data" --> CONTENT
 ```
 
 ### Agent loop
