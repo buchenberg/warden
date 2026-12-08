@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.188279054Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.188279054Z",
-  "labels": ["correctness"]
+  "updated_at": "2026-12-08T20:35:48.438917247Z",
+  "labels": ["correctness"],
+  "comments": [
+    {
+      "id": "949b5223-ef8f-4730-a4c3-1ee07c0c36a0",
+      "author": "greg",
+      "text": "Verified: 123 tests green (golden combat values unchanged, confirming identical behavior), tsc clean. applyHpDelta is pure and generic (HpPool), single clamp used by update_entity (both branches), attack (via resolveAttack), with an explicit test for clamping/rounding/purity/down-naming. Commit 6310be8.",
+      "created_at": "2026-12-08T20:35:48.438916586Z"
+    }
+  ]
 }
