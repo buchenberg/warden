@@ -7,7 +7,7 @@
   "assignee": "greg",
   "created_at": "2026-12-08T18:27:53.357473115Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T18:28:49.798964236Z",
+  "updated_at": "2026-12-08T18:31:49.765153978Z",
   "started_at": "2026-12-08T18:28:49.798964236Z",
   "comments": [
     {
@@ -15,6 +15,12 @@
       "author": "greg",
       "text": "Pull from the open5e JSON API (api.open5e.com, CC-BY) and generate content/srd JSON packs for the full SRD monster list, spells, and magic items, replacing the hand-authored subset. Map open5e statblocks to our Monster schema (attacks with toHit/damage, hitDice average HP); keep attribution per the SRD/CC-BY requirements (see .agents/skills/srd-5e/LICENSE and content/srd/NOTICE.md). Only ingest SRD-derived sources; document the license in the pack. Stretch: verify generated stats against the srd-5e skill reference text.",
       "created_at": "2026-12-08T18:27:53.438019376Z"
+    },
+    {
+      "id": "875804d9-357d-4d5f-ad06-1a86696e829c",
+      "author": "greg",
+      "text": "Done and verified live. pnpm ingest pulls wotc-srd (OGL) from api.open5e.com: 322 monsters (299 with engine-parseable attacks from structured attack_bonus/damage_dice/damage_bonus), 319 spells, 237 magic items -> content/srd/*.json in our schemas; rules_lookup now searches spells and magic items too (live check: fireball lookup through the REPL returned full official entry). Found + fixed two open5e data issues: wolf entry is the Monster Manual wolf mislabeled wotc-srd (corrected to the official SRD wolf: CR 1, Str 17, bite +5 2d6+3, DC 13, speed 50) via a documented PDF_CORRECTIONS overlay verified against .agents/skills/srd-5e; numeric cr normalized to the canonical 1/4-style string. weapons.json/conditions.json stay hand-authored (not in open5e). 43 tests green.",
+      "created_at": "2026-12-08T18:31:49.765153043Z"
     }
   ]
 }
