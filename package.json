@@ -10,7 +10,8 @@
   "scripts": {
     "start": "tsx src/main.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ingest": "tsx scripts/ingest-open5e.ts"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

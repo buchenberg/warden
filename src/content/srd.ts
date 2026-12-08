@@ -42,6 +42,30 @@ export interface Weapon {
   properties: string[];
 }
 
+export interface Spell {
+  id: string;
+  name: string;
+  level: string;
+  school: string;
+  castingTime: string;
+  range: string;
+  components: string;
+  duration: string;
+  concentration: boolean;
+  classes: string;
+  description: string;
+  higherLevel?: string;
+}
+
+export interface MagicItem {
+  id: string;
+  name: string;
+  type: string;
+  rarity: string;
+  requiresAttunement: string;
+  description: string;
+}
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 function packDir(): string {
@@ -56,6 +80,8 @@ async function loadPack<T>(file: string, key: string): Promise<T[]> {
 let monstersP: Promise<Monster[]> | undefined;
 let conditionsP: Promise<Condition[]> | undefined;
 let weaponsP: Promise<Weapon[]> | undefined;
+let spellsP: Promise<Spell[]> | undefined;
+let magicItemsP: Promise<MagicItem[]> | undefined;
 
 export function monsters(): Promise<Monster[]> {
   return (monstersP ??= loadPack<Monster>("monsters.json", "monsters"));
@@ -65,6 +91,12 @@ export function conditions(): Promise<Condition[]> {
 }
 export function weapons(): Promise<Weapon[]> {
   return (weaponsP ??= loadPack<Weapon>("weapons.json", "weapons"));
+}
+export function spells(): Promise<Spell[]> {
+  return (spellsP ??= loadPack<Spell>("spells.json", "spells"));
+}
+export function magicItems(): Promise<MagicItem[]> {
+  return (magicItemsP ??= loadPack<MagicItem>("magic-items.json", "magic-items"));
 }
 
 export async function findMonster(query: string): Promise<Monster | undefined> {
@@ -77,4 +109,10 @@ export async function findWeapon(query: string): Promise<Weapon | undefined> {
   const q = query.trim().toLowerCase();
   const list = await weapons();
   return list.find((w) => w.id === q) ?? list.find((w) => w.name.toLowerCase() === q);
+}
+
+export async function findSpell(query: string): Promise<Spell | undefined> {
+  const q = query.trim().toLowerCase();
+  const list = await spells();
+  return list.find((s) => s.id === q) ?? list.find((s) => s.name.toLowerCase() === query.trim().toLowerCase());
 }

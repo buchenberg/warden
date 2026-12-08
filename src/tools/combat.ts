@@ -12,7 +12,7 @@ import {
   rollD20,
 } from "../engine/combat.js";
 import { abilityModifier } from "../engine/character.js";
-import { findMonster, findWeapon, monsters, conditions, weapons } from "../content/srd.js";
+import { findMonster, findWeapon, monsters, conditions, weapons, spells, magicItems } from "../content/srd.js";
 import type { Tool } from "./index.js";
 
 function combatantTarget(
@@ -335,19 +335,26 @@ const rulesLookup: Tool = {
     name: "rules_lookup",
     description:
       "Search the SRD rules data: conditions (blinded, prone, unconscious...), monsters " +
-      "(goblin, wolf, skeleton... with AC, HP, attacks), and weapons (damage dice, properties). " +
-      "Use it before adjudicating a condition, statting a creature, or equipping a weapon — " +
-      "cite the data, don't improvise it.",
+      "(goblin, wolf, skeleton... with AC, HP, attacks), weapons (damage dice, properties), " +
+      "spells (fireball, healing word... with casting stats), and magic items (bag of holding...). " +
+      "Use it before adjudicating a condition, statting a creature, casting a spell, or equipping " +
+      "an item — cite the data, don't improvise it.",
     parameters: {
       type: "object",
-      properties: { query: { type: "string", description: "name or keyword, e.g. 'unconscious', 'goblin', 'longsword'" } },
+      properties: { query: { type: "string", description: "name or keyword, e.g. 'unconscious', 'goblin', 'fireball'" } },
       required: ["query"],
     },
   },
   async run(args) {
     const q = String(args.query ?? "").trim().toLowerCase();
     if (!q) return { ok: false, json: { error: "query required" } };
-    const [conds, mons, weps] = await Promise.all([conditions(), monsters(), weapons()]);
+    const [conds, mons, weps, sps, items] = await Promise.all([
+      conditions(),
+      monsters(),
+      weapons(),
+      spells(),
+      magicItems(),
+    ]);
 
     const results: unknown[] = [];
     for (const c of conds) {
@@ -363,6 +370,16 @@ const rulesLookup: Tool = {
     for (const w of weps) {
       if (w.name.toLowerCase().includes(q)) {
         results.push({ type: "weapon", name: w.name, damage: w.damage, damageType: w.type, range: w.range, properties: w.properties });
+      }
+    }
+    for (const s of sps) {
+      if (s.name.toLowerCase().includes(q)) {
+        results.push({ type: "spell", name: s.name, level: s.level, school: s.school, castingTime: s.castingTime, range: s.range, duration: s.duration, concentration: s.concentration, classes: s.classes, description: s.description, higherLevel: s.higherLevel });
+      }
+    }
+    for (const i of items) {
+      if (i.name.toLowerCase().includes(q)) {
+        results.push({ type: "magic item", name: i.name, itemType: i.type, rarity: i.rarity, requiresAttunement: i.requiresAttunement, description: i.description });
       }
     }
     if (results.length === 0) return { ok: true, json: { results: [], note: `nothing in the SRD pack matches '${q}'` } };
