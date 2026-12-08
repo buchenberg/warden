@@ -33,11 +33,11 @@ flowchart TB
     ENGINE["Rules engine + state store (TypeScript)"]
     CONTENT["Content packs: content/ (SRD monsters, spells, items,<br/>conditions) + scenario.yaml (acts, scenes, encounters, endings)"]
 
-    TUI -- "player input / warden output" --> LOOP
-    LOOP -- "tools" --> ENGINE
-    ENGINE -- "mutation via tools" --> LLM
+    TUI -->|player input / warden output| LOOP
+    LOOP -->|tools| ENGINE
+    ENGINE -->|mutation via tools| LLM
     LLM --> LOOP
-    ENGINE -- "data" --> CONTENT
+    ENGINE -->|data| CONTENT
 ```
 
 ### Agent loop
