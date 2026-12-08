@@ -7,7 +7,8 @@ import { render, Static, Box, Text } from "ink";
 import TextInput from "ink-text-input";
 import { buildTools } from "../tools/entities.js";
 import { newState } from "../store/state.js";
-import { loadCampaign, saveCampaign } from "../store/persist.js";
+import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
+import { defaultPipeline } from "../agent/middleware/index.js";
 import { runTurn } from "../agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
 
@@ -122,15 +123,22 @@ export async function startTui(opts: {
     const { startRepl } = await import("../repl.js");
     return startRepl(opts);
   }
+  const store: CampaignStore = resolveStore();
   let state: ReturnType<typeof newState>;
   if (opts.campaign) {
     try {
-      state = await loadCampaign(opts.campaign);
+      state = await store.load(opts.campaign);
     } catch {
       state = newState(opts.campaign);
     }
   } else {
-    state = newState("campaign");
+    // Resume the default campaign when one exists — starting fresh here
+    // would silently overwrite it on the first turn commit.
+    try {
+      state = await store.load("campaign");
+    } catch {
+      state = newState("campaign");
+    }
   }
   if (opts.scenario) {
     const { loadScenario } = await import("../content/scenario.js");
@@ -162,13 +170,13 @@ export async function startTui(opts: {
 
   const doSubmit = async (input: string) => {
     if (input === "/quit") {
-      const file = await saveCampaign(state);
+      const file = await store.save(state);
       push({ kind: "system", text: `saved ${file}` });
       setTimeout(() => unmount(), 100);
       process.exit(0);
     }
     if (input === "/save") {
-      push({ kind: "system", text: `saved ${await saveCampaign(state)}` });
+      push({ kind: "system", text: `saved ${await store.save(state)}` });
       return;
     }
     if (input === "/help") {
@@ -178,7 +186,7 @@ export async function startTui(opts: {
     push({ kind: "player", text: input });
     const before = state.diceLog.length;
     try {
-      const outcome = await runTurn(llm, tools, { state }, input);
+      const outcome = await runTurn(llm, tools, { state }, input, defaultPipeline(llm, { store }));
       push({ kind: "warden", text: outcome.narration });
       for (const entry of state.diceLog.slice(before)) {
         push({ kind: "dice", text: `    [dice] ${entry.expression} (${entry.reason}) → ${entry.total}` });

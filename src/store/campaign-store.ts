@@ -1,0 +1,33 @@
+/**
+ * The campaign store interface (dependency inversion): the REPL, TUI, and
+ * the turn-persister middleware depend on this abstraction, not on any
+ * concrete persistence format.
+ */
+import type { CampaignState } from "./state.js";
+import { JsonFileStore } from "./json-file-store.js";
+import { SqliteStore } from "./sqlite-store.js";
+
+export interface CampaignStore {
+  /** Load a campaign by name; throws when no save exists. */
+  load(name: string): Promise<CampaignState>;
+  /** Write the full campaign snapshot; returns the file written. */
+  save(state: CampaignState): Promise<string>;
+  /**
+   * Durably commit the just-finished turn (narration + its rolls) without
+   * waiting for an explicit save. Called by the turn-persister middleware
+   * every turn; must be idempotent for the same turn.
+   */
+  commitTurn(state: CampaignState): Promise<void>;
+}
+
+/**
+ * Pick the store from the environment. Default: sqlite (transactional,
+ * queryable, one .db file per campaign). Set WARDEN_STORE=json for the
+ * original flat JSON documents.
+ */
+export function resolveStore(env: NodeJS.ProcessEnv = process.env): CampaignStore {
+  const kind = env.WARDEN_STORE ?? "sqlite";
+  if (kind === "sqlite") return new SqliteStore();
+  if (kind === "json") return new JsonFileStore();
+  throw new Error(`unknown WARDEN_STORE '${kind}' — expected 'sqlite' or 'json'`);
+}

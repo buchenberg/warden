@@ -9,7 +9,8 @@
 import readline from "node:readline";
 import { buildTools } from "./tools/entities.js";
 import { newState } from "./store/state.js";
-import { loadCampaign, saveCampaign } from "./store/persist.js";
+import { resolveStore, type CampaignStore } from "./store/campaign-store.js";
+import { defaultPipeline } from "./agent/middleware/index.js";
 import { runTurn } from "./agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "./agent/llm.js";
 import { mechanic, paint, prompt, system, warden } from "./cli/colors.js";
@@ -70,16 +71,24 @@ export async function startRepl(opts: {
   scenario?: string;
   mockScript?: string;
 }): Promise<void> {
+  const store: CampaignStore = resolveStore();
   let state: ReturnType<typeof newState>;
   if (opts.campaign) {
     try {
-      state = await loadCampaign(opts.campaign);
+      state = await store.load(opts.campaign);
     } catch {
       state = newState(opts.campaign);
       console.log(system(`no save '${opts.campaign}' — starting a fresh campaign`));
     }
   } else {
-    state = newState("campaign");
+    // Resume the default campaign when one exists — starting fresh here
+    // would silently overwrite it on the first turn commit.
+    try {
+      state = await store.load("campaign");
+      console.log(system(`resumed '${state.campaignName}' (turn ${state.turn})`));
+    } catch {
+      state = newState("campaign");
+    }
   }
   if (opts.scenario) {
     const { loadScenario } = await import("./content/scenario.js");
@@ -106,21 +115,21 @@ export async function startRepl(opts: {
     process.stdout.write(prompt("you> "));
     const raw = await nextLine();
     if (raw === null) {
-      console.log(system(`\n(saved ${await saveCampaign(state)})`));
+      console.log(system(`\n(saved ${await store.save(state)})`));
       break;
     }
     const input = raw.trim();
     if (input === "") continue;
     if (input === "/quit") {
-      console.log(system(`saved ${await saveCampaign(state)}`));
+      console.log(system(`saved ${await store.save(state)}`));
       break;
     }
     if (input === "/save") {
-      console.log(system(`saved ${await saveCampaign(state)}`));
+      console.log(system(`saved ${await store.save(state)}`));
       continue;
     }
     if (input.startsWith("/load ")) {
-      state = await loadCampaign(input.slice(7).trim());
+      state = await store.load(input.slice(7).trim());
       console.log(system(`loaded ${state.campaignName} (turn ${state.turn})`));
       continue;
     }
@@ -141,7 +150,7 @@ export async function startRepl(opts: {
 
     const before = state.diceLog.length;
     try {
-      const outcome = await runTurn(llm, tools, { state }, input);
+      const outcome = await runTurn(llm, tools, { state }, input, defaultPipeline(llm, { store }));
       console.log(`\n${paint("warden>", 1, 95)} ${warden(outcome.narration)}\n`);
       printDice(state);
       printStatus(state);
