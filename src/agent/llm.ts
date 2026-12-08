@@ -37,6 +37,23 @@ export interface LlmConfig {
   apiKey: string;
   baseUrl: string;
   model: string;
+  /** Request timeout in ms (default 120s); a hung provider can no longer hang the turn. */
+  timeoutMs?: number;
+  /** Base backoff for 429 retries in ms; doubles each retry (default 1s). Injectable for tests. */
+  backoffMs?: number;
+}
+
+/** Requests hard-fail after this long instead of hanging the turn. */
+const DEFAULT_TIMEOUT_MS = 120_000;
+/** Transient upstream rate limits: retry up to this many times, backing off exponentially. */
+const MAX_RETRIES = 3;
+const DEFAULT_BACKOFF_MS = 1_000;
+
+/** The default model must match the provider behind the base URL. */
+function defaultModelFor(baseUrl: string): string {
+  if (baseUrl.includes("deepseek")) return "deepseek-chat";
+  if (baseUrl.includes("openrouter")) return "mistralai/mistral-small-3.2-24b-instruct";
+  return "gpt-4o-mini"; // plain OpenAI-compatible endpoint
 }
 
 export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
@@ -49,25 +66,32 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
       : env.DEEPSEEK_API_KEY
         ? "https://api.deepseek.com/v1"
         : "https://openrouter.ai/api/v1");
-  const model =
-    env.WARDEN_MODEL ?? (baseUrl.includes("deepseek") ? "deepseek-chat" : "mistralai/mistral-small-3.2-24b-instruct");
+  const model = env.WARDEN_MODEL ?? defaultModelFor(baseUrl);
   if (!apiKey) {
     throw new Error(
       "No API key found. Set WARDEN_API_KEY, or export DEEPSEEK_API_KEY / OPENROUTER_API_KEY.",
     );
   }
-  return { apiKey, baseUrl, model };
+  const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : undefined;
+  return {
+    apiKey,
+    baseUrl,
+    model,
+    ...(Number.isFinite(timeoutMs) ? { timeoutMs } : {}),
+  };
 }
 
 /** Real client against an OpenAI-compatible /chat/completions endpoint. */
 export class HttpLlm implements Llm {
   constructor(private cfg: LlmConfig) {}
 
-  /** One request, with a single retry on transient 429s (upstream rate limits). */
+  /** One request, with exponential-backoff retries on transient 429s. */
   private async rawChat(
     messages: ChatMessage[],
     tools: ToolSchema[],
   ): Promise<{ content: string | null; toolCalls: NonNullable<LlmReply["toolCalls"]>; finishReason: string | null }> {
+    const timeoutMs = this.cfg.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const backoffMs = this.cfg.backoffMs ?? DEFAULT_BACKOFF_MS;
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
         method: "POST",
@@ -83,9 +107,12 @@ export class HttpLlm implements Llm {
             function: { name: t.name, description: t.description, parameters: t.parameters },
           })),
         }),
+        // A hung provider fails the turn after the timeout instead of
+        // blocking the session forever.
+        signal: AbortSignal.timeout(timeoutMs),
       });
-      if (res.status === 429 && attempt === 0) {
-        await new Promise((r) => setTimeout(r, 2000));
+      if (res.status === 429 && attempt < MAX_RETRIES) {
+        await new Promise((r) => setTimeout(r, backoffMs * 2 ** attempt));
         continue;
       }
       if (!res.ok) {
