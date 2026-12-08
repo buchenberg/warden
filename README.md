@@ -6,11 +6,11 @@ live in a canonical store the Warden (the DM agent) touches only through tools.
 
 ## Status
 
-Milestone 3 — rules-enforced combat: SRD content pack (conditions, monsters,
-weapons), `rules_lookup`, and a combat engine where tools resolve initiative,
-attacks, crits (including melee auto-crits on unconscious targets), damage,
-massive-death, and death saves. Earlier: REPL + dice tool, character/entity
-tools. See `PLAN.md` for the full design and roadmap.
+Milestone 4 — memory tiers: `add_memory` durable facts (retrieved into context
+each turn), rolling campaign summaries, mid-combat save/load, and an
+authoritative state excerpt the Warden sees every turn. Earlier: REPL + dice,
+character/entity tools, SRD content pack + rules-enforced combat.
+See `PLAN.md` for the full design and roadmap.
 
 ## Run
 
