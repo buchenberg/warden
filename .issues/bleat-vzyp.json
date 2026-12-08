@@ -1,12 +1,14 @@
 {
   "id": "bleat-vzyp",
   "title": "Milestone 1: walking skeleton (REPL, state store, dice tool, persona prompt)",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "created_at": "2026-12-08T16:56:31.174325704Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T16:59:25.450027196Z",
+  "updated_at": "2026-12-08T16:59:25.490242476Z",
+  "closed_at": "2026-12-08T16:59:25.490242476Z",
+  "close_reason": "Walking skeleton complete and verified live",
   "comments": [
     {
       "id": "da17f6cf-717c-4307-b4fa-809e774785d4",
