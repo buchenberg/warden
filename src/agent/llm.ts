@@ -57,8 +57,11 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
 export class HttpLlm implements Llm {
   constructor(private cfg: LlmConfig) {}
 
-  async chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply> {
-    // One retry with backoff on transient 429s (upstream rate limits).
+  /** One request, with a single retry on transient 429s (upstream rate limits). */
+  private async rawChat(
+    messages: ChatMessage[],
+    tools: ToolSchema[],
+  ): Promise<{ content: string | null; toolCalls: NonNullable<LlmReply["toolCalls"]>; finishReason: string | null }> {
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
         method: "POST",
@@ -88,9 +91,13 @@ export class HttpLlm implements Llm {
         );
       }
       const data = (await res.json()) as {
-        choices: { message: { content: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] } }[];
+        choices: {
+          finish_reason?: string | null;
+          message: { content: string | null; tool_calls?: { id: string; function: { name: string; arguments: string } }[] };
+        }[];
       };
-      const msg = data.choices[0]?.message;
+      const choice = data.choices[0];
+      const msg = choice?.message;
       if (!msg) throw new Error("LLM returned no message");
       return {
         content: msg.content,
@@ -99,8 +106,34 @@ export class HttpLlm implements Llm {
           name: tc.function.name,
           args: tc.function.arguments,
         })),
+        finishReason: choice.finish_reason ?? null,
       };
     }
+  }
+
+  async chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply> {
+    let reply = await this.rawChat(messages, tools);
+    // finish_reason "length" means the provider's output-token cap cut the
+    // reply mid-word (common on free-tier endpoints with low caps). Ask the
+    // model to continue from the cut and stitch the pieces together.
+    let content = reply.content ?? "";
+    for (let attempt = 0; attempt < 2 && reply.finishReason === "length" && reply.toolCalls.length === 0; attempt++) {
+      const cont = await this.rawChat(
+        [
+          ...messages,
+          { role: "assistant", content },
+          {
+            role: "user",
+            content:
+              "(Your previous reply was cut off mid-sentence by an output limit. Continue seamlessly from exactly where it stopped — do not repeat anything already said.)",
+          },
+        ],
+        tools,
+      );
+      content += cont.content ?? "";
+      reply = cont;
+    }
+    return { content, toolCalls: reply.toolCalls };
   }
 }
 
