@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T20:14:33.337127635Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:14:33.337127635Z",
-  "labels": ["cleanup"]
+  "updated_at": "2026-12-08T20:42:35.242547208Z",
+  "labels": ["cleanup"],
+  "comments": [
+    {
+      "id": "208c4fae-3fcd-40ef-b4c6-ce2422206356",
+      "author": "greg",
+      "text": "Verified: 137 tests green, tsc clean under exactOptionalPropertyTypes+noUnusedLocals (18 issues fixed), pnpm coverage runs and reports per-file (TUI app.tsx at 0% is the known TTY-only surface), live REPL smoke passes, README's contradiction resolved and Run section now documents WARDEN_API_KEY/--mock//facts//summary/WARDEN_TIMEOUT_MS/WARDEN_SAVES_DIR; @types/js-yaml removed; migrate takes LegacySave so all as-never casts are gone. One new dev-only dep: @vitest/coverage-v8 (pinned to match vitest 3). Commit 5177665.",
+      "created_at": "2026-12-08T20:42:35.242546402Z"
+    }
+  ]
 }
