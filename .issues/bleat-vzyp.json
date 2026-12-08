@@ -6,5 +6,13 @@
   "issue_type": "task",
   "created_at": "2026-12-08T16:56:31.174325704Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T16:56:31.174325704Z"
+  "updated_at": "2026-12-08T16:59:25.450027196Z",
+  "comments": [
+    {
+      "id": "da17f6cf-717c-4307-b4fa-809e774785d4",
+      "author": "greg",
+      "text": "Milestone 1 verified live: REPL turn with real DeepSeek roll (1d20+3 -> 21 Strength, narrated honestly), save/load round-trip, tool-call budget tested. Commit incoming.",
+      "created_at": "2026-12-08T16:59:25.450026528Z"
+    }
+  ]
 }
