@@ -1,0 +1,170 @@
+import { describe, expect, it, afterEach } from "vitest";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { WebSocket } from "ws";
+import { startWebServer, type RunningWebServer } from "../src/server/gateway.js";
+import { JsonFileStore } from "../src/store/json-file-store.js";
+import type { ServerMessage } from "../src/server/protocol.js";
+
+/**
+ * Integration: the real gateway over a real websocket — the same check a
+ * browser does. The LLM is a mock script; the store is an isolated tmp dir.
+ */
+
+const ONE_REPLY = JSON.stringify([{ content: "The reeds whisper of goblins.", toolCalls: [] }]);
+
+let server: RunningWebServer | null = null;
+
+async function start(opts: { mockScript?: string }): Promise<RunningWebServer> {
+  const dir = await mkdtemp(path.join(tmpdir(), "warden-gateway-"));
+  const store = new JsonFileStore();
+  process.env.WARDEN_SAVES_DIR = dir;
+  server = await startWebServer(0, "127.0.0.1", {
+    store,
+    session: { mockScript: opts.mockScript ?? ONE_REPLY },
+  });
+  return server;
+}
+
+afterEach(async () => {
+  delete process.env.WARDEN_SAVES_DIR;
+  await server?.close();
+  server = null;
+});
+
+function connect(port: number): Promise<{ send: (m: unknown) => void; next: () => Promise<ServerMessage>; close: () => Promise<void> }> {
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/`);
+  const waiting: ServerMessage[] = [];
+  const listeners: ((m: ServerMessage) => void)[] = [];
+  socket.on("message", (raw) => {
+    const msg = JSON.parse(raw.toString()) as ServerMessage;
+    const l = listeners.shift();
+    if (l) l(msg);
+    else waiting.push(msg);
+  });
+  return new Promise((resolve, reject) => {
+    socket.once("open", () =>
+      resolve({
+        send: (m) => socket.send(JSON.stringify(m)),
+        next: () =>
+          new Promise<ServerMessage>((res) => {
+            const m = waiting.shift();
+            if (m) res(m);
+            else listeners.push(res);
+          }),
+        close: () =>
+          new Promise<void>((res) => {
+            socket.once("close", () => res());
+            socket.close();
+          }),
+      }),
+    );
+    socket.once("error", reject);
+  });
+}
+
+describe("web gateway", () => {
+  it("greets with the campaign list, serves the client, and runs a turn over ws", async () => {
+    const srv = await start({});
+    const client = await connect(srv.port);
+
+    const hello = await client.next();
+    expect(hello).toEqual({ type: "hello", campaigns: [], hint: undefined });
+
+    client.send({ type: "open" });
+    const session = await client.next();
+    expect(session.type).toBe("session");
+    if (session.type !== "session") throw new Error("unreachable");
+    expect(session.campaign).toBe("campaign");
+    expect(session.turn).toBe(1);
+    expect(session.notices).toContain("new campaign 'campaign'");
+
+    client.send({ type: "input", text: "hello warden" });
+    // Events stream in engine order: turn starts, maybe dice/tools, then
+    // narration, then a fresh session snapshot once the turn is durable.
+    let started = false;
+    let warden = "";
+    let after: Extract<ServerMessage, { type: "session" }> | null = null;
+    for (;;) {
+      const msg = await client.next();
+      if (msg.type === "event" && msg.event === "turn:started") started = true;
+      if (msg.type === "event" && msg.event === "narration") warden = msg.data.text;
+      if (msg.type === "session") {
+        after = msg;
+        break;
+      }
+    }
+    expect(started).toBe(true);
+    expect(warden).toBe("The reeds whisper of goblins.");
+    expect(after?.turn).toBe(2);
+
+    client.send({ type: "input", text: "/save" });
+    const saved = await client.next();
+    expect(saved.type).toBe("saved");
+
+    client.send({ type: "input", text: "/facts" });
+    const facts = await client.next();
+    expect(facts.type).toBe("info");
+
+    await client.close();
+  });
+
+  it("lists saved campaigns in hello and resumes one by name", async () => {
+    const srv = await start({});
+    // Save one campaign through the store the gateway uses.
+    const { newState } = await import("../src/store/state.js");
+    const store = new JsonFileStore();
+    const state = newState("marsh-run");
+    state.turn = 4;
+    await store.save(state);
+
+    const client = await connect(srv.port);
+    const hello = await client.next();
+    expect(hello.type).toBe("hello");
+    if (hello.type !== "hello") throw new Error("unreachable");
+    expect(hello.campaigns).toContain("marsh-run");
+
+    client.send({ type: "open", name: "marsh-run" });
+    const session = await client.next();
+    expect(session.type).toBe("session");
+    if (session.type !== "session") throw new Error("unreachable");
+    expect(session.campaign).toBe("marsh-run");
+    expect(session.turn).toBe(4);
+    // A named load is silent by design (the snapshot carries campaign+turn);
+    // only fresh starts and scenario changes produce notices.
+    expect(session.notices).toEqual([]);
+
+    await client.close();
+  });
+
+  it("rejects unknown messages and turns before open without crashing", async () => {
+    const srv = await start({});
+    const client = await connect(srv.port);
+    await client.next(); // hello
+
+    client.send({ type: "input", text: "too early" });
+    const err = await client.next();
+    expect(err).toEqual({ type: "error", message: "open a campaign first" });
+
+    client.send({ type: "nonsense" });
+    const err2 = await client.next();
+    expect(err2).toEqual({ type: "error", message: "unknown message type" });
+
+    // The connection survives both; a turn still works afterwards.
+    client.send({ type: "open" });
+    const session = await client.next();
+    expect(session.type).toBe("session");
+    await client.close();
+  });
+
+  it("serves the static browser client", async () => {
+    const srv = await start({});
+    const index = await fetch(`http://127.0.0.1:${srv.port}/`);
+    expect(index.status).toBe(200);
+    const body = await index.text();
+    expect(body).toContain("The Warden");
+    const missing = await fetch(`http://127.0.0.1:${srv.port}/nope`);
+    expect(missing.status).toBe(404);
+  });
+});

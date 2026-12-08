@@ -35,7 +35,9 @@ NPC motivations and statblocks, endings) with `advance_act` pacing, an Ink
 TUI (`--tui`, falls back to the line REPL without a terminal), and turn-start
 death-save reminders in the state block. Earlier: REPL + dice, character/
 entity tools, SRD content pack + rules-enforced combat, memory tiers.
-See `PLAN.md` for the full design and roadmap.
+Since then: a middleware pipeline for the turn loop, an engine event bus,
+an architecture hardening pass, and a browser surface (`--web`) with a
+Docker image for hosting. See `PLAN.md` for the full design and roadmap.
 
 ## Run
 
@@ -43,6 +45,7 @@ See `PLAN.md` for the full design and roadmap.
 pnpm install
 pnpm start                      # line REPL, new campaign (auto-named)
 pnpm start --tui                # Ink TUI (needs an interactive terminal)
+pnpm start --web                # web UI — same engine, browser client (see below)
 pnpm start --resume             # pick a saved campaign to resume
 pnpm start --campaign <name>          # load-or-create a named campaign
 pnpm start --scenario hollow-bounty   # attach a scripted one-shot
@@ -88,6 +91,39 @@ pnpm start --mock '[
 
 Scripted runs still use the real engine, tools, and save files — set
 `WARDEN_SAVES_DIR` to keep them away from real campaigns.
+
+### Web UI
+
+`pnpm start --web` serves a browser client (dark table aesthetic, no build
+step — static HTML/JS) and carries gameplay over a websocket: the same agent
+loop and pipeline as the terminal surfaces, with engine events streamed to
+the page. The browser picks a campaign on connect (resume a save or start
+fresh) and accepts the same `/save`, `/facts`, `/summary`, `/help` commands
+as the REPL.
+
+```bash
+pnpm start --web                      # http://127.0.0.1:3000
+pnpm start --web --port 8080          # or PORT=8080
+pnpm start --web --campaign <name>    # the browser auto-opens this campaign
+pnpm start --web --host 0.0.0.0       # or WARDEN_HOST — listen on all interfaces
+```
+
+Phase 1 is single-player: one session per process, and all connected tabs
+observe the same campaign. The wire contract lives in
+`src/server/protocol.ts`; the gateway is just another frontend over the
+engine (`src/server/gateway.ts`).
+
+### Docker
+
+```bash
+docker compose up --build       # needs WARDEN_API_KEY in the environment or .env
+```
+
+Builds the image (node:24-slim, runs the same `tsx` entrypoint), maps
+port 3000, and keeps campaigns on a named `warden-data` volume
+(`/data/saves` inside the container). `WARDEN_API_KEY` passes through the
+environment — it is never baked into the image. For a custom API endpoint,
+set `WARDEN_API_BASE`/`WARDEN_MODEL` in the compose environment block.
 
 ## Develop
 
