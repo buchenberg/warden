@@ -1,0 +1,11 @@
+{
+  "id": "bleat-psnw",
+  "title": "Resume picker (--resume) and non-clobbering new campaigns",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "created_at": "2026-12-08T20:06:06.936993279Z",
+  "created_by": "greg",
+  "updated_at": "2026-12-08T20:06:06.936993279Z",
+  "labels": ["cli","persistence"]
+}
