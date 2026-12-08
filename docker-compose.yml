@@ -1,0 +1,15 @@
+# The Warden as a hosted service: build the image, map the port, keep
+# campaigns on a named volume. The LLM key comes from the host environment
+# (or a .env file next to this one) — never bake it into the image.
+services:
+  warden:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      WARDEN_API_KEY: ${WARDEN_API_KEY:-}
+    volumes:
+      - warden-data:/data
+
+volumes:
+  warden-data:

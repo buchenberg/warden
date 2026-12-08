@@ -1,0 +1,7 @@
+node_modules
+saves
+.git
+.issues
+doc
+coverage
+*.log
