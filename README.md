@@ -41,7 +41,6 @@ the first of these keys from the environment:
 
 | Env var | Default base | Default model |
 |---|---|---|
-| `WARDEN_API_KEY` | `https://api.openai.com/v1` | (set `WARDEN_MODEL`) |
 | `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/v1` | `mistralai/mistral-small-3.2-24b-instruct` |
 
