@@ -3,6 +3,12 @@
  * of truth: the Warden's context is derived from it, never authoritative.
  */
 
+export interface Item {
+  name: string;
+  qty: number;
+  description?: string;
+}
+
 export interface CharacterSheet {
   name: string;
   class: string;
@@ -11,6 +17,19 @@ export interface CharacterSheet {
   hp: { current: number; max: number };
   ac: number;
   proficiencyBonus: number;
+  inventory: Item[];
+  gold: number;
+  conditions: string[];
+}
+
+/** A tracked non-player entity: NPC, creature, object, or place. */
+export interface Entity {
+  id: string; // slug key
+  name: string;
+  kind: "npc" | "creature" | "object" | "place";
+  description: string;
+  hp?: { current: number; max: number };
+  notes: Record<string, string>;
 }
 
 export interface Scene {
@@ -49,6 +68,7 @@ export interface CampaignState {
   turn: number; // next turn number
   act: number;
   character: CharacterSheet | null;
+  entities: Record<string, Entity>;
   scene: Scene;
   memories: Memory[];
   diceLog: DiceLogEntry[];
@@ -64,6 +84,7 @@ export function newState(campaignName: string): CampaignState {
     turn: 1,
     act: 1,
     character: null,
+    entities: {},
     scene: { location: "unset", description: "", timeOfDay: "unset", presentNpcs: [] },
     memories: [],
     diceLog: [],
@@ -81,4 +102,15 @@ export function recordTurn(
 ): void {
   state.transcript.push({ number: state.turn, player, warden, toolCalls });
   state.turn++;
+}
+
+/** Fill in fields missing from older save files. */
+export function migrate(state: CampaignState): CampaignState {
+  state.entities ??= {};
+  if (state.character) {
+    state.character.inventory ??= [];
+    state.character.gold ??= 0;
+    state.character.conditions ??= [];
+  }
+  return state;
 }

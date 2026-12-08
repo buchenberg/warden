@@ -4,6 +4,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { CampaignState } from "./state.js";
+import { migrate } from "./state.js";
 
 const SAVE_DIR = "saves";
 
@@ -23,5 +24,5 @@ export async function loadCampaign(name: string): Promise<CampaignState> {
   const file = path.join(saveDir(), `${name}.json`);
   const raw = JSON.parse(await readFile(file, "utf8")) as CampaignState;
   if (raw.version !== 1) throw new Error(`unsupported campaign version: ${raw.version}`);
-  return raw;
+  return migrate(raw);
 }

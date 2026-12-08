@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
-import { buildTools } from "../src/tools/index.js";
+import { buildTools } from "../src/tools/entities.js";
 import { newState } from "../src/store/state.js";
 
 describe("agent loop", () => {

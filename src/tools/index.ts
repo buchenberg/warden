@@ -34,7 +34,8 @@ function formatRoll(roll: RollBreakdown): string {
   return `${roll.expression} → [${parts.join(" | ")}] total ${roll.total}`;
 }
 
-const rollDice: Tool = {
+/** Roll dice — the only source of randomness in warden. */
+export const rollDice: Tool = {
   spec: {
     name: "roll_dice",
     description:
@@ -70,10 +71,3 @@ const rollDice: Tool = {
     return { ok: true, json: { ...entry, formatted: formatRoll(roll) } };
   },
 };
-
-/** Milestone-1 toolset. Grows each milestone: rules_lookup, entities, scene, memory. */
-export function buildTools(): Map<string, Tool> {
-  const tools = new Map<string, Tool>();
-  for (const tool of [rollDice]) tools.set(tool.spec.name, tool);
-  return tools;
-}

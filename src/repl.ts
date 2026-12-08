@@ -7,11 +7,12 @@
  * drop them.
  */
 import readline from "node:readline";
-import { buildTools } from "./tools/index.js";
+import { buildTools } from "./tools/entities.js";
 import { newState } from "./store/state.js";
 import { loadCampaign, saveCampaign } from "./store/persist.js";
 import { runTurn } from "./agent/loop.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "./agent/llm.js";
+import { mechanic, paint, prompt, system, warden } from "./cli/colors.js";
 
 const HELP = `commands:
   /save          save the campaign
@@ -21,8 +22,22 @@ anything else is said to the Warden.`;
 
 function printDice(state: ReturnType<typeof newState>): void {
   for (const entry of state.diceLog.slice(-3)) {
-    console.log(`    [dice] ${entry.expression} (${entry.reason}) → ${entry.total}`);
+    console.log(mechanic(`    [dice] ${entry.expression} (${entry.reason}) → ${entry.total}`));
   }
+}
+
+function printStatus(state: ReturnType<typeof newState>): void {
+  const c = state.character;
+  if (!c) return;
+  const parts = [
+    `${c.name} (${c.class} ${c.level})`,
+    `HP ${c.hp.current}/${c.hp.max}`,
+    `AC ${c.ac}`,
+    `${c.gold} gp`,
+  ];
+  if (c.inventory.length) parts.push(c.inventory.map((i) => `${i.qty}× ${i.name}`).join(", "));
+  if (c.conditions.length) parts.push(c.conditions.join(", "));
+  console.log(mechanic(`    ${parts.join("  |  ")}`));
 }
 
 /** Queue-backed line reader: works for TTY and piped stdin alike. */
@@ -49,7 +64,17 @@ function makeLineReader(input: NodeJS.ReadableStream) {
 }
 
 export async function startRepl(opts: { campaign?: string; mockScript?: string }): Promise<void> {
-  let state = opts.campaign ? await loadCampaign(opts.campaign) : newState(opts.campaign ?? "campaign");
+  let state: ReturnType<typeof newState>;
+  if (opts.campaign) {
+    try {
+      state = await loadCampaign(opts.campaign);
+    } catch {
+      state = newState(opts.campaign);
+      console.log(system(`no save '${opts.campaign}' — starting a fresh campaign`));
+    }
+  } else {
+    state = newState("campaign");
+  }
   const tools = buildTools();
   let llm: Llm;
   if (opts.mockScript) {
@@ -58,42 +83,43 @@ export async function startRepl(opts: { campaign?: string; mockScript?: string }
     llm = new HttpLlm(resolveConfig());
   }
 
-  console.log(`— The Warden — (${state.campaignName}, turn ${state.turn})`);
-  console.log(HELP);
+  console.log(system(`— The Warden — (${state.campaignName}, turn ${state.turn})`));
+  console.log(system(HELP));
 
   const nextLine = makeLineReader(process.stdin);
   while (true) {
-    process.stdout.write("you> ");
+    process.stdout.write(prompt("you> "));
     const raw = await nextLine();
     if (raw === null) {
-      console.log(`\n(saved ${await saveCampaign(state)})`);
+      console.log(system(`\n(saved ${await saveCampaign(state)})`));
       break;
     }
     const input = raw.trim();
     if (input === "") continue;
     if (input === "/quit") {
-      console.log(`saved ${await saveCampaign(state)}`);
+      console.log(system(`saved ${await saveCampaign(state)}`));
       break;
     }
     if (input === "/save") {
-      console.log(`saved ${await saveCampaign(state)}`);
+      console.log(system(`saved ${await saveCampaign(state)}`));
       continue;
     }
     if (input.startsWith("/load ")) {
       state = await loadCampaign(input.slice(7).trim());
-      console.log(`loaded ${state.campaignName} (turn ${state.turn})`);
+      console.log(system(`loaded ${state.campaignName} (turn ${state.turn})`));
       continue;
     }
     if (input === "/help") {
-      console.log(HELP);
+      console.log(system(HELP));
       continue;
     }
 
     const before = state.diceLog.length;
     try {
       const outcome = await runTurn(llm, tools, { state }, input);
-      console.log(`\nwarden> ${outcome.narration}\n`);
+      console.log(`\n${paint("warden>", 1, 95)} ${warden(outcome.narration)}\n`);
       printDice(state);
+      printStatus(state);
       if (state.diceLog.length > before) console.log("");
     } catch (err) {
       console.error(`error: ${(err as Error).message}`);

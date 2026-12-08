@@ -1,0 +1,247 @@
+/**
+ * Character and entity tools: the only way the Warden may create or change
+ * tracked beings. All validation happens here, not in the model.
+ */
+import type { CampaignState, CharacterSheet, Entity, Item } from "../store/state.js";
+import { applyHpDelta, createSheet } from "../engine/character.js";
+import type { Tool, ToolContext, ToolResult } from "./index.js";
+import { rollDice } from "./index.js";
+
+function slug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function findEntity(state: CampaignState, name: string): { sheet?: CharacterSheet; entity?: Entity } {
+  const q = name.trim().toLowerCase();
+  if (state.character && state.character.name.toLowerCase() === q) return { sheet: state.character };
+  const id = slug(name);
+  const entity = state.entities[id];
+  if (entity) return { entity };
+  // Fall back to fuzzy match on entity names.
+  for (const e of Object.values(state.entities)) {
+    if (e.name.toLowerCase() === q) return { entity: e };
+  }
+  return {};
+}
+
+function num(args: Record<string, unknown>, key: string): number | undefined {
+  const v = args[key];
+  return typeof v === "number" ? v : undefined;
+}
+
+const setCharacter: Tool = {
+  spec: {
+    name: "set_character",
+    description:
+      "Create (or fully replace) the player character. Call once, after the player has chosen " +
+      "name and class and the six ability scores are settled (standard array 15,14,13,12,10,8 " +
+      "unless the player asks otherwise). The tool computes HP, AC and proficiency bonus; " +
+      "narrate those numbers from the tool result only.",
+    parameters: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        class: { type: "string", description: "one of: barbarian, bard, cleric, druid, fighter, monk, paladin, ranger, rogue, sorcerer, warlock, wizard" },
+        level: { type: "integer", description: "default 1" },
+        abilities: {
+          type: "object",
+          description: "the six scores",
+          properties: {
+            str: { type: "integer" }, dex: { type: "integer" }, con: { type: "integer" },
+            int: { type: "integer" }, wis: { type: "integer" }, cha: { type: "integer" },
+          },
+          required: ["str", "dex", "con", "int", "wis", "cha"],
+        },
+        hpMax: { type: "integer", description: "override max HP (default: class hit die + con modifier)" },
+        ac: { type: "integer", description: "override AC (default: 10 + dex modifier, unarmored)" },
+      },
+      required: ["name", "class", "abilities"],
+    },
+  },
+  run(args, ctx) {
+    try {
+      ctx.state.character = createSheet({
+        name: String(args.name ?? ""),
+        class: String(args.class ?? ""),
+        level: num(args, "level"),
+        abilities: (args.abilities as Record<string, number>) ?? {},
+        hpMax: num(args, "hpMax"),
+        ac: num(args, "ac"),
+      });
+    } catch (err) {
+      return { ok: false, json: { error: (err as Error).message } };
+    }
+    return { ok: true, json: { character: ctx.state.character } };
+  },
+};
+
+const queryEntity: Tool = {
+  spec: {
+    name: "query_entity",
+    description:
+      "Look up the player character or any tracked NPC/creature/place by name. " +
+      "Use it before describing stats, HP, inventory, or what an NPC knows — " +
+      "your narration must match what this returns.",
+    parameters: {
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: ["name"],
+    },
+  },
+  run(args, ctx) {
+    const name = String(args.name ?? "");
+    const found = findEntity(ctx.state, name);
+    if (found.sheet) return { ok: true, json: { type: "character", sheet: found.sheet } };
+    if (found.entity) return { ok: true, json: { type: "entity", entity: found.entity } };
+    return { ok: false, json: { error: `no tracked character or entity named '${name}'` } };
+  },
+};
+
+const updateEntity: Tool = {
+  spec: {
+    name: "update_entity",
+    description:
+      "Apply a change to the character or a tracked entity: damage/healing (hp_delta), " +
+      "inventory (add_items/remove_items), gold (gold_delta), conditions (add_conditions/remove_conditions), " +
+      "or register a new NPC/creature (create with kind and description). " +
+      "Every mechanical consequence in your narration must have gone through this tool first.",
+    parameters: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        hp_delta: { type: "number", description: "negative for damage, positive for healing" },
+        add_items: { type: "array", items: { type: "object", properties: { name: { type: "string" }, qty: { type: "integer" }, description: { type: "string" } }, required: ["name"] } },
+        remove_items: { type: "array", items: { type: "object", properties: { name: { type: "string" }, qty: { type: "integer" } }, required: ["name"] } },
+        gold_delta: { type: "number" },
+        add_conditions: { type: "array", items: { type: "string" } },
+        remove_conditions: { type: "array", items: { type: "string" } },
+        set_notes: { type: "object", description: "freeform notes for entities, e.g. {\"mood\": \"suspicious\"}" },
+        create: {
+          type: "object",
+          description: "register a new entity if it does not exist",
+          properties: {
+            kind: { type: "string", enum: ["npc", "creature", "object", "place"] },
+            description: { type: "string" },
+            hpMax: { type: "integer" },
+          },
+          required: ["kind", "description"],
+        },
+      },
+      required: ["name"],
+    },
+  },
+  run(args, ctx) {
+    const name = String(args.name ?? "");
+    const state = ctx.state;
+    const found = findEntity(state, name);
+    let sheet = found.sheet;
+    let entity = found.entity;
+    const changes: string[] = [];
+
+    if (!sheet && !entity) {
+      const create = args.create as { kind?: string; description?: string; hpMax?: number } | undefined;
+      if (!create?.kind || !create.description) {
+        return { ok: false, json: { error: `no tracked entity '${name}'; pass create:{kind,description} to register it` } };
+      }
+      const kind = create.kind as Entity["kind"];
+      if (!["npc", "creature", "object", "place"].includes(kind)) {
+        return { ok: false, json: { error: `invalid kind '${kind}'` } };
+      }
+      const hpMax = num(create as unknown as Record<string, unknown>, "hpMax");
+      entity = {
+        id: slug(name),
+        name: name.trim(),
+        kind,
+        description: String(create.description),
+        hp: hpMax && hpMax > 0 ? { current: hpMax, max: hpMax } : undefined,
+        notes: {},
+      };
+      state.entities[entity.id] = entity;
+      changes.push(`registered ${kind}: ${entity.name}`);
+    }
+
+    // HP
+    const hpDelta = num(args, "hp_delta");
+    if (hpDelta !== undefined) {
+      if (sheet) {
+        const r = applyHpDelta(sheet, hpDelta);
+        changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${r.current}/${r.max}${r.dead ? " (unconscious/dying — narrate it)" : ""}`);
+      } else if (entity) {
+        if (!entity.hp) return { ok: false, json: { error: `entity '${entity.name}' has no HP to change; create it with hpMax` } };
+        const current = Math.max(0, Math.min(entity.hp.max, entity.hp.current + hpDelta));
+        changes.push(`hp ${hpDelta > 0 ? "+" : ""}${hpDelta} → ${current}/${entity.hp.max}${current === 0 ? " (down)" : ""}`);
+        entity.hp.current = current;
+      }
+    }
+
+    // Inventory (character only)
+    if (sheet) {
+      for (const raw of (args.add_items as Item[] | undefined) ?? []) {
+        const itemName = String(raw?.name ?? "").trim();
+        if (!itemName) return { ok: false, json: { error: "add_items requires name" } };
+        const qty = Math.max(1, Math.floor(Number(raw.qty ?? 1)));
+        const existing = sheet.inventory.find((i) => i.name.toLowerCase() === itemName.toLowerCase());
+        if (existing) existing.qty += qty;
+        else sheet.inventory.push({ name: itemName, qty, description: raw.description });
+        changes.push(`gained ${qty}× ${itemName}`);
+      }
+      for (const raw of (args.remove_items as Item[] | undefined) ?? []) {
+        const itemName = String(raw?.name ?? "").trim();
+        const qty = Math.max(1, Math.floor(Number(raw.qty ?? 1)));
+        const existing = sheet.inventory.find((i) => i.name.toLowerCase() === itemName.toLowerCase());
+        if (!existing) return { ok: false, json: { error: `no item '${itemName}' to remove` } };
+        if (existing.qty < qty) return { ok: false, json: { error: `only ${existing.qty}× ${itemName} to remove` } };
+        existing.qty -= qty;
+        if (existing.qty === 0) sheet.inventory = sheet.inventory.filter((i) => i !== existing);
+        changes.push(`lost ${qty}× ${itemName}`);
+      }
+      const goldDelta = num(args, "gold_delta");
+      if (goldDelta !== undefined) {
+        sheet.gold = Math.max(0, Math.round(sheet.gold + goldDelta));
+        changes.push(`gold → ${sheet.gold}`);
+      }
+      for (const c of (args.add_conditions as string[] | undefined) ?? []) {
+        const cond = String(c).trim().toLowerCase();
+        if (!cond) continue;
+        if (!sheet.conditions.includes(cond)) {
+          sheet.conditions.push(cond);
+          changes.push(`condition: ${cond}`);
+        }
+      }
+      for (const c of (args.remove_conditions as string[] | undefined) ?? []) {
+        const cond = String(c).trim().toLowerCase();
+        sheet.conditions = sheet.conditions.filter((x) => x !== cond);
+        changes.push(`condition cleared: ${cond}`);
+      }
+    }
+
+    // Entity notes
+    if (entity) {
+      const notes = args.set_notes as Record<string, string> | undefined;
+      if (notes) {
+        for (const [k, v] of Object.entries(notes)) entity.notes[k] = String(v);
+        changes.push(`notes: ${Object.keys(notes).join(", ")}`);
+      }
+    }
+
+    if (changes.length === 0) {
+      return { ok: false, json: { error: "no changes given: provide hp_delta, items, gold, conditions, or set_notes" } };
+    }
+    return {
+      ok: true,
+      json: { name: sheet?.name ?? entity?.name, changes, character: sheet, entity },
+    };
+  },
+};
+
+/** Milestone-2 toolset. */
+export function buildTools(): Map<string, Tool> {
+  const tools = new Map<string, Tool>();
+  for (const tool of [rollDice, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
+  return tools;
+}
+
+export type { Tool, ToolContext, ToolResult };
