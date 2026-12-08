@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-08T19:56:07.886459150Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T19:56:07.886459150Z",
-  "labels": ["architecture"]
+  "updated_at": "2026-12-08T19:57:07.660516204Z",
+  "labels": ["architecture"],
+  "comments": [
+    {
+      "id": "0b559046-cb3c-47f0-ba2f-c2e0791c2e27",
+      "author": "greg",
+      "text": "Implemented in d68eb6f. runTurn is a pure LLM<->tool cycle; TurnMiddleware units (src/agent/pipeline.ts, src/agent/middleware/) hook assemble/beforeRound/afterToolCall/finalize. Default pipeline reproduces prior behavior: context-assembly, debug-log (WARDEN_DEBUG), transcript-recorder, rolling-summary. Verified: tsc clean; 52/52 vitest (5 new pipeline tests: hook ordering, assemble rewriting messages, forced-round hook, finalize abort semantics, default-pipeline behavior); all 47 pre-refactor tests pass unchanged; WARDEN_DEBUG smoke run shows assemble/round/finalize trace.",
+      "created_at": "2026-12-08T19:57:07.660515321Z"
+    }
+  ]
 }
