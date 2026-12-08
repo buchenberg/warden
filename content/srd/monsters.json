@@ -6,43 +6,37 @@
       "ac": 15,
       "hp": { "average": 7, "hitDice": "2d6" },
       "speed": 30,
-      "abilities": { "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 9, "cha": 8 },
+      "abilities": { "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 8 },
       "cr": "1/4",
       "attacks": [
-        { "name": "scimitar", "toHit": 4, "damage": { "dice": "1d4", "mod": 2 }, "type": "slashing", "range": "melee" },
-        { "name": "longbow", "toHit": 4, "damage": { "dice": "1d6", "mod": 2 }, "type": "piercing", "range": "ranged" }
+        { "name": "scimitar", "toHit": 4, "damage": { "dice": "1d6", "mod": 2 }, "type": "slashing", "range": "melee" },
+        { "name": "shortbow", "toHit": 4, "damage": { "dice": "1d6", "mod": 2 }, "type": "piercing", "range": "ranged" }
       ],
-      "traits": ["Nimble Escape: can Disengage or Hide as a bonus action"],
-      "description": "Small humanoid (goblinoid), lives in warrens, hates sunlight."
-    },
-    {
-      "id": "goblin-boss",
-      "name": "Goblin Boss",
-      "ac": 17,
-      "hp": { "average": 21, "hitDice": "6d6" },
-      "speed": 30,
-      "abilities": { "str": 10, "dex": 14, "con": 10, "int": 10, "wis": 9, "cha": 10 },
-      "cr": "1",
-      "attacks": [
-        { "name": "scimitar", "toHit": 4, "damage": { "dice": "1d4", "mod": 2 }, "type": "slashing", "range": "melee" },
-        { "name": "javelin", "toHit": 4, "damage": { "dice": "1d6", "mod": 2 }, "type": "piercing", "range": "ranged" }
+      "traits": [
+        "Nimble Escape: can Disengage or Hide as a bonus action",
+        "Skills Stealth +6",
+        "Senses darkvision 60 ft., passive Perception 9"
       ],
-      "traits": ["Nimble Escape"],
-      "description": "Goblin leader, meaner and luckier than its kin."
+      "description": "Small humanoid (goblinoid), neutral evil."
     },
     {
       "id": "wolf",
       "name": "Wolf",
       "ac": 13,
       "hp": { "average": 11, "hitDice": "2d8+2" },
-      "speed": 40,
-      "abilities": { "str": 12, "dex": 15, "con": 12, "int": 3, "wis": 12, "cha": 6 },
-      "cr": "1/4",
+      "speed": 50,
+      "abilities": { "str": 17, "dex": 15, "con": 15, "int": 3, "wis": 12, "cha": 7 },
+      "cr": "1",
       "attacks": [
-        { "name": "bite", "toHit": 4, "damage": { "dice": "2d4", "mod": 2 }, "type": "piercing", "range": "melee" }
+        { "name": "bite", "toHit": 5, "damage": { "dice": "2d6", "mod": 3 }, "type": "piercing", "range": "melee" }
       ],
-      "traits": ["Pack Tactics: advantage if an ally is within 5 ft of the target", "Bite: DC 11 Str save or target is knocked prone"],
-      "description": "Keen hearing and smell; hunts in packs."
+      "traits": [
+        "Keen Hearing and Smell: advantage on Perception checks that rely on hearing or smell",
+        "Pack Tactics: advantage if an ally is within 5 ft of the target",
+        "Bite: DC 13 Str save or the target is knocked prone",
+        "Skills Perception +3, Stealth +4"
+      ],
+      "description": "Medium beast, unaligned."
     },
     {
       "id": "bandit",
@@ -53,11 +47,11 @@
       "abilities": { "str": 11, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 10 },
       "cr": "1/8",
       "attacks": [
-        { "name": "scimitar", "toHit": 3, "damage": { "dice": "1d4", "mod": 1 }, "type": "slashing", "range": "melee" },
+        { "name": "scimitar", "toHit": 3, "damage": { "dice": "1d6", "mod": 1 }, "type": "slashing", "range": "melee" },
         { "name": "light crossbow", "toHit": 3, "damage": { "dice": "1d8", "mod": 1 }, "type": "piercing", "range": "ranged" }
       ],
       "traits": [],
-      "description": "Road agent and robber, driven to banditry by desperation or greed."
+      "description": "Medium humanoid (any race), any non-lawful alignment."
     },
     {
       "id": "giant-rat",
@@ -70,14 +64,18 @@
       "attacks": [
         { "name": "bite", "toHit": 4, "damage": { "dice": "1d4", "mod": 2 }, "type": "piercing", "range": "melee" }
       ],
-      "traits": ["Pack Tactics"],
-      "description": "Omnivorous rodent the size of a small dog; carries filth and disease."
+      "traits": [
+        "Keen Smell: advantage on Perception checks that rely on smell",
+        "Pack Tactics: advantage if an ally is within 5 ft of the target",
+        "Senses darkvision 60 ft."
+      ],
+      "description": "Small beast, unaligned."
     },
     {
       "id": "skeleton",
       "name": "Skeleton",
       "ac": 13,
-      "hp": { "average": 13, "hitDice": "3d8" },
+      "hp": { "average": 13, "hitDice": "2d8+4" },
       "speed": 30,
       "abilities": { "str": 10, "dex": 14, "con": 15, "int": 6, "wis": 8, "cha": 5 },
       "cr": "1/4",
@@ -85,8 +83,13 @@
         { "name": "shortsword", "toHit": 4, "damage": { "dice": "1d6", "mod": 2 }, "type": "piercing", "range": "melee" },
         { "name": "shortbow", "toHit": 4, "damage": { "dice": "1d6", "mod": 2 }, "type": "piercing", "range": "ranged" }
       ],
-      "traits": ["Vulnerable to bludgeoning damage", "Immune to poison"],
-      "description": "Animated bones of the dead, obedient to their creator."
+      "traits": [
+        "Damage Vulnerabilities bludgeoning",
+        "Damage Immunities poison",
+        "Condition Immunities exhaustion, poisoned",
+        "Senses darkvision 60 ft., passive Perception 9"
+      ],
+      "description": "Medium undead, lawful evil."
     },
     {
       "id": "orc",
@@ -100,8 +103,12 @@
         { "name": "greataxe", "toHit": 5, "damage": { "dice": "1d12", "mod": 3 }, "type": "slashing", "range": "melee" },
         { "name": "javelin", "toHit": 5, "damage": { "dice": "1d6", "mod": 3 }, "type": "piercing", "range": "ranged" }
       ],
-      "traits": ["Aggressive: can move toward a hostile creature as a bonus action"],
-      "description": "Savage raider that worships Gruumsh, fears nothing, and lives for battle."
+      "traits": [
+        "Aggressive: can move toward a hostile creature as a bonus action",
+        "Skills Intimidation +2",
+        "Senses darkvision 60 ft., passive Perception 10"
+      ],
+      "description": "Medium humanoid (orc), chaotic evil."
     }
   ]
 }

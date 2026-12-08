@@ -1,0 +1,4337 @@
+eals can vary depending
+
+on the trap’s severity. Use the Trap Save DCs and
+
+Attack Bonuses table and the Damage Severity by
+
+Level table for suggestions based on three levels of
+
+trap severity.
+
+A trap intended to be a setback is unlikely to kill
+
+or seriously harm characters of the indicated levels,
+
+whereas a dangerous trap is likely to seriously
+
+injure (and potentially kill) characters of the
+
+indicated levels. A deadly trap is likely to kill
+
+characters of the indicated levels.
+
+Trap Save DCs and Attack Bonuses
+
+Trap Danger Save DC Attack Bonus
+
+Setback 10–11 +3 to +5 Dangerous 12–15 +6 to +8 Deadly 16–20 +9 to +12 Damage Severity by Level
+
+Character Level Setback Dangerous Deadly
+
+1st–4th 1d10 2d10 4d10
+
+5th–10th 2d10 4d10 10d10
+
+11th–16th 4d10 10d10 18d10
+
+17th–20th 10d10 18d10 24d10
+
+Complex Traps Complex traps work like standard traps, except once
+
+activated they execute a series of actions each round.
+
+A complex trap turns the process of dealing with a
+
+trap into something more like a combat encounter.
+
+When a complex trap activates, it rolls initiative.
+
+The trap’s description includes an initiative bonus.
+
+On its turn, the trap activates again, often taking an
+
+action. It might make successive attacks against
+
+intruders, create an effect that changes over time, or
+
+otherwise produce a dynamic challenge. Otherwise,
+
+the complex trap can be detected and disabled or
+
+bypassed in the usual ways.
+
+For example, a trap that causes a room to slowly
+
+flood works best as a complex trap. On the trap’s
+
+turn, the water level rises. After several rounds, the
+
+room is completely flooded.
+
+Sample Traps The magical and mechanical traps presented here
+
+vary in deadliness and are presented in alphabetical
+
+order.
+
+Collapsing Roof Mechanical trap
+
+This trap uses a trip wire to collapse the supports
+
+keeping an unstable section of a ceiling in place.
+
+The trip wire is 3 inches off the ground and
+
+stretches between two support beams. The DC to
+
+spot the trip wire is 10. A successful DC 15 Dexterity
+
+check using thieves’ tools disables the trip wire
+
+harmlessly. A character without thieves’ tools can
+
+attempt this check with disadvantage using any
+
+edged weapon or edged tool. On a failed check, the
+
+trap triggers.
+
+Anyone who inspects the beams can easily
+
+determine that they are merely wedged in place. As
+
+an action, a character can knock over a beam,
+
+causing the trap to trigger.
+
+The ceiling above the trip wire is in bad repair,
+
+and anyone who can see it can tell that it’s in danger
+
+of collapse.
+
+When the trap is triggered, the unstable ceiling
+
+collapses. Any creature in the area beneath the
+
+unstable section must succeed on a DC 15 Dexterity
+
+saving throw, taking 22 (4d10) bludgeoning damage
+
+on a failed save, or half as much damage on a
+
+successful one. Once the trap is triggered, the floor of
+
+the area is filled with rubble and becomes difficult
+
+terrain.
+
+Falling Net Mechanical trap
+
+This trap uses a trip wire to release a net suspended
+
+from the ceiling.
+
+The trip wire is 3 inches off the ground and
+
+stretches between two columns or trees. The net is
+
+hidden by cobwebs or foliage. The DC to spot the trip
+
+wire and net is 10. A successful DC 15 Dexterity
+
+check using thieves’ tools breaks the trip wire
+
+harmlessly. A character without thieves’ tools can
+
+attempt this check with disadvantage using any
+
+edged weapon or edged tool. On a failed check, the
+
+trap triggers.
+
+When the trap is triggered, the net is released,
+
+covering a 10-­‐‑foot-­‐‑square area. Those in the area are
+
+trapped under the net and restrained, and those that
+
+fail a DC 10 Strength saving throw are also knocked
+
+prone. A creature can use its action to make a DC 10
+
+System Reference Document 5.1 197
+
+Strength check, freeing itself or another creature
+
+within its reach on a success. The net has AC 10 and
+
+20 hit points. Dealing 5 slashing damage to the net
+
+(AC 10) destroys a 5-­‐‑foot-­‐‑square section of it, freeing
+
+any creature trapped in that section.
+
+Fire-Breathing Statue Magic trap
+
+This trap is activated when an intruder steps on a
+
+hidden pressure plate, releasing a magical gout of
+
+flame from a nearby statue. The statue can be of
+
+anything, including a dragon or a wizard casting a
+
+spell.
+
+The DC is 15 to spot the pressure plate, as well as
+
+faint scorch marks on the floor and walls. A spell or
+
+other effect that can sense the presence of magic,
+
+such as detect magic, reveals an aura of evocation
+
+magic around the statue.
+
+The trap activates when more than 20 pounds of
+
+weight is placed on the pressure plate, causing the
+
+statue to release a 30-­‐‑foot cone of fire. Each creature
+
+in the fire must make a DC 13 Dexterity saving throw,
+
+taking 22 (4d10) fire damage on a failed save, or half
+
+as much damage on a successful one.
+
+Wedging an iron spike or other object under the
+
+pressure plate prevents the trap from activating. A
+
+successful dispel magic (DC 13) cast on the statue
+
+destroys the trap.
+
+Pits Mechanical trap
+
+Four basic pit traps are presented here.
+
+Simple Pit. A simple pit trap is a hole dug in the
+
+ground. The hole is covered by a large cloth
+
+anchored on the pit’s edge and camouflaged with
+
+dirt and debris.
+
+The DC to spot the pit is 10. Anyone stepping on
+
+the cloth falls through and pulls the cloth down into
+
+the pit, taking damage based on the pit’s depth
+
+(usually 10 feet, but some pits are deeper).
+
+Hidden Pit. This pit has a cover constructed from
+
+material identical to the floor around it.
+
+A successful DC 15 Wisdom (Perception) check
+
+discerns an absence of foot traffic over the section of
+
+floor that forms the pit’s cover. A successful DC 15
+
+Intelligence (Investigation) check is necessary to
+
+confirm that the trapped section of floor is actually
+
+the cover of a pit.
+
+When a creature steps on the cover, it swings open
+
+like a trapdoor, causing the intruder to spill into the
+
+pit below. The pit is usually 10 or 20 feet deep but
+
+can be deeper.
+
+Once the pit trap is detected, an iron spike or
+
+similar object can be wedged between the pit’s cover
+
+and the surrounding floor in such a way as to
+
+prevent the cover from opening, thereby making it
+
+safe to cross. The cover can also be magically held
+
+shut using the arcane lock spell or similar magic.
+
+Locking Pit. This pit trap is identical to a hidden
+
+pit trap, with one key exception: the trap door that
+
+covers the pit is spring-­‐‑loaded. After a creature falls
+
+into the pit, the cover snaps shut to trap its victim
+
+inside.
+
+A successful DC 20 Strength check is necessary to
+
+pry the cover open. The cover can also be smashed
+
+open. A character in the pit can also attempt to
+
+disable the spring mechanism from the inside with a
+
+DC 15 Dexterity check using thieves’ tools, provided
+
+that the mechanism can be reached and the
+
+character can see. In some cases, a mechanism
+
+(usually hidden behind a secret door nearby) opens
+
+the pit.
+
+Spiked Pit. This pit trap is a simple, hidden, or
+
+locking pit trap with sharpened wooden or iron
+
+spikes at the bottom. A creature falling into the pit
+
+takes 11 (2d10) piercing damage from the spikes, in
+
+addition to any falling damage. Even nastier versions
+
+have poison smeared on the spikes. In that case,
+
+anyone taking piercing damage from the spikes must
+
+also make a DC 13 Constitution saving throw, taking
+
+an 22 (4d10) poison damage on a failed save, or half
+
+as much damage on a successful one.
+
+Poison Darts Mechanical trap
+
+When a creature steps on a hidden pressure plate,
+
+poison-­‐‑tipped darts shoot from spring-­‐‑loaded or
+
+pressurized tubes cleverly embedded in the
+
+surrounding walls. An area might include multiple
+
+pressure plates, each one rigged to its own set of
+
+darts.
+
+The tiny holes in the walls are obscured by dust
+
+and cobwebs, or cleverly hidden amid bas-­‐‑reliefs,
+
+murals, or frescoes that adorn the walls. The DC to
+
+spot them is 15. With a successful DC 15 Intelligence
+
+(Investigation) check, a character can deduce the
+
+presence of the pressure plate from variations in the
+
+mortar and stone used to create it, compared to the
+
+surrounding floor. Wedging an iron spike or other
+
+object under the pressure plate prevents the trap
+
+from activating. Stuffing the holes with cloth or wax
+
+prevents the darts contained within from launching.
+
+The trap activates when more than 20 pounds of
+
+weight is placed on the pressure plate, releasing four
+
+darts. Each dart makes a ranged attack with a +8
+
+System Reference Document 5.1 198
+
+bonus against a random target within 10 feet of the
+
+pressure plate (vision is irrelevant to this attack roll).
+
+(If there are no targets in the area, the darts don’t hit
+
+anything.) A target that is hit takes 2 (1d4) piercing
+
+damage and must succeed on a DC 15 Constitution
+
+saving throw, taking 11 (2d10) poison damage on a
+
+failed save, or half as much damage on a successful
+
+one.
+
+Poison Needle Mechanical trap
+
+A poisoned needle is hidden within a treasure
+
+chest’s lock, or in something else that a creature
+
+might open. Opening the chest without the proper
+
+key causes the needle to spring out, delivering a
+
+dose of poison.
+
+When the trap is triggered, the needle extends 3
+
+inches straight out from the lock. A creature within
+
+range takes 1 piercing damage and 11 (2d10) poison
+
+damage, and must succeed on a DC 15 Constitution
+
+saving throw or be poisoned for 1 hour.
+
+A successful DC 20 Intelligence (Investigation)
+
+check allows a character to deduce the trap’s
+
+presence from alterations made to the lock to
+
+accommodate the needle. A successful DC 15
+
+Dexterity check using thieves’ tools disarms the trap,
+
+removing the needle from the lock. Unsuccessfully
+
+attempting to pick the lock triggers the trap.
+
+Rolling Sphere Mechanical trap
+
+When 20 or more pounds of pressure are placed on
+
+this trap’s pressure plate, a hidden trapdoor in the
+
+ceiling opens, releasing a 10-­‐‑foot-­‐‑diameter rolling
+
+sphere of solid stone.
+
+With a successful DC 15 Wisdom (Perception)
+
+check, a character can spot the trapdoor and
+
+pressure plate. A search of the floor accompanied by
+
+a successful DC 15 Intelligence (Investigation) check
+
+reveals variations in the mortar and stone that
+
+betray the pressure plate’s presence. The same
+
+check made while inspecting the ceiling notes
+
+variations in the stonework that reveal the trapdoor.
+
+Wedging an iron spike or other object under the
+
+pressure plate prevents the trap from activating.
+
+Activation of the sphere requires all creatures
+
+present to roll initiative. The sphere rolls initiative
+
+with a +8 bonus. On its turn, it moves 60 feet in a
+
+straight line. The sphere can move through creatures’
+
+spaces, and creatures can move through its space,
+
+treating it as difficult terrain. Whenever the sphere
+
+enters a creature’s space or a creature enters its
+
+space while it’s rolling, that creature must succeed
+
+on a DC 15 Dexterity saving throw or take 55
+
+(10d10) bludgeoning damage and be knocked prone.
+
+The sphere stops when it hits a wall or similar
+
+barrier. It can’t go around corners, but smart
+
+dungeon builders incorporate gentle, curving turns
+
+into nearby passages that allow the sphere to keep
+
+moving.
+
+As an action, a creature within 5 feet of the sphere
+
+can attempt to slow it down with a DC 20 Strength
+
+check. On a successful check, the sphere’s speed is
+
+reduced by 15 feet. If the sphere’s speed drops to 0,
+
+it stops moving and is no longer a threat.
+
+Sphere of Annihilation Magic trap
+
+Magical, impenetrable darkness fills the gaping
+
+mouth of a stone face carved into a wall. The mouth
+
+is 2 feet in diameter and roughly circular. No sound
+
+issues from it, no light can illuminate the inside of it,
+
+and any matter that enters it is instantly obliterated.
+
+A successful DC 20 Intelligence (Arcana) check
+
+reveals that the mouth contains a sphere of
+
+annihilation that can’t be controlled or moved. It is
+
+otherwise identical to a normal sphere of
+
+annihilation.
+
+Some versions of the trap include an enchantment
+
+placed on the stone face, such that specified
+
+creatures feel an overwhelming urge to approach it
+
+and crawl inside its mouth. This effect is otherwise
+
+like the sympathy aspect of the antipathy/sympathy
+
+spell. A successful dispel magic (DC 18) removes this
+
+enchantment.
+
+System Reference Document 5.1 199
+
+Diseases A plague ravages the kingdom, setting the
+
+adventurers on a quest to find a cure. An adventurer
+
+emerges from an ancient tomb, unopened for
+
+centuries, and soon finds herself suffering from a
+
+wasting illness. A warlock offends some dark power
+
+and contracts a strange affliction that spreads
+
+whenever he casts spells.
+
+A simple outbreak might amount to little more
+
+than a small drain on party resources, curable by a
+
+casting of lesser restoration. A more complicated
+
+outbreak can form the basis of one or more
+
+adventures as characters search for a cure, stop the
+
+spread of the disease, and deal with the
+
+consequences.
+
+A disease that does more than infect a few party
+
+members is primarily a plot device. The rules help
+
+describe the effects of the disease and how it can be
+
+cured, but the specifics of how a disease works
+
+aren’t bound by a common set of rules. Diseases can
+
+affect any creature, and a given illness might or
+
+might not pass from one race or kind of creature to
+
+another. A plague might affect only constructs or
+
+undead, or sweep through a halfling neighborhood
+
+but leave other races untouched. What matters is the
+
+story you want to tell.
+
+Sample Diseases The diseases here illustrate the variety of ways
+
+disease can work in the game. Feel free to alter the
+
+saving throw DCs, incubation times, symptoms, and
+
+other characteristics of these diseases to suit your
+
+campaign.
+
+Cackle Fever This disease targets humanoids, although gnomes
+
+are strangely immune. While in the grips of this
+
+disease, victims frequently succumb to fits of mad
+
+laughter, giving the disease its common name and its
+
+morbid nickname: “the shrieks.”
+
+Symptoms manifest 1d4 hours after infection and
+
+include fever and disorientation. The infected
+
+creature gains one level of exhaustion that can’t be
+
+removed until the disease is cured.
+
+Any event that causes the infected creature great
+
+stress—including entering combat, taking damage,
+
+experiencing fear, or having a nightmare—forces the
+
+creature to make a DC 13 Constitution saving throw.
+
+On a failed save, the creature takes 5 (1d10) psychic
+
+damage and becomes incapacitated with mad
+
+laughter for 1 minute. The creature can repeat the
+
+saving throw at the end of each of its turns, ending
+
+the mad laughter and the incapacitated condition on
+
+a success.
+
+Any humanoid creature that starts its turn within
+
+10 feet of an infected creature in the throes of mad
+
+laughter must succeed on a DC 10 Constitution
+
+saving throw or also become infected with the
+
+disease. Once a creature succeeds on this save, it is
+
+immune to the mad laughter of that particular
+
+infected creature for 24 hours.
+
+At the end of each long rest, an infected creature
+
+can make a DC 13 Constitution saving throw. On a
+
+successful save, the DC for this save and for the save
+
+to avoid an attack of mad laughter drops by 1d6.
+
+When the saving throw DC drops to 0, the creature
+
+recovers from the disease. A creature that fails three
+
+of these saving throws gains a randomly determined
+
+form of indefinite madness, as described later.
+
+Sewer Plague Sewer plague is a generic term for a broad category
+
+of illnesses that incubate in sewers, refuse heaps,
+
+and stagnant swamps, and which are sometimes
+
+transmitted by creatures that dwell in those areas,
+
+such as rats and otyughs.
+
+When a humanoid creature is bitten by a creature
+
+that carries the disease, or when it comes into
+
+contact with filth or offal contaminated by the
+
+disease, the creature must succeed on a DC 11
+
+Constitution saving throw or become infected.
+
+It takes 1d4 days for sewer plague’s symptoms to
+
+manifest in an infected creature. Symptoms include
+
+fatigue and cramps. The infected creature suffers
+
+one level of exhaustion, and it regains only half the
+
+normal number of hit points from spending Hit Dice
+
+and no hit points from finishing a long rest.
+
+At the end of each long rest, an infected creature
+
+must make a DC 11 Constitution saving throw. On a
+
+failed save, the character gains one level of
+
+exhaustion. On a successful save, the character’s
+
+exhaustion level decreases by one level. If a
+
+successful saving throw reduces the infected
+
+creature’s level of exhaustion below 1, the creature
+
+recovers from the disease.
+
+Sight Rot This painful infection causes bleeding from the eyes
+
+and eventually blinds the victim.
+
+A beast or humanoid that drinks water tainted by
+
+sight rot must succeed on a DC 15 Constitution
+
+saving throw or become infected. One day after
+
+infection, the creature’s vision starts to become
+
+blurry. The creature takes a −1 penalty to attack
+
+rolls and ability checks that rely on sight. At the end
+
+System Reference Document 5.1 200
+
+of each long rest after the symptoms appear, the
+
+penalty worsens by 1. When it reaches −5, the victim
+
+is blinded until its sight is restored by magic such as
+
+lesser restoration or heal.
+
+Sight rot can be cured using a rare flower called
+
+Eyebright, which grows in some swamps. Given an
+
+hour, a character who has proficiency with an
+
+herbalism kit can turn the flower into one dose of
+
+ointment. Applied to the eyes before a long rest, one
+
+dose of it prevents the disease from worsening after
+
+that rest. After three doses, the ointment cures the
+
+disease entirely.
+
+System Reference Document 5.1 201
+
+Madness In a typical campaign, characters aren’t driven mad
+
+by the horrors they face and the carnage they inflict
+
+day after day, but sometimes the stress of being an
+
+adventurer can be too much to bear. If your
+
+campaign has a strong horror theme, you might
+
+want to use madness as a way to reinforce that
+
+theme, emphasizing the extraordinarily horrific
+
+nature of the threats the adventurers face.
+
+Going Mad Various magical effects can inflict madness on an
+
+otherwise stable mind. Certain spells, such as
+
+contact other plane and symbol, can cause insanity,
+
+and you can use the madness rules here instead of
+
+the spell effects of those spells. Diseases, poisons,
+
+and planar effects such as psychic wind or the
+
+howling winds of Pandemonium can all inflict
+
+madness. Some artifacts can also break the psyche of
+
+a character who uses or becomes attuned to them.
+
+Resisting a madness-­‐‑inducing effect usually
+
+requires a Wisdom or Charisma saving throw.
+
+Madness Effects Madness can be short-­‐‑term, long-­‐‑term, or indefinite.
+
+Most relatively mundane effects impose short-­‐‑term
+
+madness, which lasts for just a few minutes. More
+
+horrific effects or cumulative effects can result in
+
+long-­‐‑term or indefinite madness.
+
+A character afflicted with short-­‐‑term madness is
+
+subjected to an effect from the Short-­‐‑Term Madness
+
+table for 1d10 minutes.
+
+A character afflicted with long-­‐‑term madness is
+
+subjected to an effect from the Long-­‐‑Term Madness
+
+table for 1d10 × 10 hours.
+
+A character afflicted with indefinite madness
+
+gains a new character flaw from the Indefinite
+
+Madness table that lasts until cured.
+
+Short-­‐Term Madness
+
+d100 Effect (lasts 1d10 minutes)
+
+01–20 The character retreats into his or her mind and
+
+becomes paralyzed. The effect ends if the
+
+character takes any damage.
+
+21–30 The character becomes incapacitated and
+
+spends the duration screaming, laughing, or
+
+weeping.
+
+31–40 The character becomes frightened and must
+
+use his or her action and movement each
+
+round to flee from the source of the fear.
+
+41–50 The character begins babbling and is incapable
+
+of normal speech or spellcasting.
+
+51–60 The character must use his or her action each
+
+round to attack the nearest creature.
+
+61–70 The character experiences vivid hallucinations
+
+and has disadvantage on ability checks.
+
+71–75 The character does whatever anyone tells him
+
+or her to do that isn’t obviously self-­‐ destructive.
+
+76–80 The character experiences an overpowering
+
+urge to eat something strange such as dirt,
+
+slime, or offal.
+
+81–90 The character is stunned.
+
+91–100 The character falls unconscious.
+
+Long-­‐Term Madness
+
+d100 Effect (lasts 1d10 × 10 hours)
+
+01–10 The character feels compelled to repeat a
+
+specific activity over and over, such as washing
+
+hands, touching things, praying, or counting
+
+coins.
+
+11–20 The character experiences vivid hallucinations
+
+and has disadvantage on ability checks.
+
+21–30 The character suffers extreme paranoia. The
+
+character has disadvantage on Wisdom and
+
+Charisma checks.
+
+31–40 The character regards something (usually the
+
+source of madness) with intense revulsion, as if
+
+affected by the antipathy effect of the
+
+antipathy/sympathy spell.
+
+41–45 The character experiences a powerful delusion.
+
+Choose a potion. The character imagines that
+
+he or she is under its effects.
+
+46–55 The character becomes attached to a “lucky
+
+charm,” such as a person or an object, and has
+
+disadvantage on attack rolls, ability checks, and
+
+saving throws while more than 30 feet from it.
+
+56–65 The character is blinded (25%) or deafened
+
+(75%).
+
+66–75 The character experiences uncontrollable
+
+tremors or tics, which impose disadvantage on
+
+attack rolls, ability checks, and saving throws
+
+that involve Strength or Dexterity.
+
+76–85 The character suffers from partial amnesia. The
+
+character knows who he or she is and retains
+
+racial traits and class features, but doesn’t
+
+recognize other people or remember anything
+
+that happened before the madness took effect.
+
+86–90 Whenever the character takes damage, he or
+
+she must succeed on a DC 15 Wisdom saving
+
+throw or be affected as though he or she failed
+
+a saving throw against the confusion spell. The
+
+confusion effect lasts for 1 minute.
+
+91–95 The character loses the ability to speak.
+
+96–100 The character falls unconscious. No amount of
+
+jostling or damage can wake the character.
+
+System Reference Document 5.1 202
+
+Indefinite Madness
+
+d100 Flaw (lasts until cured)
+
+01–15 “Being drunk keeps me sane.”
+
+16–25 “I keep whatever I find.”
+
+26–30 “I try to become more like someone else I
+
+know—adopting his or her style of dress,
+
+mannerisms, and name.”
+
+31–35 “I must bend the truth, exaggerate, or outright
+
+lie to be interesting to other people.”
+
+36–45 “Achieving my goal is the only thing of interest
+
+to me, and I’ll ignore everything else to pursue
+
+it.”
+
+46–50 “I find it hard to care about anything that goes
+
+on around me.”
+
+51–55 “I don’t like the way people judge me all the
+
+time.”
+
+56–70 “I am the smartest, wisest, strongest, fastest,
+
+and most beautiful person I know.”
+
+71–80 “I am convinced that powerful enemies are
+
+hunting me, and their agents are everywhere I
+
+go. I am sure they’re watching me all the time.”
+
+81–85 “There’s only one person I can trust. And only I
+
+can see this special friend.”
+
+86–95 “I can’t take anything seriously. The more
+
+serious the situation, the funnier I find it.”
+
+96–100 “I’ve discovered that I really like killing people.”
+
+Curing Madness A calm emotions spell can suppress the effects of
+
+madness, while a lesser restoration spell can rid a
+
+character of a short-­‐‑term or long-­‐‑term madness.
+
+Depending on the source of the madness, remove
+
+curse or dispel evil might also prove effective. A
+
+greater restoration spell or more powerful magic is
+
+required to rid a character of indefinite madness.
+
+System Reference Document 5.1 203
+
+Objects When characters need to saw through ropes, shatter
+
+a window, or smash a vampire’s coffin, the only hard
+
+and fast rule is this: given enough time and the right
+
+tools, characters can destroy any destructible object.
+
+Use common sense when determining a character’s
+
+success at damaging an object. Can a fighter cut
+
+through a section of a stone wall with a sword? No,
+
+the sword is likely to break before the wall does.
+
+For the purpose of these rules, an object is a
+
+discrete, inanimate item like a window, door, sword,
+
+book, table, chair, or stone, not a building or a
+
+vehicle that is composed of many other objects.
+
+Statistics for Objects When time is a factor, you can assign an Armor Class
+
+and hit points to a destructible object. You can also
+
+give it immunities, resistances, and vulnerabilities to
+
+specific types of damage.
+
+Armor Class. An object’s Armor Class is a measure
+
+of how difficult it is to deal damage to the object
+
+when striking it (because the object has no chance of
+
+dodging out of the way). The Object Armor Class
+
+table provides suggested AC values for various
+
+substances.
+
+Object Armor Class
+
+Substance AC
+
+Cloth, paper, rope 11
+
+Crystal, glass, ice 13
+
+Wood, bone 15
+
+Stone 17
+
+Iron, steel 19
+
+Mithral 21
+
+Adamantine 23
+
+Hit Points. An object’s hit points measure how
+
+much damage it can take before losing its structural
+
+integrity. Resilient objects have more hit points than
+
+fragile ones. Large objects also tend to have more hit
+
+points than small ones, unless breaking a small part
+
+of the object is just as effective as breaking the whole
+
+thing. The Object Hit Points table provides suggested
+
+hit points for fragile and resilient objects that are
+
+Large or smaller.
+
+Object Hit Points
+
+Size Fragile Resilient
+
+Tiny (bottle, lock) 2 (1d4) 5 (2d4)
+
+Small (chest, lute) 3 (1d6) 10 (3d6)
+
+Medium (barrel, chandelier) 4 (1d8) 18 (4d8)
+
+Large (cart, 10-­‐ft.-­‐by-­‐10-­‐ft. window) 5 (1d10) 27 (5d10)
+
+Huge and Gargantuan Objects. Normal weapons
+
+are of little use against many Huge and Gargantuan
+
+objects, such as a colossal statue, towering column of
+
+stone, or massive boulder. That said, one torch can
+
+burn a Huge tapestry, and an earthquake spell can
+
+reduce a colossus to rubble. You can track a Huge or
+
+Gargantuan object’s hit points if you like, or you can
+
+simply decide how long the object can withstand
+
+whatever weapon or force is acting against it. If you
+
+track hit points for the object, divide it into Large or
+
+smaller sections, and track each section’s hit points
+
+separately. Destroying one of those sections could
+
+ruin the entire object. For example, a Gargantuan
+
+statue of a human might topple over when one of its
+
+Large legs is reduced to 0 hit points.
+
+Objects and Damage Types. Objects are immune
+
+to poison and psychic damage. You might decide that
+
+some damage types are more effective against a
+
+particular object or substance than others. For
+
+example, bludgeoning damage works well for
+
+smashing things but not for cutting through rope or
+
+leather. Paper or cloth objects might be vulnerable
+
+to fire and lightning damage. A pick can chip away
+
+stone but can’t effectively cut down a tree. As always,
+
+use your best judgment.
+
+Damage Threshold. Big objects such as castle
+
+walls often have extra resilience represented by a
+
+damage threshold. An object with a damage
+
+threshold has immunity to all damage unless it takes
+
+an amount of damage from a single attack or effect
+
+equal to or greater than its damage threshold, in
+
+which case it takes damage as normal. Any damage
+
+that fails to meet or exceed the object’s damage
+
+threshold is considered superficial and doesn’t
+
+reduce the object’s hit points.
+
+System Reference Document 5.1 204
+
+Poisons Given their insidious and deadly nature, poisons are
+
+illegal in most societies but are a favorite tool among
+
+assassins, drow, and other evil creatures.
+
+Poisons come in the following four types.
+
+Contact. Contact poison can be smeared on an
+
+object and remains potent until it is touched or
+
+washed off. A creature that touches contact poison
+
+with exposed skin suffers its effects.
+
+Ingested. A creature must swallow an entire dose
+
+of ingested poison to suffer its effects. The dose can
+
+be delivered in food or a liquid. You may decide that
+
+a partial dose has a reduced effect, such as allowing
+
+advantage on the saving throw or dealing only half
+
+damage on a failed save.
+
+Inhaled. These poisons are powders or gases that
+
+take effect when inhaled. Blowing the powder or
+
+releasing the gas subjects creatures in a 5-­‐‑foot cube
+
+to its effect. The resulting cloud dissipates
+
+immediately afterward. Holding one’s breath is
+
+ineffective against inhaled poisons, as they affect
+
+nasal membranes, tear ducts, and other parts of the
+
+body.
+
+Injury. Injury poison can be applied to weapons,
+
+ammunition, trap components, and other objects
+
+that deal piercing or slashing damage and remains
+
+potent until delivered through a wound or washed
+
+off. A creature that takes piercing or slashing
+
+damage from an object coated with the poison is
+
+exposed to its effects.
+
+Poisons
+
+Item Type Price per Dose
+
+Assassin’s blood Ingested 150 gp
+
+Burnt othur fumes Inhaled 500 gp
+
+Crawler mucus Contact 200 gp
+
+Drow poison Injury 200 gp
+
+Essence of ether Inhaled 300 gp
+
+Malice Inhaled 250 gp
+
+Midnight tears Ingested 1,500 gp
+
+Oil of taggit Contact 400 gp
+
+Pale tincture Ingested 250 gp
+
+Purple worm poison Injury 2,000 gp
+
+Serpent venom Injury 200 gp
+
+Torpor Ingested 600 gp
+
+Truth serum Ingested 150 gp
+
+Wyvern poison Injury 1,200 gp
+
+Sample Poisons Each type of poison has its own debilitating effects.
+
+Assassin’s Blood (Ingested). A creature subjected
+
+to this poison must make a DC 10 Constitution
+
+saving throw. On a failed save, it takes 6 (1d12)
+
+poison damage and is poisoned for 24 hours. On a
+
+successful save, the creature takes half damage and
+
+isn’t poisoned.
+
+Burnt Othur Fumes (Inhaled). A creature
+
+subjected to this poison must succeed on a DC 13
+
+Constitution saving throw or take 10 (3d6) poison
+
+damage, and must repeat the saving throw at the
+
+start of each of its turns. On each successive failed
+
+save, the character takes 3 (1d6) poison damage.
+
+After three successful saves, the poison ends.
+
+Crawler Mucus (Contact). This poison must be
+
+harvested from a dead or incapacitated crawler. A
+
+creature subjected to this poison must succeed on a
+
+DC 13 Constitution saving throw or be poisoned for
+
+1 minute. The poisoned creature is paralyzed. The
+
+creature can repeat the saving throw at the end of
+
+each of its turns, ending the effect on itself on a
+
+success.
+
+Drow Poison (Injury). This poison is typically
+
+made only by the drow, and only in a place far
+
+removed from sunlight. A creature subjected to this
+
+poison must succeed on a DC 13 Constitution saving
+
+throw or be poisoned for 1 hour. If the saving throw
+
+fails by 5 or more, the creature is also unconscious
+
+while poisoned in this way. The creature wakes up if
+
+it takes damage or if another creature takes an
+
+action to shake it awake.
+
+Essence of Ether (Inhaled). A creature subjected
+
+to this poison must succeed on a DC 15 Constitution
+
+saving throw or become poisoned for 8 hours. The
+
+poisoned creature is unconscious. The creature
+
+wakes up if it takes damage or if another creature
+
+takes an action to shake it awake.
+
+Malice (Inhaled). A creature subjected to this
+
+poison must succeed on a DC 15 Constitution saving
+
+throw or become poisoned for 1 hour. The poisoned
+
+creature is blinded.
+
+Midnight Tears (Ingested). A creature that
+
+ingests this poison suffers no effect until the stroke
+
+of midnight. If the poison has not been neutralized
+
+before then, the creature must succeed on a DC 17
+
+Constitution saving throw, taking 31 (9d6) poison
+
+damage on a failed save, or half as much damage on
+
+a successful one.
+
+Oil of Taggit (Contact). A creature subjected to
+
+this poison must succeed on a DC 13 Constitution
+
+saving throw or become poisoned for 24 hours. The
+
+poisoned creature is unconscious. The creature
+
+wakes up if it takes damage.
+
+System Reference Document 5.1 205
+
+Pale Tincture (Ingested). A creature subjected to
+
+this poison must succeed on a DC 16 Constitution
+
+saving throw or take 3 (1d6) poison damage and
+
+become poisoned. The poisoned creature must
+
+repeat the saving throw every 24 hours, taking 3
+
+(1d6) poison damage on a failed save. Until this
+
+poison ends, the damage the poison deals can’t be
+
+healed by any means. After seven successful saving
+
+throws, the effect ends and the creature can heal
+
+normally.
+
+Purple Worm Poison (Injury). This poison must
+
+be harvested from a dead or incapacitated purple
+
+worm. A creature subjected to this poison must
+
+make a DC 19 Constitution saving throw, taking 42
+
+(12d6) poison damage on a failed save, or half as
+
+much damage on a successful one.
+
+Serpent Venom (Injury). This poison must be
+
+harvested from a dead or incapacitated giant
+
+poisonous snake. A creature subjected to this poison
+
+must succeed on a DC 11 Constitution saving throw,
+
+taking 10 (3d6) poison damage on a failed save, or
+
+half as much damage on a successful one.
+
+Torpor (Ingested). A creature subjected to this
+
+poison must succeed on a DC 15 Constitution saving
+
+throw or become poisoned for 4d6 hours. The
+
+poisoned creature is incapacitated.
+
+Truth Serum (Ingested). A creature subjected to
+
+this poison must succeed on a DC 11 Constitution
+
+saving throw or become poisoned for 1 hour. The
+
+poisoned creature can’t knowingly speak a lie, as if
+
+under the effect of a zone of truth spell.
+
+Wyvern Poison (Injury). This poison must be
+
+harvested from a dead or incapacitated wyvern. A
+
+creature subjected to this poison must make a DC 15
+
+Constitution saving throw, taking 24 (7d6) poison
+
+damage on a failed save, or half as much damage on
+
+a successful one.
+
+System Reference Document 5.1 206
+
+Magic Items Magic items are gleaned from the hoards of
+
+conquered monsters or discovered in long-­‐‑lost
+
+vaults. Such items grant capabilities a character
+
+could rarely have otherwise, or they complement
+
+their owner’s capabilities in wondrous ways.
+
+Attunement Some magic items require a creature to form a bond
+
+with them before their magical properties can be
+
+used. This bond is called attunement, and certain
+
+items have a prerequisite for it. If the prerequisite is
+
+a class, a creature must be a member of that class to
+
+attune to the item. (If the class is a spellcasting class,
+
+a monster qualifies if it has spell slots and uses that
+
+class’s spell list.) If the prerequisite is to be a
+
+spellcaster, a creature qualifies if it can cast at least
+
+one spell using its traits or features, not using a
+
+magic item or the like.
+
+Without becoming attuned to an item that
+
+requires attunement, a creature gains only its
+
+nonmagical benefits, unless its description states
+
+otherwise. For example, a magic shield that requires
+
+attunement provides the benefits of a normal shield
+
+to a creature not attuned to it, but none of its magical
+
+properties.
+
+Attuning to an item requires a creature to spend a
+
+short rest focused on only that item while being in
+
+physical contact with it (this can’t be the same short
+
+rest used to learn the item’s properties). This focus
+
+can take the form of weapon practice (for a weapon),
+
+meditation (for a wondrous item), or some other
+
+appropriate activity. If the short rest is interrupted,
+
+the attunement attempt fails. Otherwise, at the end
+
+of the short rest, the creature gains an intuitive
+
+understanding of how to activate any magical
+
+properties of the item, including any necessary
+
+command words.
+
+An item can be attuned to only one creature at a
+
+time, and a creature can be attuned to no more than
+
+three magic items at a time. Any attempt to attune to
+
+a fourth item fails; the creature must end its
+
+attunement to an item first. Additionally, a creature
+
+can’t attune to more than one copy of an item. For
+
+example, a creature can’t attune to more than one
+
+ring of protection at a time.
+
+A creature’s attunement to an item ends if the
+
+creature no longer satisfies the prerequisites for
+
+attunement, if the item has been more than 100 feet
+
+away for at least 24 hours, if the creature dies, or if
+
+another creature attunes to the item. A creature can
+
+also voluntarily end attunement by spending
+
+another short rest focused on the item, unless the
+
+item is cursed.
+
+Wearing and Wielding Items Using a magic item’s properties might mean wearing
+
+or wielding it. A magic item meant to be worn must
+
+be donned in the intended fashion: boots go on the
+
+feet, gloves on the hands, hats and helmets on the
+
+head, and rings on the finger. Magic armor must be
+
+donned, a shield strapped to the arm, a cloak
+
+fastened about the shoulders. A weapon must be
+
+held.
+
+In most cases, a magic item that’s meant to be
+
+worn can fit a creature regardless of size or build.
+
+Many magic garments are made to be easily
+
+adjustable, or they magically adjust themselves to
+
+the wearer. Rare exceptions exist. If the story
+
+suggests a good reason for an item to fit only
+
+creatures of a certain size or shape, you can rule that
+
+it doesn’t adjust. For example, drow-­‐‑made armor
+
+might fit elves only. Dwarves might make items
+
+usable only by dwarf-­‐‑sized and dwarf-­‐‑shaped folk.
+
+When a nonhumanoid tries to wear an item, use
+
+your discretion as to whether the item functions as
+
+intended. A ring placed on a tentacle might work, but
+
+a yuan-­‐‑ti with a snakelike tail instead of legs can’t
+
+wear boots.
+
+Multiple Items of the Same Kind Use common sense to determine whether more than
+
+one of a given kind of magic item can be worn. A
+
+character can’t normally wear more than one pair of
+
+footwear, one pair of gloves or gauntlets, one pair of
+
+bracers, one suit of armor, one item of headwear,
+
+and one cloak. You can make exceptions; a character
+
+might be able to wear a circlet under a helmet, for
+
+example, or to layer two cloaks.
+
+Paired Items Items that come in pairs—such as boots, bracers,
+
+gauntlets, and gloves—impart their benefits only if
+
+both items of the pair are worn. For example, a
+
+character wearing a boot of striding and springing
+
+on one foot and a boot of elvenkind on the other foot
+
+gains no benefit from either.
+
+Activating an Item Activating some magic items requires a user to do
+
+something special, such as holding the item and
+
+uttering a command word. The description of each
+
+System Reference Document 5.1 207
+
+item category or individual item details how an item
+
+is activated. Certain items use the following rules for
+
+their activation.
+
+If an item requires an action to activate, that
+
+action isn’t a function of the Use an Item action, so a
+
+feature such as the rogue’s Fast Hands can’t be used
+
+to activate the item.
+
+Command Word A command word is a word or phrase that must be
+
+spoken for an item to work. A magic item that
+
+requires a command word can’t be activated in an
+
+area where sound is prevented, as in the area of the
+
+silence spell.
+
+Consumables Some items are used up when they are activated. A
+
+potion or an elixir must be swallowed, or an oil
+
+applied to the body. The writing vanishes from a
+
+scroll when it is read. Once used, a consumable item
+
+loses its magic.
+
+Spells Some magic items allow the user to cast a spell from
+
+the item. The spell is cast at the lowest possible spell
+
+level, doesn’t expend any of the user’s spell slots, and
+
+requires no components, unless the item’s
+
+description says otherwise. The spell uses its normal
+
+casting time, range, and duration, and the user of the
+
+item must concentrate if the spell requires
+
+concentration. Many items, such as potions, bypass
+
+the casting of a spell and confer the spell’s effects,
+
+with their usual duration. Certain items make
+
+exceptions to these rules, changing the casting time,
+
+duration, or other parts of a spell.
+
+A magic item, such as certain staffs, may require
+
+you to use your own spellcasting ability when you
+
+cast a spell from the item. If you have more than one
+
+spellcasting ability, you choose which one to use
+
+with the item. If you don’t have a spellcasting
+
+ability—perhaps you’re a rogue with the Use Magic
+
+Device feature—your spellcasting ability modifier is
+
++0 for the item, and your proficiency bonus does apply. Charges Some magic items have charges that must be
+
+expended to activate their properties. The number of
+
+charges an item has remaining is revealed when an
+
+identify spell is cast on it, as well as when a creature
+
+attunes to it. Additionally, when an item regains
+
+charges, the creature attuned to it learns how many
+
+charges it regained.
+
+Magic Items A-Z Magic items are presented in alphabetical order. A
+
+magic item’s description gives the item’s name, its
+
+category, its rarity, and its magical properties.
+
+Adamantine Armor Armor (medium or heavy, but not hide), uncommon
+
+This suit of armor is reinforced with adamantine,
+
+one of the hardest substances in existence. While
+
+you’re wearing it, any critical hit against you
+
+becomes a normal hit.
+
+Ammunition, +1, +2, or +3 Weapon (any ammunition), uncommon (+1), rare
+
+(+2), or very rare (+3)
+
+You have a bonus to attack and damage rolls made
+
+with this piece of magic ammunition. The bonus is
+
+determined by the rarity of the ammunition. Once it
+
+hits a target, the ammunition is no longer magical.
+
+Amulet of Health Wondrous item, rare (requires attunement)
+
+Your Constitution score is 19 while you wear this
+
+amulet. It has no effect on you if your Constitution is
+
+already 19 or higher.
+
+Amulet of Proof against Detection and Location Wondrous item, uncommon (requires attunement)
+
+While wearing this amulet, you are hidden from
+
+divination magic. You can’t be targeted by such
+
+magic or perceived through magical scrying sensors.
+
+Amulet of the Planes Wondrous item, very rare (requires attunement)
+
+While wearing this amulet, you can use an action to
+
+name a location that you are familiar with on
+
+another plane of existence. Then make a DC 15
+
+Intelligence check. On a successful check, you cast
+
+the plane shift spell. On a failure, you and each
+
+creature and object within 15 feet of you travel to a
+
+random destination. Roll a d100. On a 1–60, you
+
+travel to a random location on the plane you named.
+
+On a 61–100, you travel to a randomly determined
+
+plane of existence.
+
+System Reference Document 5.1 208
+
+Animated Shield Armor (shield), very rare (requires attunement)
+
+While holding this shield, you can speak its
+
+command word as a bonus action to cause it to
+
+animate. The shield leaps into the air and hovers in
+
+your space to protect you as if you were wielding it,
+
+leaving your hands free. The shield remains
+
+animated for 1 minute, until you use a bonus action
+
+to end this effect, or until you are incapacitated or
+
+die, at which point the shield falls to the ground or
+
+into your hand if you have one free.
+
+Apparatus of the Crab Wondrous item, legendary
+
+This item first appears to be a Large sealed iron
+
+barrel weighing 500 pounds. The barrel has a hidden
+
+catch, which can be found with a successful DC 20
+
+Intelligence (Investigation) check. Releasing the
+
+catch unlocks a hatch at one end of the barrel,
+
+allowing two Medium or smaller creatures to crawl
+
+inside. Ten levers are set in a row at the far end, each
+
+in a neutral position, able to move either up or down.
+
+When certain levers are used, the apparatus
+
+transforms to resemble a giant lobster.
+
+The apparatus of the Crab is a Large object with
+
+the following statistics:
+
+Armor Class: 20
+
+Hit Points: 200
+
+Speed: 30 ft., swim 30 ft. (or 0 ft. for both if the legs
+
+and tail aren’t extended)
+
+Damage Immunities: poison, psychic
+
+To be used as a vehicle, the apparatus requires one
+
+pilot. While the apparatus’s hatch is closed, the
+
+compartment is airtight and watertight. The
+
+compartment holds enough air for 10 hours of
+
+breathing, divided by the number of breathing
+
+creatures inside.
+
+The apparatus floats on water. It can also go
+
+underwater to a depth of 900 feet. Below that, the
+
+vehicle takes 2d6 bludgeoning damage per minute
+
+from pressure.
+
+A creature in the compartment can use an action
+
+to move as many as two of the apparatus’s levers up
+
+or down. After each use, a lever goes back to its
+
+neutral position. Each lever, from left to right,
+
+functions as shown in the Apparatus of the Crab
+
+Levers table.
+
+Apparatus of the Crab Levers
+
+Lever Up Down
+
+1 Legs and tail extend, Legs and tail retract,
+
+allowing the apparatus
+
+to walk and swim.
+
+reducing the apparatus’s
+
+speed to 0 and making it
+
+unable to benefit from
+
+bonuses to speed.
+
+2 Forward window shutter
+
+opens.
+
+Forward window shutter
+
+closes.
+
+3 Side window shutters
+
+open (two per side).
+
+Side window shutters
+
+close (two per side).
+
+4 Two claws extend from
+
+the front sides of the
+
+apparatus.
+
+The claws retract.
+
+5 Each extended claw
+
+makes the following
+
+melee weapon attack:
+
++8 to hit, reach 5 ft., one target. Hit: 7 (2d6) bludgeoning damage. Each extended claw
+
+makes the following
+
+melee weapon attack: +8
+
+to hit, reach 5 ft., one
+
+target. Hit: The target is
+
+grappled (escape DC 15).
+
+6 The apparatus walks or
+
+swims forward.
+
+The apparatus walks or
+
+swims backward.
+
+7 The apparatus turns 90
+
+degrees left.
+
+The apparatus turns 90
+
+degrees right.
+
+8 Eyelike fixtures emit
+
+bright light in a 30-­‐foot
+
+radius and dim light for
+
+an additional 30 feet.
+
+The light turns off.
+
+9 The apparatus sinks as
+
+much as 20 feet in
+
+liquid.
+
+The apparatus rises up
+
+to 20 feet in liquid.
+
+10 The rear hatch unseals
+
+and opens.
+
+The rear hatch closes
+
+and seals.
+
+Armor, +1, +2, or +3 Armor (light, medium, or heavy), rare (+1), very rare
+
+(+2), or legendary (+3)
+
+You have a bonus to AC while wearing this armor.
+
+The bonus is determined by its rarity.
+
+Armor of Invulnerability Armor (plate), legendary (requires attunement)
+
+You have resistance to nonmagical damage while
+
+you wear this armor. Additionally, you can use an
+
+action to make yourself immune to nonmagical
+
+damage for 10 minutes or until you are no longer
+
+wearing the armor. Once this special action is used,
+
+it can’t be used again until the next dawn.
+
+Armor of Resistance Armor (light, medium, or heavy), rare (requires
+
+attunement)
+
+You have resistance to one type of damage while you
+
+wear this armor. The GM chooses the type or
+
+determines it randomly from the options below.
+
+System Reference Document 5.1 209
+
+d10 Damage Type d10 Damage Type
+
+1 Acid 6 Necrotic
+
+2 Cold 7 Poison
+
+3 Fire 8 Psychic
+
+4 Force 9 Radiant
+
+5 Lightning 10 Thunder
+
+Armor of Vulnerability Armor (plate), rare (requires attunement)
+
+While wearing this armor, you have resistance to
+
+one of the following damage types: bludgeoning,
+
+piercing, or slashing. The GM chooses the type or
+
+determines it randomly.
+
+Curse. This armor is cursed, a fact that is revealed
+
+only when an identify spell is cast on the armor or
+
+you attune to it. Attuning to the armor curses you
+
+until you are targeted by the remove curse spell or
+
+similar magic; removing the armor fails to end the
+
+curse. While cursed, you have vulnerability to two of
+
+the three damage types associated with the armor
+
+(not the one to which it grants resistance).
+
+Arrow-Catching Shield Armor (shield), rare (requires attunement)
+
+You gain a +2 bonus to AC against ranged attacks
+
+while you wield this shield. This bonus is in addition
+
+to the shield’s normal bonus to AC. In addition,
+
+whenever an attacker makes a ranged attack against
+
+a target within 5 feet of you, you can use your
+
+reaction to become the target of the attack instead.
+
+Arrow of Slaying Weapon (arrow), very rare
+
+An arrow of slaying is a magic weapon meant to slay
+
+a particular kind of creature. Some are more focused
+
+than others; for example, there are both arrows of
+
+dragon slaying and arrows of blue dragon slaying. If a
+
+creature belonging to the type, race, or group
+
+associated with an arrow of slaying takes damage
+
+from the arrow, the creature must make a DC 17
+
+Constitution saving throw, taking an extra 6d10
+
+piercing damage on a failed save, or half as much
+
+extra damage on a successful one.
+
+Once an arrow of slaying deals its extra damage to
+
+a creature, it becomes a nonmagical arrow.
+
+Other types of magic ammunition of this kind exist,
+
+such as bolts of slaying meant for a crossbow, though
+
+arrows are most common.
+
+Bag of Beans Wondrous item, rare
+
+Inside this heavy cloth bag are 3d4 dry beans. The
+
+bag weighs 1/2 pound plus 1/4 pound for each bean
+
+it contains.
+
+If you dump the bag’s contents out on the ground,
+
+they explode in a 10-­‐‑foot radius, extending from the
+
+beans. Each creature in the area, including you, must
+
+make a DC 15 Dexterity saving throw, taking 5d4 fire
+
+damage on a failed save, or half as much damage on
+
+a successful one. The fire ignites flammable objects
+
+in the area that aren’t being worn or carried.
+
+If you remove a bean from the bag, plant it in dirt
+
+or sand, and then water it, the bean produces an
+
+effect 1 minute later from the ground where it was
+
+planted. The GM can choose an effect from the
+
+following table, determine it randomly, or create an
+
+effect.
+
+d100 Effect
+
+01 5d4 toadstools sprout. If a creature eats a
+
+toadstool, roll any die. On an odd roll, the eater
+
+must succeed on a DC 15 Constitution saving
+
+throw or take 5d6 poison damage and become
+
+poisoned for 1 hour. On an even roll, the eater
+
+gains 5d6 temporary hit points for 1 hour.
+
+02–10 A geyser erupts and spouts water, beer, berry
+
+juice, tea, vinegar, wine, or oil (GM’s choice) 30
+
+feet into the air for 1d12 rounds.
+
+11–20 A treant sprouts. There’s a 50 percent chance
+
+that the treant is chaotic evil and attacks.
+
+21–30 An animate, immobile stone statue in your
+
+likeness rises. It makes verbal threats against
+
+you. If you leave it and others come near, it
+
+describes you as the most heinous of villains and
+
+directs the newcomers to find and attack you. If
+
+you are on the same plane of existence as the
+
+statue, it knows where you are. The statue
+
+becomes inanimate after 24 hours.
+
+31–40 A campfire with blue flames springs forth and
+
+burns for 24 hours (or until it is extinguished).
+
+41–50 1d6 + 6 shriekers sprout
+
+51–60 1d4 + 8 bright pink toads crawl forth. Whenever
+
+a toad is touched, it transforms into a Large or
+
+smaller monster of the GM’s choice. The
+
+monster remains for 1 minute, then disappears
+
+in a puff of bright pink smoke.
+
+61–70 A hungry bulette burrows up and attacks.
+
+71–80 A fruit tree grows. It has 1d10 + 20 fruit, 1d8 of
+
+which act as randomly determined magic
+
+potions, while one acts as an ingested poison of
+
+the GM’s choice. The tree vanishes after 1 hour.
+
+Picked fruit remains, retaining any magic for 30
+
+days.
+
+81–90 A nest of 1d4 + 3 eggs springs up. Any creature
+
+System Reference Document 5.1 210
+
+that eats an egg must make a DC 20 Constitution
+
+saving throw. On a successful save, a creature
+
+permanently increases its lowest ability score by
+
+1, randomly choosing among equally low scores.
+
+On a failed save, the creature takes 10d6 force
+
+damage from an internal magical explosion.
+
+91–99 A pyramid with a 60-­‐foot-­‐square base bursts
+
+upward. Inside is a sarcophagus containing a
+
+mummy lord. The pyramid is treated as the
+
+mummy lord’s lair, and its sarcophagus contains
+
+treasure of the GM’s choice.
+
+00 A giant beanstalk sprouts, growing to a height of
+
+the GM’s choice. The top leads where the GM
+
+chooses, such as to a great view, a cloud giant’s
+
+castle, or a different plane of existence.
+
+Bag of Devouring Wondrous item, very rare
+
+This bag superficially resembles a bag of holding but
+
+is a feeding orifice for a gigantic extradimensional
+
+creature. Turning the bag inside out closes the
+
+orifice.
+
+The extradimensional creature attached to the bag
+
+can sense whatever is placed inside the bag. Animal
+
+or vegetable matter placed wholly in the bag is
+
+devoured and lost forever. When part of a living
+
+creature is placed in the bag, as happens when
+
+someone reaches inside it, there is a 50 percent
+
+chance that the creature is pulled inside the bag. A
+
+creature inside the bag can use its action to try to
+
+escape with a successful DC 15 Strength check.
+
+Another creature can use its action to reach into the
+
+bag to pull a creature out, doing so with a successful
+
+DC 20 Strength check (provided it isn’t pulled inside
+
+the bag first). Any creature that starts its turn inside
+
+the bag is devoured, its body destroyed.
+
+Inanimate objects can be stored in the bag, which
+
+can hold a cubic foot of such material. However, once
+
+each day, the bag swallows any objects inside it and
+
+spits them out into another plane of existence. The
+
+GM determines the time and plane.
+
+If the bag is pierced or torn, it is destroyed, and
+
+anything contained within it is transported to a
+
+random location on the Astral Plane.
+
+Bag of Holding Wondrous item, uncommon
+
+This bag has an interior space considerably larger
+
+than its outside dimensions, roughly 2 feet in
+
+diameter at the mouth and 4 feet deep. The bag can
+
+hold up to 500 pounds, not exceeding a volume of 64
+
+cubic feet. The bag weighs 15 pounds, regardless of
+
+its contents. Retrieving an item from the bag
+
+requires an action.
+
+If the bag is overloaded, pierced, or torn, it
+
+ruptures and is destroyed, and its contents are
+
+scattered in the Astral Plane. If the bag is turned
+
+inside out, its contents spill forth, unharmed, but the
+
+bag must be put right before it can be used again.
+
+Breathing creatures inside the bag can survive up to
+
+a number of minutes equal to 10 divided by the
+
+number of creatures (minimum 1 minute), after
+
+which time they begin to suffocate.
+
+Placing a bag of holding inside an
+
+extradimensional space created by a handy
+
+haversack, portable hole, or similar item instantly
+
+destroys both items and opens a gate to the Astral
+
+Plane. The gate originates where the one item was
+
+placed inside the other. Any creature within 10 feet
+
+of the gate is sucked through it to a random location
+
+on the Astral Plane. The gate then closes. The gate is
+
+one-­‐‑way only and can’t be reopened.
+
+Bag of Tricks Wondrous item, uncommon
+
+This ordinary bag, made from gray, rust, or tan cloth,
+
+appears empty. Reaching inside the bag, however,
+
+reveals the presence of a small, fuzzy object. The bag
+
+weighs 1/2 pound.
+
+You can use an action to pull the fuzzy object from
+
+the bag and throw it up to 20 feet. When the object
+
+lands, it transforms into a creature you determine by
+
+rolling a d8 and consulting the table that
+
+corresponds to the bag’s color. The creature
+
+vanishes at the next dawn or when it is reduced to 0
+
+hit points.
+
+The creature is friendly to you and your
+
+companions, and it acts on your turn. You can use a
+
+bonus action to command how the creature moves
+
+and what action it takes on its next turn, or to give it
+
+general orders, such as to attack your enemies. In
+
+the absence of such orders, the creature acts in a
+
+fashion appropriate to its nature.
+
+Once three fuzzy objects have been pulled from
+
+the bag, the bag can’t be used again until the next
+
+dawn.
+
+Gray Bag of Tricks
+
+d8 Creature
+
+1 Weasel
+
+2 Giant rat
+
+3 Badger
+
+4 Boar
+
+5 Panther
+
+6 Giant badger
+
+System Reference Document 5.1 211
+
+7 Dire wolf
+
+8 Giant elk
+
+Rust Bag of Tricks
+
+d8 Creature
+
+1 Rat
+
+2 Owl
+
+3 Mastiff
+
+4 Goat
+
+5 Giant goat
+
+6 Giant boar
+
+7 Lion
+
+8 Brown bear
+
+Tan Bag of Tricks
+
+d8 Creature
+
+1 Jackal
+
+2 Ape
+
+3 Baboon
+
+4 Axe beak
+
+5 Black bear
+
+6 Giant weasel
+
+7 Giant hyena
+
+8 Tiger
+
+Bead of Force Wondrous item, rare
+
+This small black sphere measures 3/4 of an inch in
+
+diameter and weighs an ounce. Typically, 1d4 + 4
+
+beads of force are found together.
+
+You can use an action to throw the bead up to 60
+
+feet. The bead explodes on impact and is destroyed.
+
+Each creature within a 10-­‐‑foot radius of where the
+
+bead landed must succeed on a DC 15 Dexterity
+
+saving throw or take 5d4 force damage. A sphere of
+
+transparent force then encloses the area for 1
+
+minute. Any creature that failed the save and is
+
+completely within the area is trapped inside this
+
+sphere. Creatures that succeeded on the save, or are
+
+partially within the area, are pushed away from the
+
+center of the sphere until they are no longer inside it.
+
+Only breathable air can pass through the sphere’s
+
+wall. No attack or other effect can.
+
+An enclosed creature can use its action to push
+
+against the sphere’s wall, moving the sphere up to
+
+half the creature’s walking speed. The sphere can be
+
+picked up, and its magic causes it to weigh only 1
+
+pound, regardless of the weight of creatures inside.
+
+Belt of Dwarvenkind Wondrous item, rare (requires attunement)
+
+While wearing this belt, you gain the following
+
+benefits:
+
+• Your Constitution score increases by 2, to a maximum of 20. • You have advantage on Charisma (Persuasion) checks made to interact with dwarves.
+
+In addition, while attuned to the belt, you have a 50
+
+percent chance each day at dawn of growing a full
+
+beard if you’re capable of growing one, or a visibly
+
+thicker beard if you already have one.
+
+If you aren’t a dwarf, you gain the following
+
+additional benefits while wearing the belt:
+
+• You have advantage on saving throws against poison, and you have resistance against poison damage. • You have darkvision out to a range of 60 feet. • You can speak, read, and write Dwarvish. Belt of Giant Strength Wondrous item, rarity varies (requires attunement)
+
+While wearing this belt, your Strength score changes
+
+to a score granted by the belt. If your Strength is
+
+already equal to or greater than the belt’s score, the
+
+item has no effect on you.
+
+Six varieties of this belt exist, corresponding with
+
+and having rarity according to the six kinds of true
+
+giants. The belt of stone giant strength and the belt of
+
+frost giant strength look different, but they have the
+
+same effect.
+
+Type Strength Rarity
+
+Hill giant 21 Rare
+
+Stone/frost giant 23 Very rare
+
+Fire giant 25 Very rare
+
+Cloud giant 27 Legendary
+
+Storm giant 29 Legendary
+
+Berserker Axe Weapon (any axe), rare (requires attunement)
+
+You gain a +1 bonus to attack and damage rolls
+
+made with this magic weapon. In addition, while you
+
+are attuned to this weapon, your hit point maximum
+
+increases by 1 for each level you have attained.
+
+Curse. This axe is cursed, and becoming attuned to
+
+it extends the curse to you. As long as you remain
+
+cursed, you are unwilling to part with the axe,
+
+keeping it within reach at all times. You also have
+
+disadvantage on attack rolls with weapons other
+
+System Reference Document 5.1 212
+
+than this one, unless no foe is within 60 feet of you
+
+that you can see or hear.
+
+Whenever a hostile creature damages you while
+
+the axe is in your possession, you must succeed on a
+
+DC 15 Wisdom saving throw or go berserk. While
+
+berserk, you must use your action each round to
+
+attack the creature nearest to you with the axe. If
+
+you can make extra attacks as part of the Attack
+
+action, you use those extra attacks, moving to attack
+
+the next nearest creature after you fell your current
+
+target. If you have multiple possible targets, you
+
+attack one at random. You are berserk until you start
+
+your turn with no creatures within 60 feet of you
+
+that you can see or hear.
+
+Boots of Elvenkind Wondrous item, uncommon
+
+While you wear these boots, your steps make no
+
+sound, regardless of the surface you are moving
+
+across. You also have advantage on Dexterity
+
+(Stealth) checks that rely on moving silently.
+
+Boots of Levitation Wondrous item, rare (requires attunement)
+
+While you wear these boots, you can use an action to
+
+cast the levitate spell on yourself at will.
+
+Boots of Speed Wondrous item, rare (requires attunement)
+
+While you wear these boots, you can use a bonus
+
+action and click the boots’ heels together. If you do,
+
+the boots double your walking speed, and any
+
+creature that makes an opportunity attack against
+
+you has disadvantage on the attack roll. If you click
+
+your heels together again, you end the effect.
+
+When the boots’ property has been used for a total
+
+of 10 minutes, the magic ceases to function until you
+
+finish a long rest.
+
+Boots of Striding and Springing Wondrous item, uncommon (requires attunement)
+
+While you wear these boots, your walking speed
+
+becomes 30 feet, unless your walking speed is higher,
+
+and your speed isn’t reduced if you are encumbered
+
+or wearing heavy armor. In addition, you can jump
+
+three times the normal distance, though you can’t
+
+jump farther than your remaining movement would
+
+allow.
+
+Boots of the Winterlands Wondrous item, uncommon (requires attunement)
+
+These furred boots are snug and feel quite warm.
+
+While you wear them, you gain the following
+
+benefits:
+
+• You have resistance to cold damage. • You ignore difficult terrain created by ice or snow. • You can tolerate temperatures as low as −50 degrees Fahrenheit without any additional protection. If you wear heavy clothes, you can tolerate temperatures as low as −100 degrees Fahrenheit. Bowl of Commanding Water Elementals Wondrous item, rare
+
+While this bowl is filled with water, you can use an
+
+action to speak the bowl’s command word and
+
+summon a water elemental, as if you had cast the
+
+conjure elemental spell. The bowl can’t be used this
+
+way again until the next dawn.
+
+The bowl is about 1 foot in diameter and half as
+
+deep. It weighs 3 pounds and holds about 3 gallons.
+
+Bracers of Archery Wondrous item, uncommon (requires attunement)
+
+While wearing these bracers, you have proficiency
+
+with the longbow and shortbow, and you gain a +2
+
+bonus to damage rolls on ranged attacks made with
+
+such weapons.
+
+Bracers of Defense Wondrous item, rare (requires attunement)
+
+While wearing these bracers, you gain a +2 bonus to
+
+AC if you are wearing no armor and using no shield.
+
+Brazier of Commanding Fire Elementals Wondrous item, rare
+
+While a fire burns in this brass brazier, you can use
+
+an action to speak the brazier’s command word and
+
+summon a fire elemental, as if you had cast the
+
+conjure elemental spell. The brazier can’t be used
+
+this way again until the next dawn.
+
+The brazier weighs 5 pounds.
+
+Brooch of Shielding Wondrous item, uncommon (requires attunement)
+
+While wearing this brooch, you have resistance to
+
+force damage, and you have immunity to damage
+
+from the magic missile spell.
+
+System Reference Document 5.1 213
+
+Broom of Flying Wondrous item, uncommon
+
+This wooden broom, which weighs 3 pounds,
+
+functions like a mundane broom until you stand
+
+astride it and speak its command word. It then
+
+hovers beneath you and can be ridden in the air. It
+
+has a flying speed of 50 feet. It can carry up to 400
+
+pounds, but its flying speed becomes 30 feet while
+
+carrying over 200 pounds. The broom stops
+
+hovering when you land.
+
+You can send the broom to travel alone to a
+
+destination within 1 mile of you if you speak the
+
+command word, name the location, and are familiar
+
+with that place. The broom comes back to you when
+
+you speak another command word, provided that
+
+the broom is still within 1 mile of you.
+
+Candle of Invocation Wondrous item, very rare (requires attunement)
+
+This slender taper is dedicated to a deity and shares
+
+that deity’s alignment. The candle’s alignment can be
+
+detected with the detect evil and good spell. The GM
+
+chooses the god and associated alignment or
+
+determines the alignment randomly.
+
+d20 Alignment
+
+1–2 Chaotic evil
+
+3–4 Chaotic neutral
+
+5–7 Chaotic good
+
+8–9 Neutral evil
+
+10–11 Neutral
+
+12–13 Neutral good
+
+14–15 Lawful evil
+
+16–17 Lawful neutral
+
+18–20 Lawful good
+
+The candle’s magic is activated when the candle is
+
+lit, which requires an action. After burning for 4
+
+hours, the candle is destroyed. You can snuff it out
+
+early for use at a later time. Deduct the time it
+
+burned in increments of 1 minute from the candle’s
+
+total burn time.
+
+While lit, the candle sheds dim light in a 30-­‐‑foot
+
+radius. Any creature within that light whose
+
+alignment matches that of the candle makes attack
+
+rolls, saving throws, and ability checks with
+
+advantage. In addition, a cleric or druid in the light
+
+whose alignment matches the candle’s can cast 1st-­‐‑ level spells he or she has prepared without
+
+expending spell slots, though the spell’s effect is as if
+
+cast with a 1st-­‐‑level slot.
+
+Alternatively, when you light the candle for the
+
+first time, you can cast the gate spell with it. Doing so
+
+destroys the candle.
+
+Cape of the Mountebank Wondrous item, rare
+
+This cape smells faintly of brimstone. While wearing
+
+it, you can use it to cast the dimension door spell as
+
+an action. This property of the cape can’t be used
+
+again until the next dawn.
+
+When you disappear, you leave behind a cloud of
+
+smoke, and you appear in a similar cloud of smoke at
+
+your destination. The smoke lightly obscures the
+
+space you left and the space you appear in, and it
+
+dissipates at the end of your next turn. A light or
+
+stronger wind disperses the smoke.
+
+Carpet of Flying Wondrous item, very rare
+
+You can speak the carpet’s command word as an
+
+action to make the carpet hover and fly. It moves
+
+according to your spoken directions, provided that
+
+you are within 30 feet of it.
+
+Four sizes of carpet of flying exist. The GM chooses
+
+the size of a given carpet or determines it randomly.
+
+d100 Size Capacity Flying Speed
+
+01–20 3 ft. × 5 ft. 200 lb. 80 feet
+
+21–55 4 ft. × 6 ft. 400 lb. 60 feet
+
+56–80 5 ft. × 7 ft. 600 lb. 40 feet
+
+81–100 6 ft. × 9 ft. 800 lb. 30 feet
+
+A carpet can carry up to twice the weight shown
+
+on the table, but it flies at half speed if it carries
+
+more than its normal capacity.
+
+Censer of Controlling Air Elementals Wondrous item, rare
+
+While incense is burning in this censer, you can use
+
+an action to speak the censer’s command word and
+
+summon an air elemental, as if you had cast the
+
+conjure elemental spell. The censer can’t be used this
+
+way again until the next dawn.
+
+This 6-­‐‑inch-­‐‑wide, 1-­‐‑foot-­‐‑high vessel resembles a
+
+chalice with a decorated lid. It weighs 1 pound.
+
+Chime of Opening Wondrous item, rare
+
+This hollow metal tube measures about 1 foot long
+
+and weighs 1 pound. You can strike it as an action,
+
+pointing it at an object within 120 feet of you that
+
+can be opened, such as a door, lid, or lock. The chime
+
+System Reference Document 5.1 214
+
+issues a clear tone, and one lock or latch on the
+
+object opens unless the sound can’t reach the object.
+
+If no locks or latches remain, the object itself opens.
+
+The chime can be used ten times. After the tenth
+
+time, it cracks and becomes useless.
+
+Circlet of Blasting Wondrous item, uncommon
+
+While wearing this circlet, you can use an action to
+
+cast the scorching ray spell with it. When you make
+
+the spell’s attacks, you do so with an attack bonus of
+
++5. The circlet can’t be used this way again until the next dawn. Cloak of Arachnida Wondrous item, very rare (requires attunement)
+
+This fine garment is made of black silk interwoven
+
+with faint silvery threads. While wearing it, you gain
+
+the following benefits:
+
+• You have resistance to poison damage. • You have a climbing speed equal to your walking speed. • You can move up, down, and across vertical surfaces and upside down along ceilings, while leaving your hands free. • You can’t be caught in webs of any sort and can move through webs as if they were difficult terrain. • You can use an action to cast the web spell (save DC 13). The web created by the spell fills twice its normal area. Once used, this property of the cloak can’t be used again until the next dawn. Cloak of Displacement Wondrous item, rare (requires attunement)
+
+While you wear this cloak, it projects an illusion that
+
+makes you appear to be standing in a place near
+
+your actual location, causing any creature to have
+
+disadvantage on attack rolls against you. If you take
+
+damage, the property ceases to function until the
+
+start of your next turn. This property is suppressed
+
+while you are incapacitated, restrained, or otherwise
+
+unable to move.
+
+Cloak of Elvenkind Wondrous item, uncommon (requires attunement)
+
+While you wear this cloak with its hood up, Wisdom
+
+(Perception) checks made to see you have
+
+disadvantage, and you have advantage on Dexterity
+
+(Stealth) checks made to hide, as the cloak’s color
+
+shifts to camouflage you. Pulling the hood up or
+
+down requires an action.
+
+Cloak of Protection Wondrous item, uncommon (requires attunement)
+
+You gain a +1 bonus to AC and saving throws while
+
+you wear this cloak.
+
+Cloak of the Bat Wondrous item, rare (requires attunement)
+
+While wearing this cloak, you have advantage on
+
+Dexterity (Stealth) checks. In an area of dim light or
+
+darkness, you can grip the edges of the cloak with
+
+both hands and use it to fly at a speed of 40 feet. If
+
+you ever fail to grip the cloak’s edges while flying in
+
+this way, or if you are no longer in dim light or
+
+darkness, you lose this flying speed.
+
+While wearing the cloak in an area of dim light or
+
+darkness, you can use your action to cast polymorph
+
+on yourself, transforming into a bat. While you are in
+
+the form of the bat, you retain your Intelligence,
+
+Wisdom, and Charisma scores. The cloak can’t be
+
+used this way again until the next dawn.
+
+Cloak of the Manta Ray Wondrous item, uncommon
+
+While wearing this cloak with its hood up, you can
+
+breathe underwater, and you have a swimming
+
+speed of 60 feet. Pulling the hood up or down
+
+requires an action.
+
+Crystal Ball Wondrous item, very rare or legendary (requires
+
+attunement)
+
+The typical crystal ball, a very rare item, is about 6
+
+inches in diameter. While touching it, you can cast
+
+the scrying spell (save DC 17) with it.
+
+The following crystal ball variants are legendary
+
+items and have additional properties.
+
+Crystal Ball of Mind Reading. You can use an
+
+action to cast the detect thoughts spell (save DC 17)
+
+while you are scrying with the crystal ball, targeting
+
+creatures you can see within 30 feet of the spell’s
+
+sensor. You don’t need to concentrate on this detect
+
+thoughts to maintain it during its duration, but it
+
+ends if scrying ends.
+
+Crystal Ball of Telepathy. While scrying with the
+
+crystal ball, you can communicate telepathically with
+
+creatures you can see within 30 feet of the spell’s
+
+sensor. You can also use an action to cast the
+
+suggestion spell (save DC 17) through the sensor on
+
+System Reference Document 5.1 215
+
+one of those creatures. You don’t need to
+
+concentrate on this suggestion to maintain it during
+
+its duration, but it ends if scrying ends. Once used,
+
+the suggestion power of the crystal ball can’t be used
+
+again until the next dawn.
+
+Crystal Ball of True Seeing. While scrying with
+
+the crystal ball, you have truesight with a radius of
+
+120 feet centered on the spell’s sensor.
+
+Cube of Force Wondrous item, rare (requires attunement)
+
+This cube is about an inch across. Each face has a
+
+distinct marking on it that can be pressed. The cube
+
+starts with 36 charges, and it regains 1d20 expended
+
+charges daily at dawn.
+
+You can use an action to press one of the cube’s
+
+faces, expending a number of charges based on the
+
+chosen face, as shown in the Cube of Force Faces
+
+table. Each face has a different effect. If the cube has
+
+insufficient charges remaining, nothing happens.
+
+Otherwise, a barrier of invisible force springs into
+
+existence, forming a cube 15 feet on a side. The
+
+barrier is centered on you, moves with you, and lasts
+
+for 1 minute, until you use an action to press the
+
+cube’s sixth face, or the cube runs out of charges.
+
+You can change the barrier’s effect by pressing a
+
+different face of the cube and expending the
+
+requisite number of charges, resetting the duration.
+
+If your movement causes the barrier to come into
+
+contact with a solid object that can’t pass through
+
+the cube, you can’t move any closer to that object as
+
+long as the barrier remains.
+
+Cube of Force Faces
+
+Face Charges Effect
+
+1 1 Gases, wind, and fog can’t pass through
+
+the barrier.
+
+2 2 Nonliving matter can’t pass through the
+
+barrier. Walls, floors, and ceilings can pass
+
+through at your discretion.
+
+3 3 Living matter can’t pass through the
+
+barrier.
+
+4 4 Spell effects can’t pass through the barrier.
+
+5 5 Nothing can pass through the barrier.
+
+Walls, floors, and ceilings can pass through
+
+at your discretion.
+
+6 0 The barrier deactivates.
+
+The cube loses charges when the barrier is
+
+targeted by certain spells or comes into contact with
+
+certain spell or magic item effects, as shown in the
+
+table below.
+
+Spell or Item Charges Lost
+
+Disintegrate 1d12
+
+Horn of blasting 1d10
+
+Passwall 1d6
+
+Prismatic spray 1d20
+
+Wall of fire 1d4
+
+Cubic Gate Wondrous item, legendary
+
+This cube is 3 inches across and radiates palpable
+
+magical energy. The six sides of the cube are each
+
+keyed to a different plane of existence, one of which
+
+is the Material Plane. The other sides are linked to
+
+planes determined by the GM.
+
+You can use an action to press one side of the cube
+
+to cast the gate spell with it, opening a portal to the
+
+plane keyed to that side. Alternatively, if you use an
+
+action to press one side twice, you can cast the plane
+
+shift spell (save DC 17) with the cube and transport
+
+the targets to the plane keyed to that side.
+
+The cube has 3 charges. Each use of the cube
+
+expends 1 charge. The cube regains 1d3 expended
+
+charges daily at dawn.
+
+Dagger of Venom Weapon (dagger), rare
+
+You gain a +1 bonus to attack and damage rolls
+
+made with this magic weapon.
+
+You can use an action to cause thick, black poison
+
+to coat the blade. The poison remains for 1 minute
+
+or until an attack using this weapon hits a creature.
+
+That creature must succeed on a DC 15 Constitution
+
+saving throw or take 2d10 poison damage and
+
+become poisoned for 1 minute. The dagger can’t be
+
+used this way again until the next dawn.
+
+Dancing Sword Weapon (any sword), very rare (requires attunement)
+
+You can use a bonus action to toss this magic sword
+
+into the air and speak the command word. When you
+
+do so, the sword begins to hover, flies up to 30 feet,
+
+and attacks one creature of your choice within 5 feet
+
+of it. The sword uses your attack roll and ability
+
+score modifier to damage rolls.
+
+While the sword hovers, you can use a bonus
+
+action to cause it to fly up to 30 feet to another spot
+
+within 30 feet of you. As part of the same bonus
+
+action, you can cause the sword to attack one
+
+creature within 5 feet of it.
+
+After the hovering sword attacks for the fourth
+
+time, it flies up to 30 feet and tries to return to your
+
+hand. If you have no hand free, it falls to the ground
+
+System Reference Document 5.1 216
+
+at your feet. If the sword has no unobstructed path
+
+to you, it moves as close to you as it can and then
+
+falls to the ground. It also ceases to hover if you
+
+grasp it or move more than 30 feet away from it.
+
+Decanter of Endless Water Wondrous item, uncommon
+
+This stoppered flask sloshes when shaken, as if it
+
+contains water. The decanter weighs 2 pounds.
+
+You can use an action to remove the stopper and
+
+speak one of three command words, whereupon an
+
+amount of fresh water or salt water (your choice)
+
+pours out of the flask. The water stops pouring out at
+
+the start of your next turn. Choose from the
+
+following options:
+
+• “Stream” produces 1 gallon of water. • “Fountain” produces 5 gallons of water. • “Geyser” produces 30 gallons of water that gushes forth in a geyser 30 feet long and 1 foot wide. As a bonus action while holding the decanter, you can aim the geyser at a creature you can see within 30 feet of you. The target must succeed on a DC 13 Strength saving throw or take 1d4 bludgeoning damage and fall prone. Instead of a creature, you can target an object that isn’t being worn or carried and that weighs no more than 200 pounds. The object is either knocked over or pushed up to 15 feet away from you. Deck of Illusions Wondrous item, uncommon
+
+This box contains a set of parchment cards. A full
+
+deck has 34 cards. A deck found as treasure is
+
+usually missing 1d20 − 1 cards.
+
+The magic of the deck functions only if cards are
+
+drawn at random (you can use an altered deck of
+
+playing cards to simulate the deck). You can use an
+
+action to draw a card at random from the deck and
+
+throw it to the ground at a point within 30 feet of
+
+you.
+
+An illusion of one or more creatures forms over
+
+the thrown card and remains until dispelled. An
+
+illusory creature appears real, of the appropriate
+
+size, and behaves as if it were a real creature except
+
+that it can do no harm. While you are within 120 feet
+
+of the illusory creature and can see it, you can use an
+
+action to move it magically anywhere within 30 feet
+
+of its card. Any physical interaction with the illusory
+
+creature reveals it to be an illusion, because objects
+
+pass through it. Someone who uses an action to
+
+visually inspect the creature identifies it as illusory
+
+with a successful DC 15 Intelligence (Investigation)
+
+check. The creature then appears translucent.
+
+The illusion lasts until its card is moved or the
+
+illusion is dispelled. When the illusion ends, the
+
+image on its card disappears, and that card can’t be
+
+used again.
+
+Playing Card Illusion
+
+Ace of hearts Red dragon
+
+King of hearts Knight and four guards
+
+Queen of hearts Succubus or incubus
+
+Jack of hearts Druid
+
+Ten of hearts Cloud giant
+
+Nine of hearts Ettin
+
+Eight of hearts Bugbear
+
+Two of hearts Goblin
+
+Ace of diamonds Beholder
+
+King of diamonds Archmage and mage apprentice
+
+Queen of diamonds Night hag
+
+Jack of diamonds Assassin
+
+Ten of diamonds Fire giant
+
+Nine of diamonds Ogre mage
+
+Eight of diamonds Gnoll
+
+Two of diamonds Kobold
+
+Ace of spades Lich
+
+King of spades Priest and two acolytes
+
+Queen of spades Medusa
+
+Jack of spades Veteran
+
+Ten of spades Frost giant
+
+Nine of spades Troll
+
+Eight of spades Hobgoblin
+
+Two of spades Goblin
+
+Ace of clubs Iron golem
+
+King of clubs Bandit captain and three bandits
+
+Queen of clubs Erinyes
+
+Jack of clubs Berserker
+
+Ten of clubs Hill giant
+
+Nine of clubs Ogre
+
+Eight of clubs Orc
+
+Two of clubs Kobold
+
+Jokers (2) You (the deck’s owner)
+
+Deck of Many Things Wondrous item, legendary
+
+Usually found in a box or pouch, this deck contains a
+
+number of cards made of ivory or vellum. Most (75
+
+percent) of these decks have only thirteen cards, but
+
+the rest have twenty-­‐‑two.
+
+Before you draw a card, you must declare how
+
+many cards you intend to draw and then draw them
+
+randomly (you can use an altered deck of playing
+
+cards to simulate the deck). Any cards drawn in
+
+excess of this number have no effect. Otherwise, as
+
+System Reference Document 5.1 217
+
+soon as you draw a card from the deck, its magic
+
+takes effect. You must draw each card no more than
+
+1 hour after the previous draw. If you fail to draw
+
+the chosen number, the remaining number of cards
+
+fly from the deck on their own and take effect all at
+
+once.
+
+Once a card is drawn, it fades from existence.
+
+Unless the card is the Fool or the Jester, the card
+
+reappears in the deck, making it possible to draw the
+
+same card twice.
+
+Playing Card Card
+
+Ace of diamonds Vizier*
+
+King of diamonds Sun
+
+Queen of diamonds Moon
+
+Jack of diamonds Star
+
+Two of diamonds Comet*
+
+Ace of hearts The Fates*
+
+King of hearts Throne
+
+Queen of hearts Key
+
+Jack of hearts Knight
+
+Two of hearts Gem*
+
+Ace of clubs Talons*
+
+King of clubs The Void
+
+Queen of clubs Flames
+
+Jack of clubs Skull
+
+Two of clubs Idiot*
+
+Ace of spades Donjon*
+
+King of spades Ruin
+
+Queen of spades Euryale
+
+Jack of spades Rogue
+
+Two of spades Balance*
+
+Joker (with TM) Fool*
+
+Joker (without TM) Jester
+
+*Found only in a deck with twenty-­‐two cards Balance. Your mind suffers a wrenching alteration, causing your alignment to change. Lawful becomes chaotic, good becomes evil, and vice versa. If you are true neutral or unaligned, this card has no effect on you. Comet. If you single-­‐‑handedly defeat the next hostile monster or group of monsters you encounter, you gain experience points enough to gain one level. Otherwise, this card has no effect. Donjon. You disappear and become entombed in a state of suspended animation in an extradimensional sphere. Everything you were wearing and carrying stays behind in the space you occupied when you disappeared. You remain imprisoned until you are found and removed from the sphere. You can’t be located by any divination magic, but a wish spell can reveal the location of your prison. You draw no more cards.
+
+Euryale. The card’s medusa-­‐‑like visage curses you.
+
+You take a −2 penalty on saving throws while cursed
+
+in this way. Only a god or the magic of The Fates
+
+card can end this curse.
+
+The Fates. Reality’s fabric unravels and spins
+
+anew, allowing you to avoid or erase one event as if
+
+it never happened. You can use the card’s magic as
+
+soon as you draw the card or at any other time
+
+before you die.
+
+Flames. A powerful devil becomes your enemy.
+
+The devil seeks your ruin and plagues your life,
+
+savoring your suffering before attempting to slay
+
+you. This enmity lasts until either you or the devil
+
+dies.
+
+Fool. You lose 10,000 XP, discard this card, and
+
+draw from the deck again, counting both draws as
+
+one of your declared draws. If losing that much XP
+
+would cause you to lose a level, you instead lose an
+
+amount that leaves you with just enough XP to keep
+
+your level.
+
+Gem. Twenty-­‐‑five pieces of jewelry worth 2,000
+
+gp each or fifty gems worth 1,000 gp each appear at
+
+your feet.
+
+Idiot. Permanently reduce your Intelligence by
+
+1d4 + 1 (to a minimum score of 1). You can draw one
+
+additional card beyond your declared draws.
+
+Jester. You gain 10,000 XP, or you can draw two
+
+additional cards beyond your declared draws.
+
+Key. A rare or rarer magic weapon with which you
+
+are proficient appears in your hands. The GM
+
+chooses the weapon.
+
+Knight. You gain the service of a 4th-­‐‑level fighter
+
+who appears in a space you choose within 30 feet of
+
+you. The fighter is of the same race as you and serves
+
+you loyally until death, believing the fates have
+
+drawn him or her to you. You control this character.
+
+Moon. You are granted the ability to cast the wish
+
+spell 1d3 times.
+
+Rogue. A nonplayer character of the GM’s choice
+
+becomes hostile toward you. The identity of your
+
+new enemy isn’t known until the NPC or someone
+
+else reveals it. Nothing less than a wish spell or
+
+divine intervention can end the NPC’s hostility
+
+toward you.
+
+Ruin. All forms of wealth that you carry or own,
+
+other than magic items, are lost to you. Portable
+
+property vanishes. Businesses, buildings, and land
+
+you own are lost in a way that alters reality the least.
+
+Any documentation that proves you should own
+
+something lost to this card also disappears.
+
+Skull. You summon an avatar of death—a ghostly
+
+humanoid skeleton clad in a tattered black robe and
+
+carrying a spectral scythe. It appears in a space of
+
+System Reference Document 5.1 218
+
+the GM’s choice within 10 feet of you and attacks you,
+
+warning all others that you must win the battle alone.
+
+The avatar fights until you die or it drops to 0 hit
+
+points, whereupon it disappears. If anyone tries to
+
+help you, the helper summons its own avatar of
+
+death. A creature slain by an avatar of death can’t be
+
+restored to life.
+
+Avatar of Death
+
+Medium undead, neutral evil
+
+Armor Class 20
+
+Hit Points half the hit point maximum of its summoner
+
+Speed 60 ft., fly 60 ft. (hover)
+
+STR DEX CON INT WIS CHA
+
+16 (+3) 16 (+3) 16 (+3) 16 (+3) 16 (+3) 16 (+3)
+
+Damage Immunities necrotic, poison
+
+Condition Immunities charmed, frightened, paralyzed,
+
+petrified, poisoned, unconscious
+
+Senses darkvision 60 ft., truesight 60 ft., passive
+
+Perception 13
+
+Languages all languages known to its summoner
+
+Challenge — (0 XP)
+
+Incorporeal Movement. The avatar can move through
+
+other creatures and objects as if they were difficult
+
+terrain. It takes 5 (1d10) force damage if it ends its turn
+
+inside an object.
+
+Turning Immunity. The avatar is immune to features
+
+that turn undead.
+
+Actions
+
+Reaping Scythe. The avatar sweeps its spectral scythe
+
+through a creature within 5 feet of it, dealing 7 (1d8 +
+
+3) slashing damage plus 4 (1d8) necrotic damage. Star. Increase one of your ability scores by 2. The score can exceed 20 but can’t exceed 24.
+
+Sun. You gain 50,000 XP, and a wondrous item
+
+(which the GM determines randomly) appears in
+
+your hands.
+
+Talons. Every magic item you wear or carry
+
+disintegrates. Artifacts in your possession aren’t
+
+destroyed but do vanish.
+
+Throne. You gain proficiency in the Persuasion
+
+skill, and you double your proficiency bonus on
+
+checks made with that skill. In addition, you gain
+
+rightful ownership of a small keep somewhere in the
+
+world. However, the keep is currently in the hands of
+
+monsters, which you must clear out before you can
+
+claim the keep as yours.
+
+Vizier. At any time you choose within one year of
+
+drawing this card, you can ask a question in
+
+meditation and mentally receive a truthful answer to
+
+that question. Besides information, the answer helps
+
+you solve a puzzling problem or other dilemma. In
+
+other words, the knowledge comes with wisdom on
+
+how to apply it.
+
+The Void. This black card spells disaster. Your soul
+
+is drawn from your body and contained in an object
+
+in a place of the GM’s choice. One or more powerful
+
+beings guard the place. While your soul is trapped in
+
+this way, your body is incapacitated. A wish spell
+
+can’t restore your soul, but the spell reveals the
+
+location of the object that holds it. You draw no more
+
+cards.
+
+Defender Weapon (any sword), legendary (requires
+
+attunement)
+
+You gain a +3 bonus to attack and damage rolls
+
+made with this magic weapon.
+
+The first time you attack with the sword on each of
+
+your turns, you can transfer some or all of the
+
+sword’s bonus to your Armor Class, instead of using
+
+the bonus on any attacks that turn. For example, you
+
+could reduce the bonus to your attack and damage
+
+rolls to +1 and gain a +2 bonus to AC. The adjusted
+
+bonuses remain in effect until the start of your next
+
+turn, although you must hold the sword to gain a
+
+bonus to AC from it.
+
+Demon Armor Armor (plate), very rare (requires attunement)
+
+While wearing this armor, you gain a +1 bonus to AC,
+
+and you can understand and speak Abyssal. In
+
+addition, the armor’s clawed gauntlets turn unarmed
+
+strikes with your hands into magic weapons that
+
+deal slashing damage, with a +1 bonus to attack rolls
+
+and damage rolls and a damage die of 1d8.
+
+Curse. Once you don this cursed armor, you can’t
+
+doff it unless you are targeted by the remove curse
+
+spell or similar magic. While wearing the armor, you
+
+have disadvantage on attack rolls against demons
+
+and on saving throws against their spells and special
+
+abilities.
+
+System Reference Document 5.1 219
+
+Dimensional Shackles Wondrous item, rare
+
+You can use an action to place these shackles on an
+
+incapacitated creature. The shackles adjust to fit a
+
+creature of Small to Large size. In addition to serving
+
+as mundane manacles, the shackles prevent a
+
+creature bound by them from using any method of
+
+extradimensional movement, including teleportation
+
+or travel to a different plane of existence. They don’t
+
+prevent the creature from passing through an
+
+interdimensional portal.
+
+You and any creature you designate when you use
+
+the shackles can use an action to remove them. Once
+
+every 30 days, the bound creature can make a DC 30
+
+Strength (Athletics) check. On a success, the creature
+
+breaks free and destroys the shackles.
+
+Dragon Scale Mail Armor (scale mail), very rare (requires attunement)
+
+Dragon scale mail is made of the scales of one kind of
+
+dragon. Sometimes dragons collect their cast-­‐‑off
+
+scales and gift them to humanoids. Other times,
+
+hunters carefully skin and preserve the hide of a
+
+dead dragon. In either case, dragon scale mail is
+
+highly valued.
+
+While wearing this armor, you gain a +1 bonus to
+
+AC, you have advantage on saving throws against the
+
+Frightful Presence and breath weapons of dragons,
+
+and you have resistance to one damage type that is
+
+determined by the kind of dragon that provided the
+
+scales (see the table).
+
+Additionally, you can focus your senses as an
+
+action to magically discern the distance and
+
+direction to the closest dragon within 30 miles of
+
+you that is of the same type as the armor. This
+
+special action can’t be used again until the next
+
+dawn.
+
+Dragon Resistance Dragon Resistance
+
+Black Acid Gold Fire
+
+Blue Lightning Green Poison
+
+Brass Fire Red Fire
+
+Bronze Lightning Silver Cold
+
+Copper Acid White Cold
+
+Dragon Slayer Weapon (any sword), rare
+
+You gain a +1 bonus to attack and damage rolls
+
+made with this magic weapon.
+
+When you hit a dragon with this weapon, the
+
+dragon takes an extra 3d6 damage of the weapon’s
+
+type. For the purpose of this weapon, “dragon”
+
+refers to any creature with the dragon type,
+
+including dragon turtles and wyverns.
+
+Dust of Disappearance Wondrous item, uncommon
+
+Found in a small packet, this powder resembles very
+
+fine sand. There is enough of it for one use. When
+
+you use an action to throw the dust into the air, you
+
+and each creature and object within 10 feet of you
+
+become invisible for 2d4 minutes. The duration is
+
+the same for all subjects, and the dust is consumed
+
+when its magic takes effect. If a creature affected by
+
+the dust attacks or casts a spell, the invisibility ends
+
+for that creature.
+
+Dust of Dryness Wondrous item, uncommon
+
+This small packet contains 1d6 + 4 pinches of dust.
+
+You can use an action to sprinkle a pinch of it over
+
+water. The dust turns a cube of water 15 feet on a
+
+side into one marble-­‐‑sized pellet, which floats or
+
+rests near where the dust was sprinkled. The pellet’s
+
+weight is negligible.
+
+Someone can use an action to smash the pellet
+
+against a hard surface, causing the pellet to shatter
+
+and release the water the dust absorbed. Doing so
+
+ends that pellet’s magic.
+
+An elemental composed mostly of water that is
+
+exposed to a pinch of the dust must make a DC 13
+
+Constitution saving throw, taking 10d6 necrotic
+
+damage on a failed save, or half as much damage on
+
+a successful one.
+
+Dust of Sneezing and Choking Wondrous item, uncommon
+
+Found in a small container, this powder resembles
+
+very fine sand. It appears to be dust of disappearance,
+
+and an identify spell reveals it to be such. There is
+
+enough of it for one use.
+
+When you use an action to throw a handful of the
+
+dust into the air, you and each creature that needs to
+
+breathe within 30 feet of you must succeed on a DC
+
+15 Constitution saving throw or become unable to
+
+breathe, while sneezing uncontrollably. A creature
+
+affected in this way is incapacitated and suffocating.
+
+As long as it is conscious, a creature can repeat the
+
+saving throw at the end of each of its turns, ending
+
+the effect on it on a success. The lesser restoration
+
+spell can also end the effect on a creature.
+
+System Reference Document 5.1 220
+
+Dwarven Plate Armor (plate), very rare
+
+While wearing this armor, you gain a +2 bonus to AC.
+
+In addition, if an effect moves you against your will
+
+along the ground, you can use your reaction to
+
+reduce the distance you are moved by up to 10 feet.
+
+Dwarven Thrower Weapon (warhammer), very rare (requires
+
+attunement by a dwarf)
+
+You gain a +3 bonus to attack and damage rolls
+
+made with this magic weapon. It has the thrown
+
+property with a normal range of 20 feet and a long
+
+range of 60 feet. When you hit with a ranged attack
+
+using this weapon, it deals an extra 1d8 damage or, if
+
+the target is a giant, 2d8 damage. Immediately after
+
+the attack, the weapon flies back to your hand.
+
+Efficient Quiver Wondrous item, uncommon
+
+Each of the quiver’s three compartments connects to
+
+an extradimensional space that allows the quiver to
+
+hold numerous items while never weighing more
+
+than 2 pounds. The shortest compartment can hold
+
+up to sixty arrows, bolts, or similar objects. The
+
+midsize compartment holds up to eighteen javelins
+
+or similar objects. The longest compartment holds
+
+up to six long objects, such as bows, quarterstaffs, or
+
+spears.
+
+You can draw any item the quiver contains as if
+
+doing so from a regular quiver or scabbard.
+
+Efreeti Bottle Wondrous item, very rare
+
+This painted brass bottle weighs 1 pound. When you
+
+use an action to remove the stopper, a cloud of thick
+
+smoke flows out of the bottle. At the end of your turn,
+
+the smoke disappears with a flash of harmless fire,
+
+and an efreeti appears in an unoccupied space
+
+within 30 feet of you.
+
+The first time the bottle is opened, the GM rolls to
+
+determine what happens.
+
+d100 Effect
+
+01–10 The efreeti attacks you. After fighting for 5
+
+rounds, the efreeti disappears, and the bottle
+
+loses its magic.
+
+11–90 The efreeti serves you for 1 hour, doing as you
+
+command. Then the efreeti returns to the bottle,
+
+and a new stopper contains it. The stopper can’t
+
+be removed for 24 hours. The next two times the
+
+bottle is opened, the same effect occurs. If the
+
+bottle is opened a fourth time, the efreeti
+
+escapes and disappears, and the bottle loses its
+
+magic.
+
+91–00 The efreeti can cast the wish spell three times for
+
+you. It disappears when it grants the final wish or
+
+after 1 hour, and the bottle loses its magic.
+
+Elemental Gem Wondrous item, uncommon
+
+This gem contains a mote of elemental energy. When
+
+you use an action to break the gem, an elemental is
+
+summoned as if you had cast the conjure elemental
+
+spell, and the gem’s magic is lost. The type of gem
+
+determines the elemental summoned by the spell.
+
+Gem Summoned Elemental
+
+Blue sapphire Air elemental
+
+Yellow diamond Earth elemental
+
+Red corundum Fire elemental
+
+Emerald Water elemental
+
+Elven Chain Armor (chain shirt), rare
+
+You gain a +1 bonus to AC while you wear this armor.
+
+You are considered proficient with this armor even if
+
+you lack proficiency with medium armor.
+
+Eversmoking Bottle Wondrous item, uncommon
+
+Smoke leaks from the lead-­‐‑stoppered mouth of this
+
+brass bottle, which weighs 1 pound. When you use
+
+an action to remove the stopper, a cloud of thick
+
+smoke pours out in a 60-­‐‑foot radius from the bottle.
+
+The cloud’s area is heavily obscured. Each minute
+
+the bottle remains open and within the cloud, the
+
+radius increases by 10 feet until it reaches its
+
+maximum radius of 120 feet.
+
+The cloud persists as long as the bottle is open.
+
+Closing the bottle requires you to speak its
+
+command word as an action. Once the bottle is
+
+closed, the cloud disperses after 10 minutes. A
+
+moderate wind (11 to 20 miles per hour) can also
+
+disperse the smoke after 1 minute, and a strong
+
+wind (21 or more miles per hour) can do so after 1
+
+round.
+
+Eyes of Charming Wondrous item, uncommon (requires attunement)
+
+These crystal lenses fit over the eyes. They have 3
+
+charges. While wearing them, you can expend 1
+
+charge as an action to cast the charm person spell
+
+System Reference Document 5.1 221
+
+(save DC 13) on a humanoid within 30 feet of you,
+
+provided that you and the target can see each other.
+
+The lenses regain all expended charges daily at dawn.
+
+Eyes of Minute Seeing Wondrous item, uncommon
+
+These crystal lenses fit over the eyes. While wearing
+
+them, you can see much better than normal out to a
+
+range of 1 foot. You have advantage on Intelligence
+
+(Investigation) checks that rely on sight while
+
+searching an area or studying an object within that
+
+range.
+
+Eyes of the Eagle Wondrous item, uncommon (requires attunement)
+
+These crystal lenses fit over the eyes. While wearing
+
+them, you have advantage on Wisdom (Perception)
+
+checks that rely on sight. In conditions of clear
+
+visibility, you can make out details of even extremely
+
+distant creatures and objects as small as 2 feet
+
+across.
+
+Feather Token Wondrous item, rare
+
+This tiny object looks like a feather. Different types
+
+of feather tokens exist, each with a different single-­‐‑ use effect. The GM chooses the kind of token or
+
+determines it randomly.
+
+d100 Feather Token d100 Feather Token
+
+01–20 Anchor 51–65 Swan boat
+
+21–35 Bird 66–90 Tree
+
+36–50 Fan 91–00 Whip
+
+Anchor. You can use an action to touch the token
+
+to a boat or ship. For the next 24 hours, the vessel
+
+can’t be moved by any means. Touching the token to
+
+the vessel again ends the effect. When the effect ends,
+
+the token disappears.
+
+Bird. You can use an action to toss the token 5 feet
+
+into the air. The token disappears and an enormous,
+
+multicolored bird takes its place. The bird has the
+
+statistics of a roc, but it obeys your simple
+
+commands and can’t attack. It can carry up to 500
+
+pounds while flying at its maximum speed (16 miles
+
+an hour for a maximum of 144 miles per day, with a
+
+one-­‐‑hour rest for every 3 hours of flying), or 1,000
+
+pounds at half that speed. The bird disappears after
+
+flying its maximum distance for a day or if it drops to
+
+0 hit points. You can dismiss the bird as an action.
+
+Fan. If you are on a boat or ship, you can use an
+
+action to toss the token up to 10 feet in the air. The
+
+token disappears, and a giant flapping fan takes its
+
+place. The fan floats and creates a wind strong
+
+enough to fill the sails of one ship, increasing its
+
+speed by 5 miles per hour for 8 hours. You can
+
+dismiss the fan as an action.
+
+Swan Boat. You can use an action to touch the
+
+token to a body of water at least 60 feet in diameter.
+
+The token disappears, and a 50-­‐‑foot-­‐‑long, 20-­‐‑foot-­‐‑ wide boat shaped like a swan takes its place. The
+
+boat is self-­‐‑propelled and moves across water at a
+
+speed of 6 miles per hour. You can use an action
+
+while on the boat to command it to move or to turn
+
+up to 90 degrees. The boat can carry up to thirty-­‐‑two
+
+Medium or smaller creatures. A Large creature
+
+counts as four Medium creatures, while a Huge
+
+creature counts as nine. The boat remains for 24
+
+hours and then disappears. You can dismiss the boat
+
+as an action.
+
+Tree. You must be outdoors to use this token. You
+
+can use an action to touch it to an unoccupied space
+
+on the ground. The token disappears, and in its place
+
+a nonmagical oak tree springs into existence. The
+
+tree is 60 feet tall and has a 5-­‐‑foot-­‐‑diameter trunk,
+
+and its branches at the top spread out in a 20-­‐‑foot
+
+radius.
+
+Whip. You can use an action to throw the token to
+
+a point within 10 feet of you. The token disappears,
+
+and a floating whip takes its place. You can then use
+
+a bonus action to make a melee spell attack against a
+
+creature within 10 feet of the whip, with an attack
+
+bonus of +9. On a hit, the target takes 1d6 + 5 force
+
+damage.
+
+As a bonus action on your turn, you can direct the
+
+whip to fly up to 20 feet and repeat the attack
+
+against a creature within 10 feet of it. The whip
+
+disappears after 1 hour, when you use an action to
+
+dismiss it, or when you are incapacitated or die.
+
+Figurine of Wondrous Power Wondrous item, rarity by figurine
+
+A figurine of wondrous power is a statuette of a beast
+
+small enough to fit in a pocket. If you use an action to
+
+speak the command word and throw the figurine to
+
+a point on the ground within 60 feet of you, the
+
+figurine becomes a living creature. If the space
+
+where the creature would appear is occupied by
+
+other creatures or objects, or if there isn’t enough
+
+space for the creature, the figurine doesn’t become a
+
+creature.
+
+The creature is friendly to you and your
+
+companions. It understands your languages and
+
+obeys your spoken commands. If you issue no
+
+System Reference Document 5.1 222
+
+commands, the creature defends itself but takes no
+
+other actions.
+
+The creature exists for a duration specific to each
+
+figurine. At the end of the duration, the creature
+
+reverts to its figurine form. It reverts to a figurine
+
+early if it drops to 0 hit points or if you use an action
+
+to speak the command word again while touching it.
+
+When the creature becomes a figurine again, its
+
+property can’t be used again until a certain amount
+
+of time has passed, as specified in the figurine’s
+
+description.
+
+Bronze Griffon (Rare). This bronze statuette is of
+
+a griffon rampant. It can become a griffon for up to 6
+
+hours. Once it has been used, it can’t be used again
+
+until 5 days have passed.
+
+Ebony Fly (Rare). This ebony statuette is carved
+
+in the likeness of a horsefly. It can become a giant fly
+
+for up to 12 hours and can be ridden as a mount.
+
+Once it has been used, it can’t be used again until 2
+
+days have passed.
+
+Giant Fly
+
+Large beast, unaligned
+
+Armor Class 11
+
+Hit Points 19 (3d10 + 3)
+
+Speed 30 ft., fly 60 ft.
+
+STR DEX CON INT WIS CHA
+
+14 (+2) 13 (+1) 13 (+1) 2 (−4) 10 (+0) 3 (−4)
+
+Senses darkvision 60 ft., passive Perception 10
+
+Languages —
+
+Golden Lions (Rare). These gold statuettes of
+
+lions are always created in pairs. You can use one
+
+figuri

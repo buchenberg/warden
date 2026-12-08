@@ -1,0 +1,4413 @@
+hunderclap. You can use an action to cause the
+
+staff to issue a deafening thunderclap, audible out to
+
+600 feet. Each creature within 60 feet of you (not
+
+including you) must make a DC 17 Constitution
+
+saving throw. On a failed save, a creature takes 2d6
+
+thunder damage and becomes deafened for 1 minute.
+
+On a successful save, a creature takes half damage
+
+and isn’t deafened.
+
+Thunder and Lightning. You can use an action to
+
+use the Lightning Strike and Thunderclap properties
+
+at the same time. Doing so doesn’t expend the daily
+
+use of those properties, only the use of this one.
+
+Staff of Withering Staff, rare (requires attunement by a cleric, druid, or
+
+warlock)
+
+This staff has 3 charges and regains 1d3 expended
+
+charges daily at dawn.
+
+The staff can be wielded as a magic quarterstaff.
+
+On a hit, it deals damage as a normal quarterstaff,
+
+and you can expend 1 charge to deal an extra 2d10
+
+necrotic damage to the target. In addition, the target
+
+must succeed on a DC 15 Constitution saving throw
+
+or have disadvantage for 1 hour on any ability check
+
+or saving throw that uses Strength or Constitution.
+
+Stone of Controlling Earth Elementals Wondrous item, rare
+
+If the stone is touching the ground, you can use an
+
+action to speak its command word and summon an
+
+earth elemental, as if you had cast the conjure
+
+elemental spell. The stone can’t be used this way
+
+again until the next dawn. The stone weighs 5
+
+pounds.
+
+Stone of Good Luck (Luckstone) Wondrous item, uncommon (requires attunement)
+
+While this polished agate is on your person, you gain
+
+a +1 bonus to ability checks and saving throws.
+
+Sun Blade Weapon (longsword), rare (requires attunement)
+
+This item appears to be a longsword hilt. While
+
+grasping the hilt, you can use a bonus action to cause
+
+a blade of pure radiance to spring into existence, or
+
+make the blade disappear. While the blade exists,
+
+this magic longsword has the finesse property. If you
+
+are proficient with shortswords or longswords, you
+
+are proficient with the sun blade.
+
+You gain a +2 bonus to attack and damage rolls
+
+made with this weapon, which deals radiant damage
+
+instead of slashing damage. When you hit an undead
+
+with it, that target takes an extra 1d8 radiant
+
+damage.
+
+The sword’s luminous blade emits bright light in a
+
+15-­‐‑foot radius and dim light for an additional 15 feet.
+
+The light is sunlight. While the blade persists, you
+
+can use an action to expand or reduce its radius of
+
+bright and dim light by 5 feet each, to a maximum of
+
+30 feet each or a minimum of 10 feet each.
+
+Sword of Life Stealing Weapon (any sword), rare (requires attunement)
+
+When you attack a creature with this magic weapon
+
+and roll a 20 on the attack roll, that target takes an
+
+extra 3d6 necrotic damage, provided that the target
+
+isn’t a construct or an undead. You gain temporary
+
+hit points equal to the extra damage dealt.
+
+Sword of Sharpness Weapon (any sword that deals slashing damage), very
+
+rare (requires attunement)
+
+When you attack an object with this magic sword
+
+and hit, maximize your weapon damage dice against
+
+the target.
+
+When you attack a creature with this weapon and
+
+roll a 20 on the attack roll, that target takes an extra
+
+4d6 slashing damage. Then roll another d20. If you
+
+roll a 20, you lop off one of the target’s limbs, with
+
+the effect of such loss determined by the GM. If the
+
+creature has no limb to sever, you lop off a portion of
+
+its body instead.
+
+In addition, you can speak the sword’s command
+
+word to cause the blade to shed bright light in a 10-­‐‑ foot radius and dim light for an additional 10 feet.
+
+Speaking the command word again or sheathing the
+
+sword puts out the light.
+
+Sword of Wounding Weapon (any sword), rare (requires attunement)
+
+Hit points lost to this weapon’s damage can be
+
+regained only through a short or long rest, rather
+
+than by regeneration, magic, or any other means.
+
+Once per turn, when you hit a creature with an
+
+attack using this magic weapon, you can wound the
+
+target. At the start of each of the wounded creature’s
+
+turns, it takes 1d4 necrotic damage for each time
+
+you’ve wounded it, and it can then make a DC 15
+
+Constitution saving throw, ending the effect of all
+
+such wounds on itself on a success. Alternatively, the
+
+wounded creature, or a creature within 5 feet of it,
+
+System Reference Document 5.1 247
+
+can use an action to make a DC 15 Wisdom
+
+(Medicine) check, ending the effect of such wounds
+
+on it on a success.
+
+Talisman of Pure Good Wondrous item, legendary (requires attunement by a
+
+creature of good alignment)
+
+This talisman is a mighty symbol of goodness. A
+
+creature that is neither good nor evil in alignment
+
+takes 6d6 radiant damage upon touching the
+
+talisman. An evil creature takes 8d6 radiant damage
+
+upon touching the talisman. Either sort of creature
+
+takes the damage again each time it ends its turn
+
+holding or carrying the talisman.
+
+If you are a good cleric or paladin, you can use the
+
+talisman as a holy symbol, and you gain a +2 bonus
+
+to spell attack rolls while you wear or hold it.
+
+The talisman has 7 charges. If you are wearing or
+
+holding it, you can use an action to expend 1 charge
+
+from it and choose one creature you can see on the
+
+ground within 120 feet of you. If the target is of evil
+
+alignment, a flaming fissure opens under it. The
+
+target must succeed on a DC 20 Dexterity saving
+
+throw or fall into the fissure and be destroyed,
+
+leaving no remains. The fissure then closes, leaving
+
+no trace of its existence. When you expend the last
+
+charge, the talisman disperses into motes of golden
+
+light and is destroyed.
+
+Talisman of the Sphere Wondrous item, legendary (requires attunement)
+
+When you make an Intelligence (Arcana) check to
+
+control a sphere of annihilation while you are
+
+holding this talisman, you double your proficiency
+
+bonus on the check. In addition, when you start your
+
+turn with control over a sphere of annihilation, you
+
+can use an action to levitate it 10 feet plus a number
+
+of additional feet equal to 10 × your Intelligence
+
+modifier.
+
+Talisman of Ultimate Evil Wondrous item, legendary (requires attunement by a
+
+creature of evil alignment)
+
+This item symbolizes unrepentant evil. A creature
+
+that is neither good nor evil in alignment takes 6d6
+
+necrotic damage upon touching the talisman. A good
+
+creature takes 8d6 necrotic damage upon touching
+
+the talisman. Either sort of creature takes the
+
+damage again each time it ends its turn holding or
+
+carrying the talisman.
+
+If you are an evil cleric or paladin, you can use the
+
+talisman as a holy symbol, and you gain a +2 bonus
+
+to spell attack rolls while you wear or hold it.
+
+The talisman has 6 charges. If you are wearing or
+
+holding it, you can use an action to expend 1 charge
+
+from the talisman and choose one creature you can
+
+see on the ground within 120 feet of you. If the
+
+target is of good alignment, a flaming fissure opens
+
+under it. The target must succeed on a DC 20
+
+Dexterity saving throw or fall into the fissure and be
+
+destroyed, leaving no remains. The fissure then
+
+closes, leaving no trace of its existence. When you
+
+expend the last charge, the talisman dissolves into
+
+foul-­‐‑smelling slime and is destroyed.
+
+Tome of Clear Thought Wondrous item, very rare
+
+This book contains memory and logic exercises, and
+
+its words are charged with magic. If you spend 48
+
+hours over a period of 6 days or fewer studying the
+
+book’s contents and practicing its guidelines, your
+
+Intelligence score increases by 2, as does your
+
+maximum for that score. The manual then loses its
+
+magic, but regains it in a century.
+
+Tome of Leadership and Influence Wondrous item, very rare
+
+This book contains guidelines for influencing and
+
+charming others, and its words are charged with
+
+magic. If you spend 48 hours over a period of 6 days
+
+or fewer studying the book’s contents and practicing
+
+its guidelines, your Charisma score increases by 2, as
+
+does your maximum for that score. The manual then
+
+loses its magic, but regains it in a century.
+
+Tome of Understanding Wondrous item, very rare
+
+This book contains intuition and insight exercises,
+
+and its words are charged with magic. If you spend
+
+48 hours over a period of 6 days or fewer studying
+
+the book’s contents and practicing its guidelines,
+
+your Wisdom score increases by 2, as does your
+
+maximum for that score. The manual then loses its
+
+magic, but regains it in a century.
+
+Trident of Fish Command Weapon (trident), uncommon (requires attunement)
+
+This trident is a magic weapon. It has 3 charges.
+
+While you carry it, you can use an action and expend
+
+1 charge to cast dominate beast (save DC 15) from it
+
+System Reference Document 5.1 248
+
+on a beast that has an innate swimming speed. The
+
+trident regains 1d3 expended charges daily at dawn.
+
+Universal Solvent Wondrous item, legendary
+
+This tube holds milky liquid with a strong alcohol
+
+smell. You can use an action to pour the contents of
+
+the tube onto a surface within reach. The liquid
+
+instantly dissolves up to 1 square foot of adhesive it
+
+touches, including sovereign glue.
+
+Vicious Weapon Weapon (any), rare
+
+When you roll a 20 on your attack roll with this
+
+magic weapon, your critical hit deals an extra 2d6
+
+damage of the weapon’s type.
+
+Vorpal Sword Weapon (any sword that deals slashing damage),
+
+legendary (requires attunement)
+
+You gain a +3 bonus to attack and damage rolls
+
+made with this magic weapon. In addition, the
+
+weapon ignores resistance to slashing damage.
+
+When you attack a creature that has at least one
+
+head with this weapon and roll a 20 on the attack
+
+roll, you cut off one of the creature’s heads. The
+
+creature dies if it can’t survive without the lost head.
+
+A creature is immune to this effect if it is immune to
+
+slashing damage, doesn’t have or need a head, has
+
+legendary actions, or the GM decides that the
+
+creature is too big for its head to be cut off with this
+
+weapon. Such a creature instead takes an extra 6d8
+
+slashing damage from the hit.
+
+Wand of Binding Wand, rare (requires attunement by a spellcaster)
+
+This wand has 7 charges for the following properties.
+
+It regains 1d6 + 1 expended charges daily at dawn. If
+
+you expend the wand’s last charge, roll a d20. On a 1,
+
+the wand crumbles into ashes and is destroyed.
+
+Spells. While holding the wand, you can use an
+
+action to expend some of its charges to cast one of
+
+the following spells (save DC 17): hold monster (5
+
+charges) or hold person (2 charges).
+
+Assisted Escape. While holding the wand, you can
+
+use your reaction to expend 1 charge and gain
+
+advantage on a saving throw you make to avoid
+
+being paralyzed or restrained, or you can expend 1
+
+charge and gain advantage on any check you make to
+
+escape a grapple.
+
+Wand of Enemy Detection Wand, rare (requires attunement)
+
+This wand has 7 charges. While holding it, you can
+
+use an action and expend 1 charge to speak its
+
+command word. For the next minute, you know the
+
+direction of the nearest creature hostile to you
+
+within 60 feet, but not its distance from you. The
+
+wand can sense the presence of hostile creatures
+
+that are ethereal, invisible, disguised, or hidden, as
+
+well as those in plain sight. The effect ends if you
+
+stop holding the wand.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Fear Wand, rare (requires attunement)
+
+This wand has 7 charges for the following properties.
+
+It regains 1d6 + 1 expended charges daily at dawn. If
+
+you expend the wand’s last charge, roll a d20. On a 1,
+
+the wand crumbles into ashes and is destroyed.
+
+Command. While holding the wand, you can use
+
+an action to expend 1 charge and command another
+
+creature to flee or grovel, as with the command spell
+
+(save DC 15).
+
+Cone of Fear. While holding the wand, you can use
+
+an action to expend 2 charges, causing the wand’s tip
+
+to emit a 60-­‐‑foot cone of amber light. Each creature
+
+in the cone must succeed on a DC 15 Wisdom saving
+
+throw or become frightened of you for 1 minute.
+
+While it is frightened in this way, a creature must
+
+spend its turns trying to move as far away from you
+
+as it can, and it can’t willingly move to a space within
+
+30 feet of you. It also can’t take reactions. For its
+
+action, it can use only the Dash action or try to
+
+escape from an effect that prevents it from moving. If
+
+it has nowhere it can move, the creature can use the
+
+Dodge action. At the end of each of its turns, a
+
+creature can repeat the saving throw, ending the
+
+effect on itself on a success.
+
+Wand of Fireballs Wand, rare (requires attunement by a spellcaster)
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 or more of its charges to
+
+cast the fireball spell (save DC 15) from it. For 1
+
+charge, you cast the 3rd-­‐‑level version of the spell.
+
+You can increase the spell slot level by one for each
+
+additional charge you expend.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+System Reference Document 5.1 249
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Lightning Bolts Wand, rare (requires attunement by a spellcaster)
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 or more of its charges to
+
+cast the lightning bolt spell (save DC 15) from it. For
+
+1 charge, you cast the 3rd-­‐‑level version of the spell.
+
+You can increase the spell slot level by one for each
+
+additional charge you expend.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Magic Detection Wand, uncommon
+
+This wand has 3 charges. While holding it, you can
+
+expend 1 charge as an action to cast the detect magic
+
+spell from it. The wand regains 1d3 expended
+
+charges daily at dawn.
+
+Wand of Magic Missiles Wand, uncommon
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 or more of its charges to
+
+cast the magic missile spell from it. For 1 charge, you
+
+cast the 1st-­‐‑level version of the spell. You can
+
+increase the spell slot level by one for each
+
+additional charge you expend.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Paralysis Wand, rare (requires attunement by a spellcaster)
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 of its charges to cause a
+
+thin blue ray to streak from the tip toward a creature
+
+you can see within 60 feet of you. The target must
+
+succeed on a DC 15 Constitution saving throw or be
+
+paralyzed for 1 minute. At the end of each of the
+
+target’s turns, it can repeat the saving throw, ending
+
+the effect on itself on a success.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Polymorph Wand, very rare (requires attunement by a
+
+spellcaster)
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 of its charges to cast the
+
+polymorph spell (save DC 15) from it.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Secrets Wand, uncommon
+
+The wand has 3 charges. While holding it, you can
+
+use an action to expend 1 of its charges, and if a
+
+secret door or trap is within 30 feet of you, the wand
+
+pulses and points at the one nearest to you. The
+
+wand regains 1d3 expended charges daily at dawn.
+
+Wand of the War Mage, +1, +2, or +3 Wand, uncommon (+1), rare (+2), or very rare (+3)
+
+(requires attunement by a spellcaster)
+
+While holding this wand, you gain a bonus to spell
+
+attack rolls determined by the wand’s rarity. In
+
+addition, you ignore half cover when making a spell
+
+attack.
+
+Wand of Web Wand, uncommon (requires attunement by a
+
+spellcaster)
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 of its charges to cast the
+
+web spell (save DC 15) from it.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into ashes and is
+
+destroyed.
+
+Wand of Wonder Wand, rare (requires attunement by a spellcaster)
+
+This wand has 7 charges. While holding it, you can
+
+use an action to expend 1 of its charges and choose a
+
+target within 120 feet of you. The target can be a
+
+creature, an object, or a point in space. Roll d100 and
+
+consult the following table to discover what happens.
+
+If the effect causes you to cast a spell from the
+
+wand, the spell’s save DC is 15. If the spell normally
+
+has a range expressed in feet, its range becomes 120
+
+feet if it isn’t already.
+
+If an effect covers an area, you must center the
+
+spell on and include the target. If an effect has
+
+System Reference Document 5.1 250
+
+multiple possible subjects, the GM randomly
+
+determines which ones are affected.
+
+The wand regains 1d6 + 1 expended charges daily
+
+at dawn. If you expend the wand’s last charge, roll a
+
+d20. On a 1, the wand crumbles into dust and is
+
+destroyed.
+
+d100 Effect
+
+01–05 You cast slow.
+
+06–10 You cast faerie fire.
+
+11–15 You are stunned until the start of your next turn,
+
+believing something awesome just happened.
+
+16–20 You cast gust of wind.
+
+21–25 You cast detect thoughts on the target you
+
+chose. If you didn’t target a creature, you
+
+instead take 1d6 psychic damage.
+
+26–30 You cast stinking cloud.
+
+31–33 Heavy rain falls in a 60-­‐foot radius centered on
+
+the target. The area becomes lightly obscured.
+
+The rain falls until the start of your next turn.
+
+34–36 An animal appears in the unoccupied space
+
+nearest the target. The animal isn’t under your
+
+control and acts as it normally would. Roll a d100
+
+to determine which animal appears. On a 01–25,
+
+a rhinoceros appears; on a 26–50, an elephant
+
+appears; and on a 51–100, a rat appears.
+
+37–46 You cast lightning bolt.
+
+47–49 A cloud of 600 oversized butterflies fills a 30-­‐foot
+
+radius centered on the target. The area becomes
+
+heavily obscured. The butterflies remain for 10
+
+minutes.
+
+50–53 You enlarge the target as if you had cast
+
+enlarge/reduce. If the target can’t be affected by
+
+that spell, or if you didn’t target a creature, you
+
+become the target.
+
+54–58 You cast darkness.
+
+59–62 Grass grows on the ground in a 60-­‐foot radius
+
+centered on the target. If grass is already there,
+
+it grows to ten times its normal size and remains
+
+overgrown for 1 minute.
+
+63–65 An object of the GM’s choice disappears into the
+
+Ethereal Plane. The object must be neither worn
+
+nor carried, within 120 feet of the target, and no
+
+larger than 10 feet in any dimension.
+
+66–69 You shrink yourself as if you had cast
+
+enlarge/reduce on yourself.
+
+70–79 You cast fireball.
+
+80–84 You cast invisibility on yourself.
+
+85–87 Leaves grow from the target. If you chose a point
+
+in space as the target, leaves sprout from the
+
+creature nearest to that point. Unless they are
+
+picked off, the leaves turn brown and fall off
+
+after 24 hours.
+
+88–90 A stream of 1d4 × 10 gems, each worth 1 gp,
+
+shoots from the wand’s tip in a line 30 feet long
+
+and 5 feet wide. Each gem deals 1 bludgeoning
+
+damage, and the total damage of the gems is
+
+divided equally among all creatures in the line.
+
+91–95 A burst of colorful shimmering light extends
+
+from you in a 30-­‐foot radius. You and each
+
+creature in the area that can see must succeed
+
+on a DC 15 Constitution saving throw or become
+
+blinded for 1 minute. A creature can repeat the
+
+saving throw at the end of each of its turns,
+
+ending the effect on itself on a success.
+
+96–97 The target’s skin turns bright blue for 1d10 days.
+
+If you chose a point in space, the creature
+
+nearest to that point is affected.
+
+98–00 If you targeted a creature, it must make a DC 15
+
+Constitution saving throw. If you didn’t target a
+
+creature, you become the target and must make
+
+the saving throw. If the saving throw fails by 5 or
+
+more, the target is instantly petrified. On any
+
+other failed save, the target is restrained and
+
+begins to turn to stone. While restrained in this
+
+way, the target must repeat the saving throw at
+
+the end of its next turn, becoming petrified on a
+
+failure or ending the effect on a success. The
+
+petrification lasts until the target is freed by the
+
+greater restoration spell or similar magic.
+
+Weapon, +1, +2, or +3 Weapon (any), uncommon (+1), rare (+2), or very
+
+rare (+3)
+
+You have a bonus to attack and damage rolls made
+
+with this magic weapon. The bonus is determined by
+
+the weapon’s rarity.
+
+Well of Many Worlds Wondrous item, legendary
+
+This fine black cloth, soft as silk, is folded up to the
+
+dimensions of a handkerchief. It unfolds into a
+
+circular sheet 6 feet in diameter.
+
+You can use an action to unfold and place the well
+
+of many worlds on a solid surface, whereupon it
+
+creates a two-­‐‑way portal to another world or plane
+
+of existence. Each time the item opens a portal, the
+
+GM decides where it leads. You can use an action to
+
+close an open portal by taking hold of the edges of
+
+the cloth and folding it up. Once well of many worlds
+
+has opened a portal, it can’t do so again for 1d8
+
+hours.
+
+Wind Fan Wondrous item, uncommon
+
+While holding this fan, you can use an action to cast
+
+the gust of wind spell (save DC 13) from it. Once used,
+
+the fan shouldn’t be used again until the next dawn.
+
+Each time it is used again before then, it has a
+
+System Reference Document 5.1 251
+
+cumulative 20 percent chance of not working and
+
+tearing into useless, nonmagical tatters.
+
+Winged Boots Wondrous item, uncommon (requires attunement)
+
+While you wear these boots, you have a flying speed
+
+equal to your walking speed. You can use the boots
+
+to fly for up to 4 hours, all at once or in several
+
+shorter flights, each one using a minimum of 1
+
+minute from the duration. If you are flying when the
+
+duration expires, you descend at a rate of 30 feet per
+
+round until you land.
+
+The boots regain 2 hours of flying capability for
+
+every 12 hours they aren’t in use.
+
+Wings of Flying Wondrous item, rare (requires attunement)
+
+While wearing this cloak, you can use an action to
+
+speak its command word. This turns the cloak into a
+
+pair of bat wings or bird wings on your back for 1
+
+hour or until you repeat the command word as an
+
+action. The wings give you a flying speed of 60 feet.
+
+When they disappear, you can’t use them again for
+
+1d12 hours.
+
+Sentient Magic Items Some magic items possess sentience and personality.
+
+Such an item might be possessed, haunted by the
+
+spirit of a previous owner, or self-­‐‑aware thanks to
+
+the magic used to create it. In any case, the item
+
+behaves like a character, complete with personality
+
+quirks, ideals, bonds, and sometimes flaws. A
+
+sentient item might be a cherished ally to its wielder
+
+or a continual thorn in the side.
+
+Most sentient items are weapons. Other kinds of
+
+items can manifest sentience, but consumable items
+
+such as potions and scrolls are never sentient.
+
+Sentient magic items function as NPCs under the
+
+GM’s control. Any activated property of the item is
+
+under the item’s control, not its wielder’s. As long as
+
+the wielder maintains a good relationship with the
+
+item, the wielder can access those properties
+
+normally. If the relationship is strained, the item can
+
+suppress its activated properties or even turn them
+
+against the wielder.
+
+Creating Sentient Magic Items When you decide to make a magic item sentient, you
+
+create the item’s persona in the same way you would
+
+create an NPC, with a few exceptions described here.
+
+Abilities A sentient magic item has Intelligence, Wisdom, and
+
+Charisma scores. You can choose the item’s abilities
+
+or determine them randomly. To determine them
+
+randomly, roll 4d6 for each one, dropping the lowest
+
+roll and totaling the rest.
+
+Communication A sentient item has some ability to communicate,
+
+either by sharing its emotions, broadcasting its
+
+thoughts telepathically, or speaking aloud. You can
+
+choose how it communicates or roll on the following
+
+table.
+
+d100 Communication
+
+01–60 The item communicates by transmitting emotion
+
+to the creature carrying or wielding it.
+
+61–90 The item can speak, read, and understand one
+
+or more languages.
+
+91–00 The item can speak, read, and understand one
+
+or more languages. In addition, the item can
+
+communicate telepathically with any character
+
+that carries or wields it.
+
+Senses With sentience comes awareness. A sentient item
+
+can perceive its surroundings out to a limited range.
+
+You can choose its senses or roll on the following
+
+table.
+
+d4 Senses
+
+1 Hearing and normal vision out to 30 feet.
+
+2 Hearing and normal vision out to 60 feet
+
+3 Hearing and normal vision out to 120 feet.
+
+4 Hearing and darkvision out to 120 feet.
+
+Alignment A sentient magic item has an alignment. Its creator
+
+or nature might suggest an alignment. If not, you can
+
+pick an alignment or roll on the following table.
+
+d100 Alignment d100 Alignment
+
+01–15 Lawful good 74–85 Chaotic neutral
+
+16–35 Neutral good 86–89 Lawful evil
+
+36–50 Chaotic good 90–96 Neutral evil
+
+51–63 Lawful neutral 97–00 Chaotic evil
+
+64–73 Neutral
+
+Special Purpose You can give a sentient item an objective it pursues,
+
+perhaps to the exclusion of all else. As long as the
+
+wielder’s use of the item aligns with that special
+
+purpose, the item remains cooperative. Deviating
+
+from this course might cause conflict between the
+
+wielder and the item, and could even cause the item
+
+to prevent the use of its activated properties. You
+
+System Reference Document 5.1 252
+
+can pick a special purpose or roll on the following
+
+table.
+
+d10 Purpose
+
+1 Aligned: The item seeks to defeat or destroy those of a
+
+diametrically opposed alignment. (Such an item is
+
+never neutral.)
+
+2 Bane: The item seeks to defeat or destroy creatures of
+
+a particular kind, such as fiends, shapechangers, trolls,
+
+or wizards.
+
+3 Protector: The item seeks to defend a particular race
+
+or kind of creature, such as elves or druids.
+
+4 Crusader: The item seeks to defeat, weaken, or
+
+destroy the servants of a particular deity.
+
+5 Templar: The item seeks to defend the servants and
+
+interests of a particular deity.
+
+6 Destroyer: The item craves destruction and goads its
+
+user to fight arbitrarily.
+
+7 Glory Seeker: The item seeks renown as the greatest
+
+magic item in the world, by establishing its user as a
+
+famous or notorious figure.
+
+8 Lore Seeker: The item craves knowledge or is
+
+determined to solve a mystery, learn a secret, or
+
+unravel a cryptic prophecy.
+
+9 Destiny Seeker: The item is convinced that it and its
+
+wielder have key roles to play in future events.
+
+10 Creator Seeker: The item seeks its creator and wants
+
+to understand why it was created.
+
+Conflict A sentient item has a will of its own, shaped by its
+
+personality and alignment. If its wielder acts in a
+
+manner opposed to the item’s alignment or purpose,
+
+conflict can arise. When such a conflict occurs, the
+
+item makes a Charisma check contested by the
+
+wielder’s Charisma check. If the item wins the
+
+contest, it makes one or more of the following
+
+demands:
+
+• The item insists on being carried or worn at all times. • The item demands that its wielder dispose of anything the item finds repugnant. • The item demands that its wielder pursue the item’s goals to the exclusion of all other goals. • The item demands to be given to someone else. If its wielder refuses to comply with the item’s wishes, the item can do any or all of the following:
+
+• Make it impossible for its wielder to attune to it. • Suppress one or more of its activated properties. • Attempt to take control of its wielder. If a sentient item attempts to take control of its wielder, the wielder must make a Charisma saving
+
+throw, with a DC equal to 12 + the item’s Charisma
+
+modifier. On a failed save, the wielder is charmed by
+
+the item for 1d12 hours. While charmed, the wielder
+
+must try to follow the item’s commands. If the
+
+wielder takes damage, it can repeat the saving throw,
+
+ending the effect on a success. Whether the attempt
+
+to control its user succeeds or fails, the item can’t
+
+use this power again until the next dawn.
+
+Artifacts Orb of Dragonkind Wondrous item, artifact (requires attunement)
+
+Ages past, elves and humans waged a terrible war
+
+against evil dragons. When the world seemed
+
+doomed, powerful wizards came together and
+
+worked their greatest magic, forging five Orbs of
+
+Dragonkind (or Dragon Orbs) to help them defeat the
+
+dragons. One orb was taken to each of the five
+
+wizard towers, and there they were used to speed
+
+the war toward a victorious end. The wizards used
+
+the orbs to lure dragons to them, then destroyed the
+
+dragons with powerful magic.
+
+As the wizard towers fell in later ages, the orbs
+
+were destroyed or faded into legend, and only three
+
+are thought to survive. Their magic has been warped
+
+and twisted over the centuries, so although their
+
+primary purpose of calling dragons still functions,
+
+they also allow some measure of control over
+
+dragons.
+
+Each orb contains the essence of an evil dragon, a
+
+presence that resents any attempt to coax magic
+
+from it. Those lacking in force of personality might
+
+find themselves enslaved to an orb.
+
+An orb is an etched crystal globe about 10 inches
+
+in diameter. When used, it grows to about 20 inches
+
+in diameter, and mist swirls inside it.
+
+While attuned to an orb, you can use an action to
+
+peer into the orb’s depths and speak its command
+
+word. You must then make a DC 15 Charisma check.
+
+On a successful check, you control the orb for as long
+
+as you remain attuned to it. On a failed check, you
+
+become charmed by the orb for as long as you
+
+remain attuned to it.
+
+While you are charmed by the orb, you can’t
+
+voluntarily end your attunement to it, and the orb
+
+casts suggestion on you at will (save DC 18), urging
+
+you to work toward the evil ends it desires. The
+
+dragon essence within the orb might want many
+
+things: the annihilation of a particular people,
+
+freedom from the orb, to spread suffering in the
+
+System Reference Document 5.1 253
+
+world, to advance the worship of Tiamat, or
+
+something else the GM decides.
+
+Random Properties. An Orb of Dragonkind has the
+
+following random properties:
+
+• 2 minor beneficial properties • 1 minor detrimental property • 1 major detrimental property Spells. The orb has 7 charges and regains 1d4 + 3 expended charges daily at dawn. If you control the
+
+orb, you can use an action and expend 1 or more
+
+charges to cast one of the following spells (save DC
+
+18) from it: cure wounds (5th-­‐‑level version, 3 charges), daylight (1 charge), death ward (2 charges), or scrying (3 charges). You can also use an action to cast the detect magic
+
+spell from the orb without using any charges.
+
+Call Dragons. While you control the orb, you can
+
+use an action to cause the artifact to issue a
+
+telepathic call that extends in all directions for 40
+
+miles. Evil dragons in range feel compelled to come
+
+to the orb as soon as possible by the most direct
+
+route. Dragon deities such as Tiamat are unaffected
+
+by this call. Dragons drawn to the orb might be
+
+hostile toward you for compelling them against their
+
+will. Once you have used this property, it can’t be
+
+used again for 1 hour.
+
+Destroying an Orb. An Orb of Dragonkind appears
+
+fragile but is impervious to most damage, including
+
+the attacks and breath weapons of dragons. A
+
+disintegrate spell or one good hit from a +3 magic
+
+weapon is sufficient to destroy an orb, however.
+
+System Reference Document 5.1 254
+
+Monsters A monster’s statistics, sometimes referred to as its
+
+stat block, provide the essential information that
+
+you need to run the monster.
+
+Size A monster can be Tiny, Small, Medium, Large, Huge,
+
+or Gargantuan. The Size Categories table shows how
+
+much space a creature of a particular size controls in
+
+combat. See the Player’s Handbook for more
+
+information on creature size and space.
+
+Size Categories
+
+Size Space Examples
+
+Tiny 2½ by 2½ ft. Imp, sprite
+
+Small 5 by 5 ft. Giant rat, goblin
+
+Medium 5 by 5 ft. Orc, werewolf
+
+Large 10 by 10 ft. Hippogriff, ogre
+
+Huge 15 by 15 ft. Fire giant, treant
+
+Gargantuan 20 by 20 ft. or larger Kraken, purple worm
+
+Modifying Creatures Despite the versatile collection of monsters in this book, you
+
+might be at a loss when it comes to finding the perfect
+
+creature for part of an adventure. Feel free to tweak an
+
+existing creature to make it into something more useful for
+
+you, perhaps by borrowing a trait or two from a different
+
+monster or by using a variant or template, such as the ones
+
+in this book. Keep in mind that modifying a monster,
+
+including when you apply a template to it, might change its
+
+challenge rating.
+
+Type A monster’s type speaks to its fundamental nature.
+
+Certain spells, magic items, class features, and other
+
+effects in the game interact in special ways with
+
+creatures of a particular type. For example, an arrow
+
+of dragon slaying deals extra damage not only to
+
+dragons but also other creatures of the dragon type,
+
+such as dragon turtles and wyverns.
+
+The game includes the following monster types,
+
+which have no rules of their own.
+
+Aberrations are utterly alien beings. Many of
+
+them have innate magical abilities drawn from the
+
+creature’s alien mind rather than the mystical forces
+
+of the world. The quintessential aberrations are
+
+aboleths, beholders, mind flayers, and slaadi.
+
+Beasts are nonhumanoid creatures that are a
+
+natural part of the fantasy ecology. Some of them
+
+have magical powers, but most are unintelligent and
+
+lack any society or language. Beasts include all
+
+varieties of ordinary animals, dinosaurs, and giant
+
+versions of animals.
+
+Celestials are creatures native to the Upper
+
+Planes. Many of them are the servants of deities,
+
+employed as messengers or agents in the mortal
+
+realm and throughout the planes. Celestials are good
+
+by nature, so the exceptional celestial who strays
+
+from a good alignment is a horrifying rarity.
+
+Celestials include angels, couatls, and pegasi.
+
+Constructs are made, not born. Some are
+
+programmed by their creators to follow a simple set
+
+of instructions, while others are imbued with
+
+sentience and capable of independent thought.
+
+Golems are the iconic constructs. Many creatures
+
+native to the outer plane of Mechanus, such as
+
+modrons, are constructs shaped from the raw
+
+material of the plane by the will of more powerful
+
+creatures.
+
+Dragons are large reptilian creatures of ancient
+
+origin and tremendous power. True dragons,
+
+including the good metallic dragons and the evil
+
+chromatic dragons, are highly intelligent and have
+
+innate magic. Also in this category are creatures
+
+distantly related to true dragons, but less powerful,
+
+less intelligent, and less magical, such as wyverns
+
+and pseudodragons.
+
+Elementals are creatures native to the elemental
+
+planes. Some creatures of this type are little more
+
+than animate masses of their respective elements,
+
+including the creatures simply called elementals.
+
+Others have biological forms infused with elemental
+
+energy. The races of genies, including djinn and
+
+efreet, form the most important civilizations on the
+
+elemental planes. Other elemental creatures include
+
+azers and invisible stalkers.
+
+Fey are magical creatures closely tied to the forces
+
+of nature. They dwell in twilight groves and misty
+
+forests. In some worlds, they are closely tied to the
+
+Feywild, also called the Plane of Faerie. Some are
+
+also found in the Outer Planes, particularly the
+
+planes of Arborea and the Beastlands. Fey include
+
+dryads, pixies, and satyrs.
+
+Fiends are creatures of wickedness that are native
+
+to the Lower Planes. A few are the servants of deities,
+
+but many more labor under the leadership of
+
+archdevils and demon princes. Evil priests and
+
+mages sometimes summon fiends to the material
+
+world to do their bidding. If an evil celestial is a
+
+rarity, a good fiend is almost inconceivable. Fiends
+
+include demons, devils, hell hounds, rakshasas, and
+
+yugoloths.
+
+System Reference Document 5.1 255
+
+Giants tower over humans and their kind. They
+
+are humanlike in shape, though some have multiple
+
+heads (ettins) or deformities (fomorians). The six
+
+varieties of true giant are hill giants, stone giants,
+
+frost giants, fire giants, cloud giants, and storm
+
+giants. Besides these, creatures such as ogres and
+
+trolls are giants.
+
+Humanoids are the main peoples of a fantasy
+
+gaming world, both civilized and savage, including
+
+humans and a tremendous variety of other species.
+
+They have language and culture, few if any innate
+
+magical abilities (though most humanoids can learn
+
+spellcasting), and a bipedal form. The most common
+
+humanoid races are the ones most suitable as player
+
+characters: humans, dwarves, elves, and halflings.
+
+Almost as numerous but far more savage and brutal,
+
+and almost uniformly evil, are the races of goblinoids
+
+(goblins, hobgoblins, and bugbears), orcs, gnolls,
+
+lizardfolk, and kobolds.
+
+Monstrosities are monsters in the strictest
+
+sense—frightening creatures that are not ordinary,
+
+not truly natural, and almost never benign. Some are
+
+the results of magical experimentation gone awry
+
+(such as owlbears), and others are the product of
+
+terrible curses (including minotaurs and yuan-­‐‑ti).
+
+They defy categorization, and in some sense serve as
+
+a catch-­‐‑all category for creatures that don’t fit into
+
+any other type.
+
+Oozes are gelatinous creatures that rarely have a
+
+fixed shape. They are mostly subterranean, dwelling
+
+in caves and dungeons and feeding on refuse, carrion,
+
+or creatures unlucky enough to get in their way.
+
+Black puddings and gelatinous cubes are among the
+
+most recognizable oozes.
+
+Plants in this context are vegetable creatures, not
+
+ordinary flora. Most of them are ambulatory, and
+
+some are carnivorous. The quintessential plants are
+
+the shambling mound and the treant. Fungal
+
+creatures such as the gas spore and the myconid also
+
+fall into this category.
+
+Undead are once-­‐‑living creatures brought to a
+
+horrifying state of undeath through the practice of
+
+necromantic magic or some unholy curse. Undead
+
+include walking corpses, such as vampires and
+
+zombies, as well as bodiless spirits, such as ghosts
+
+and specters.
+
+Tags A monster might have one or more tags appended to
+
+its type, in parentheses. For example, an orc has the
+
+humanoid (orc) type. The parenthetical tags provide
+
+additional categorization for certain creatures. The
+
+tags have no rules of their own, but something in the
+
+game, such as a magic item, might refer to them. For
+
+instance, a spear that is especially effective at
+
+fighting demons would work against any monster
+
+that has the demon tag.
+
+Alignment A monster’s alignment provides a clue to its
+
+disposition and how it behaves in a roleplaying or
+
+combat situation. For example, a chaotic evil
+
+monster might be difficult to reason with and might
+
+attack characters on sight, whereas a neutral
+
+monster might be willing to negotiate. See the
+
+Player’s Handbook for descriptions of the different
+
+alignments.
+
+The alignment specified in a monster’s stat block
+
+is the default. Feel free to depart from it and change
+
+a monster’s alignment to suit the needs of your
+
+campaign. If you want a good-­‐‑aligned green dragon
+
+or an evil storm giant, there’s nothing stopping you.
+
+Some creatures can have any alignment. In other
+
+words, you choose the monster’s alignment. Some
+
+monster’s alignment entry indicates a tendency or
+
+aversion toward law, chaos, good, or evil. For
+
+example, a berserker can be any chaotic alignment
+
+(chaotic good, chaotic neutral, or chaotic evil), as
+
+befits its wild nature.
+
+Many creatures of low intelligence have no
+
+comprehension of law or chaos, good or evil. They
+
+don’t make moral or ethical choices, but rather act
+
+on instinct. These creatures are unaligned, which
+
+means they don’t have an alignment.
+
+Armor Class A monster that wears armor or carries a shield has
+
+an Armor Class (AC) that takes its armor, shield, and
+
+Dexterity into account. Otherwise, a monster’s AC is
+
+based on its Dexterity modifier and natural armor, if
+
+any. If a monster has natural armor, wears armor, or
+
+carries a shield, this is noted in parentheses after its
+
+AC value.
+
+Hit Points A monster usually dies or is destroyed when it drops
+
+to 0 hit points. For more on hit points, see the
+
+Player’s Handbook.
+
+A monster’s hit points are presented both as a die
+
+expression and as an average number. For example,
+
+a monster with 2d8 hit points has 9 hit points on
+
+average (2 × 4½).
+
+A monster’s size determines the die used to
+
+calculate its hit points, as shown in the Hit Dice by
+
+Size table.
+
+System Reference Document 5.1 256
+
+Hit Dice by Size
+
+Monster Size Hit Die Average HP per Die
+
+Tiny d4 2½
+
+Small d6 3½
+
+Medium d8 4½
+
+Large d10 5½
+
+Huge d12 6½
+
+Gargantuan d20 10½
+
+A monster’s Constitution modifier also affects the
+
+number of hit points it has. Its Constitution modifier
+
+is multiplied by the number of Hit Dice it possesses,
+
+and the result is added to its hit points. For example,
+
+if a monster has a Constitution of 12 (+1 modifier)
+
+and 2d8 Hit Dice, it has 2d8 + 2 hit points (average
+
+11).
+
+Speed A monster’s speed tells you how far it can move on
+
+its turn. For more information on speed, see the
+
+Player’s Handbook.
+
+All creatures have a walking speed, simply called
+
+the monster’s speed. Creatures that have no form of
+
+ground-­‐‑based locomotion have a walking speed of 0
+
+feet.
+
+Some creatures have one or more of the following
+
+additional movement modes.
+
+Burrow A monster that has a burrowing speed can use that
+
+speed to move through sand, earth, mud, or ice. A
+
+monster can’t burrow through solid rock unless it
+
+has a special trait that allows it to do so.
+
+Climb A monster that has a climbing speed can use all or
+
+part of its movement to move on vertical surfaces.
+
+The monster doesn’t need to spend extra movement
+
+to climb.
+
+Fly A monster that has a flying speed can use all or part
+
+of its movement to fly. Some monsters have the
+
+ability to hover, which makes them hard to knock
+
+out of the air (as explained in the rules on flying in
+
+the Player’s Handbook). Such a monster stops
+
+hovering when it dies.
+
+Swim A monster that has a swimming speed doesn’t need
+
+to spend extra movement to swim.
+
+Ability Scores Every monster has six ability scores (Strength,
+
+Dexterity, Constitution, Intelligence, Wisdom, and
+
+Charisma) and corresponding modifiers. For more
+
+information on ability scores and how they’re used
+
+in play, see the Player’s Handbook.
+
+Saving Throws The Saving Throws entry is reserved for creatures
+
+that are adept at resisting certain kinds of effects.
+
+For example, a creature that isn’t easily charmed or
+
+frightened might gain a bonus on its Wisdom saving
+
+throws. Most creatures don’t have special saving
+
+throw bonuses, in which case this section is absent.
+
+A saving throw bonus is the sum of a monster’s
+
+relevant ability modifier and its proficiency bonus,
+
+which is determined by the monster’s challenge
+
+rating (as shown in the Proficiency Bonus by
+
+Challenge Rating table).
+
+Proficiency Bonus by Challenge Rating
+
+Challenge
+
+Proficiency
+
+Bonus Challenge
+
+Proficiency
+
+Bonus
+
+0 +2 14 +5 1/8 +2 15 +5 1/4 +2 16 +5 1/2 +2 17 +6 1 +2 18 +6 2 +2 19 +6 3 +2 20 +6 4 +2 21 +7 5 +3 22 +7 6 +3 23 +7 7 +3 24 +7 8 +3 25 +8 9 +4 26 +8 10 +4 27 +8 11 +4 28 +8 12 +4 29 +9 13 +5 30 +9 Skills The Skills entry is reserved for monsters that are
+
+proficient in one or more skills. For example, a
+
+monster that is very perceptive and stealthy might
+
+have bonuses to Wisdom (Perception) and Dexterity
+
+(Stealth) checks.
+
+A skill bonus is the sum of a monster’s relevant
+
+ability modifier and its proficiency bonus, which is
+
+determined by the monster’s challenge rating (as
+
+shown in the Proficiency Bonus by Challenge Rating
+
+table). Other modifiers might apply. For instance, a
+
+System Reference Document 5.1 257
+
+monster might have a larger-­‐‑than-­‐‑expected bonus
+
+(usually double its proficiency bonus) to account for
+
+its heightened expertise.
+
+Vulnerabilities, Resistances, and Immunities Some creatures have vulnerability, resistance, or
+
+immunity to certain types of damage. Particular
+
+creatures are even resistant or immune to damage
+
+from nonmagical attacks (a magical attack is an
+
+attack delivered by a spell, a magic item, or another
+
+magical source). In addition, some creatures are
+
+immune to certain conditions.
+
+Senses The Senses entry notes a monster’s passive Wisdom
+
+(Perception) score, as well as any special senses the
+
+monster might have. Special senses are described
+
+below.
+
+Blindsight A monster with blindsight can perceive its
+
+surroundings without relying on sight, within a
+
+specific radius.
+
+Creatures without eyes, such as grimlocks and
+
+gray oozes, typically have this special sense, as do
+
+creatures with echolocation or heightened senses,
+
+such as bats and true dragons.
+
+If a monster is naturally blind, it has a
+
+parenthetical note to this effect, indicating that the
+
+radius of its blindsight defines the maximum range
+
+of its perception.
+
+Darkvision A monster with darkvision can see in the dark within
+
+a specific radius. The monster can see in dim light
+
+within the radius as if it were bright light, and in
+
+darkness as if it were dim light. The monster can’t
+
+discern color in darkness, only shades of gray. Many
+
+creatures that live underground have this special
+
+sense.
+
+Armor, Weapon, and Tool Proficiencies Assume that a creature is proficient with its armor, weapons,
+
+and tools. If you swap them out, you decide whether the
+
+creature is proficient with its new equipment.
+
+For example, a hill giant typically wears hide armor and
+
+wields a greatclub. You could equip a hill giant with chain
+
+mail and a greataxe instead, and assume the giant is
+
+proficient with both, one or the other, or neither.
+
+See the Player’s Handbook for rules on using armor or
+
+weapons without proficiency.
+
+Tremorsense A monster with tremorsense can detect and pinpoint
+
+the origin of vibrations within a specific radius,
+
+provided that the monster and the source of the
+
+vibrations are in contact with the same ground or
+
+substance. Tremorsense can’t be used to detect
+
+flying or incorporeal creatures. Many burrowing
+
+creatures, such as ankhegs and umber hulks, have
+
+this special sense.
+
+Truesight A monster with truesight can, out to a specific range,
+
+see in normal and magical darkness, see invisible
+
+creatures and objects, automatically detect visual
+
+illusions and succeed on saving throws against them,
+
+and perceive the original form of a shapechanger or
+
+a creature that is transformed by magic.
+
+Furthermore, the monster can see into the Ethereal
+
+Plane within the same range.
+
+Languages The languages that a monster can speak are listed in
+
+alphabetical order. Sometimes a monster can
+
+understand a language but can’t speak it, and this is
+
+noted in its entry. A “—” indicates that a creature
+
+neither speaks nor understands any language.
+
+Telepathy Telepathy is a magical ability that allows a monster
+
+to communicate mentally with another creature
+
+within a specified range. The contacted creature
+
+doesn’t need to share a language with the monster to
+
+communicate in this way with it, but it must be able
+
+to understand at least one language. A creature
+
+without telepathy can receive and respond to
+
+telepathic messages but can’t initiate or terminate a
+
+telepathic conversation.
+
+A telepathic monster doesn’t need to see a
+
+contacted creature and can end the telepathic
+
+contact at any time. The contact is broken as soon as
+
+the two creatures are no longer within range of each
+
+other or if the telepathic monster contacts a
+
+different creature within range. A telepathic monster
+
+can initiate or terminate a telepathic conversation
+
+without using an action, but while the monster is
+
+incapacitated, it can’t initiate telepathic contact, and
+
+any current contact is terminated.
+
+A creature within the area of an antimagic field or
+
+in any other location where magic doesn’t function
+
+can’t send or receive telepathic messages.
+
+System Reference Document 5.1 258
+
+Challenge A monster’s challenge rating tells you how great a
+
+threat the monster is. An appropriately equipped
+
+and well-­‐‑rested party of four adventurers should be
+
+able to defeat a monster that has a challenge rating
+
+equal to its level without suffering any deaths. For
+
+example, a party of four 3rd-­‐‑level characters should
+
+find a monster with a challenge rating of 3 to be a
+
+worthy challenge, but not a deadly one.
+
+Monsters that are significantly weaker than 1st-­‐‑ level characters have a challenge rating lower than 1.
+
+Monsters with a challenge rating of 0 are
+
+insignificant except in large numbers; those with no
+
+effective attacks are worth no experience points,
+
+while those that have attacks are worth 10 XP each.
+
+Some monsters present a greater challenge than
+
+even a typical 20th-­‐‑level party can handle. These
+
+monsters have a challenge rating of 21 or higher and
+
+are specifically designed to test player skill.
+
+Experience Points The number of experience points (XP) a monster is
+
+worth is based on its challenge rating. Typically, XP
+
+is awarded for defeating the monster, although the
+
+GM may also award XP for neutralizing the threat
+
+posed by the monster in some other manner.
+
+Unless something tells you otherwise, a monster
+
+summoned by a spell or other magical ability is
+
+worth the XP noted in its stat block.
+
+Experience Points by Challenge Rating
+
+Challenge XP Challenge XP
+
+0 0 or 10 14 11,500
+
+1/8 25 15 13,000
+
+1/4 50 16 15,000
+
+1/2 100 17 18,000
+
+1 200 18 20,000
+
+2 450 19 22,000
+
+3 700 20 25,000
+
+4 1,100 21 33,000
+
+5 1,800 22 41,000
+
+6 2,300 23 50,000
+
+7 2,900 24 62,000
+
+8 3,900 25 75,000
+
+9 5,000 26 90,000
+
+10 5,900 27 105,000
+
+11 7,200 28 120,000
+
+12 8,400 29 135,000
+
+13 10,000 30 155,000
+
+Special Traits Special traits (which appear after a monster’s
+
+challenge rating but before any actions or reactions)
+
+are characteristics that are likely to be relevant in a
+
+combat encounter and that require some
+
+explanation.
+
+Innate Spellcasting A monster with the innate ability to cast spells has
+
+the Innate Spellcasting special trait. Unless noted
+
+otherwise, an innate spell of 1st level or higher is
+
+always cast at its lowest possible level and can’t be
+
+cast at a higher level. If a monster has a cantrip
+
+where its level matters and no level is given, use the
+
+monster’s challenge rating.
+
+An innate spell can have special rules or
+
+restrictions. For example, a drow mage can innately
+
+cast the levitate spell, but the spell has a “self only”
+
+restriction, which means that the spell affects only
+
+the drow mage.
+
+A monster’s innate spells can’t be swapped out
+
+with other spells. If a monster’s innate spells don’t
+
+require attack rolls, no attack bonus is given for
+
+them.
+
+Spellcasting A monster with the Spellcasting special trait has a
+
+spellcaster level and spell slots, which it uses to cast
+
+its spells of 1st level and higher (as explained in the
+
+Player’s Handbook). The spellcaster level is also used
+
+for any cantrips included in the feature.
+
+The monster has a list of spells known or prepared
+
+from a specific class. The list might also include
+
+spells from a feature in that class, such as the Divine
+
+Domain feature of the cleric or the Druid Circle
+
+feature of the druid. The monster is considered a
+
+member of that class when attuning to or using a
+
+magic item that requires membership in the class or
+
+access to its spell list.
+
+A monster can cast a spell from its list at a higher
+
+level if it has the spell slot to do so. For example, a
+
+drow mage with the 3rd-­‐‑level lightning bolt spell can
+
+cast it as a 5th-­‐‑level spell by using one of its 5th-­‐‑level
+
+spell slots.
+
+You can change the spells that a monster knows or
+
+has prepared, replacing any spell on its spell list with
+
+a spell of the same level and from the same class list.
+
+If you do so, you might cause the monster to be a
+
+greater or lesser threat than suggested by its
+
+challenge rating.
+
+System Reference Document 5.1 259
+
+Psionics A monster that casts spells using only the power of
+
+its mind has the psionics tag added to its Spellcasting
+
+or Innate Spellcasting special trait. This tag carries
+
+no special rules of its own, but other parts of the
+
+game might refer to it. A monster that has this tag
+
+typically doesn’t require any components to cast its
+
+spells.
+
+Actions When a monster takes its action, it can choose from
+
+the options in the Actions section of its stat block or
+
+use one of the actions available to all creatures, such
+
+as the Dash or Hide action, as described in the
+
+Player’s Handbook.
+
+Melee and Ranged Attacks The most common actions that a monster will take
+
+in combat are melee and ranged attacks. These can
+
+be spell attacks or weapon attacks, where the
+
+“weapon” might be a manufactured item or a natural
+
+weapon, such as a claw or tail spike. For more
+
+information on different kinds of attacks, see the
+
+Player’s Handbook.
+
+Creature vs. Target. The target of a melee or
+
+ranged attack is usually either one creature or one
+
+target, the difference being that a “target” can be a
+
+creature or an object.
+
+Hit. Any damage dealt or other effects that occur
+
+as a result of an attack hitting a target are described
+
+after the “Hit” notation. You have the option of
+
+taking average damage or rolling the damage; for
+
+this reason, both the average damage and the die
+
+expression are presented.
+
+Miss. If an attack has an effect that occurs on a
+
+miss, that information is presented after the “Miss:”
+
+notation.
+
+Multiattack A creature that can make multiple attacks on its turn
+
+has the Multiattack action. A creature can’t use
+
+Multiattack when making an opportunity attack,
+
+which must be a single melee attack.
+
+Ammunition A monster carries enough ammunition to make its
+
+ranged attacks. You can assume that a monster has
+
+2d4 pieces of ammunition for a thrown weapon
+
+attack, and 2d10 pieces of ammunition for a
+
+projectile weapon such as a bow or crossbow.
+
+Reactions If a monster can do something special with its
+
+reaction, that information is contained here. If a
+
+creature has no special reaction, this section is
+
+absent.
+
+Limited Usage Some special abilities have restrictions on the
+
+number of times they can be used.
+
+X/Day. The notation “X/Day” means a special
+
+ability can be used X number of times and that a
+
+monster must finish a long rest to regain expended
+
+uses. For example, “1/Day” means a special ability
+
+can be used once and that the monster must finish a
+
+long rest to use it again.
+
+Recharge X–Y. The notation “Recharge X–Y”
+
+means a monster can use a special ability once and
+
+that the ability then has a random chance of
+
+recharging during each subsequent round of combat.
+
+At the start of each of the monster’s turns, roll a d6.
+
+If the roll is one of the numbers in the recharge
+
+notation, the monster regains the use of the special
+
+ability. The ability also recharges when the monster
+
+finishes a short or long rest.
+
+For example, “Recharge 5–6” means a monster can
+
+use the special ability once. Then, at the start of the
+
+monster’s turn, it regains the use of that ability if it
+
+rolls a 5 or 6 on a d6.
+
+Recharge after a Short or Long Rest. This
+
+notation means that a monster can use a special
+
+ability once and then must finish a short or long rest
+
+to use it again.
+
+Grapple Rules for Monsters Many monsters have special attacks that allow them to
+
+quickly grapple prey. When a monster hits with such an
+
+attack, it doesn’t need to make an additional ability check to
+
+determine whether the grapple succeeds, unless the attack
+
+says otherwise.
+
+A creature grappled by the monster can use its action to
+
+try to escape. To do so, it must succeed on a Strength
+
+(Athletics) or Dexterity (Acrobatics) check against the escape
+
+DC in the monster’s stat block. If no escape DC is given,
+
+assume the DC is 10 + the monster’s Strength (Athletics)
+
+modifier.
+
+Equipment A stat block rarely refers to equipment, other than
+
+armor or weapons used by a monster. A creature
+
+that customarily wears clothes, such as a humanoid,
+
+is assumed to be dressed appropriately.
+
+System Reference Document 5.1 260
+
+You can equip monsters with additional gear and
+
+trinkets however you like, and you decide how much
+
+of a monster’s equipment is recoverable after the
+
+creature is slain and whether any of that equipment
+
+is still usable. A battered suit of armor made for a
+
+monster is rarely usable by someone else, for
+
+instance.
+
+If a spellcasting monster needs material
+
+components to cast its spells, assume that it has the
+
+material components it needs to cast the spells in its
+
+stat block.
+
+Legendary Creatures A legendary creature can do things that ordinary
+
+creatures can’t. It can take special actions outside its
+
+turn, and it might exert magical influence for miles
+
+around.
+
+If a creature assumes the form of a legendary
+
+creature, such as through a spell, it doesn’t gain that
+
+form’s legendary actions, lair actions, or regional
+
+effects.
+
+Legendary Actions A legendary creature can take a certain number of
+
+special actions—called legendary actions—outside
+
+its turn. Only one legendary action option can be
+
+used at a time and only at the end of another
+
+creature’s turn. A creature regains its spent
+
+legendary actions at the start of its turn. It can forgo
+
+using them, and it can’t use them while incapacitated
+
+or otherwise unable to take actions. If surprised, it
+
+can’t use them until after its first turn in the combat.
+
+A Legendary Creature’s Lair A legendary creature might have a section
+
+describing its lair and the special effects it can create
+
+while there, either by act of will or simply by being
+
+present. Such a section applies only to a legendary
+
+creature that spends a great deal of time in its lair.
+
+Lair Actions If a legendary creature has lair actions, it can use
+
+them to harness the ambient magic in its lair. On
+
+initiative count 20 (losing all initiative ties), it can
+
+use one of its lair action options. It can’t do so while
+
+incapacitated or otherwise unable to take actions. If
+
+surprised, it can’t use one until after its first turn in
+
+the combat.
+
+Regional Effects The mere presence of a legendary creature can have
+
+strange and wondrous effects on its environment, as
+
+noted in this section. Regional effects end abruptly
+
+or dissipate over time when the legendary creature
+
+dies.
+
+System Reference Document 5.1 261
+
+Monsters (A) Aboleth
+
+Large aberration, lawful evil
+
+Armor Class 17 (natural armor)
+
+Hit Points 135 (18d10 + 36)
+
+Speed 10 ft., swim 40 ft.
+
+STR DEX CON INT WIS CHA
+
+21 (+5) 9 (−1) 15 (+2) 18 (+4) 15 (+2) 18 (+4)
+
+Saving Throws Con +6, Int +8, Wis +6
+
+Skills History +12, Perception +10
+
+Senses darkvision 120 ft., passive Perception 20
+
+Languages Deep Speech, telepathy 120 ft.
+
+Challenge 10 (5,900 XP)
+
+Amphibious. The aboleth can breathe air and water.
+
+Mucous Cloud. While underwater, the aboleth is
+
+surrounded by transformative mucus. A creature that
+
+touches the aboleth or that hits it with a melee attack
+
+while within 5 feet of it must make a DC 14
+
+Constitution saving throw. On a failure, the creature is
+
+diseased for 1d4 hours. The diseased creature can
+
+breathe only underwater.
+
+Probing Telepathy. If a creature communicates
+
+telepathically with the aboleth, the aboleth learns the
+
+creature’s greatest desires if the aboleth can see the
+
+creature.
+
+Actions
+
+Multiattack. The aboleth makes three tentacle attacks.
+
+Tentacle. Melee Weapon Attack: +9 to hit, reach 10 ft.,
+
+one target. Hit: 12 (2d6 + 5) bludgeoning damage. If
+
+the target is a creature, it must succeed on a DC 14
+
+Constitution saving throw or become diseased. The
+
+disease has no effect for 1 minute and can be removed
+
+by any magic that cures disease. After 1 minute, the
+
+diseased creature’s skin becomes translucent and slimy,
+
+the creature can’t regain hit points unless it is
+
+underwater, and the disease can be removed only by
+
+heal or another disease-­‐curing spell of 6th level or
+
+higher. When the creature is outside a body of water, it
+
+takes 6 (1d12) acid damage every 10 minutes unless
+
+moisture is applied to the skin before 10 minutes have
+
+passed.
+
+Tail. Melee Weapon Attack: +9 to hit, reach 10 ft. one
+
+target. Hit: 15 (3d6 + 5) bludgeoning damage.
+
+Enslave (3/Day). The aboleth targets one creature it
+
+can see within 30 feet of it. The target must succeed on
+
+a DC 14 Wisdom saving throw or be magically charmed
+
+by the aboleth until the aboleth dies or until it is on a
+
+different plane of existence from the target. The
+
+charmed target is under the aboleth’s control and can’t
+
+take reactions, and the aboleth and the target can
+
+communicate telepathically with each other over any
+
+distance.
+
+Whenever the charmed target takes damage, the
+
+target can repeat the saving throw. On a success, the
+
+effect ends. No more than once every 24 hours, the
+
+target can also repeat the saving throw when it is at
+
+least 1 mile away from the aboleth.
+
+Legendary Actions
+
+The aboleth can take 3 legendary actions, choosing
+
+from the options below. Only one legendary action
+
+option can be used at a time and only at the end of
+
+another creature’s turn. The aboleth regains spent
+
+legendary actions at the start of its turn.
+
+Detect. The aboleth makes a Wisdom (Perception)
+
+check.
+
+Tail Swipe. The aboleth makes one tail attack.
+
+Psychic Drain (Costs 2 Actions). One creature charmed
+
+by the aboleth takes 10 (3d6) psychic damage, and
+
+the aboleth regains hit points equal to the damage
+
+the creature takes.
+
+Angels Deva
+
+Medium celestial, lawful good
+
+Armor Class 17 (natural armor)
+
+Hit Points 136 (16d8 + 64)
+
+Speed 30 ft., fly 90 ft.
+
+STR DEX CON INT WIS CHA
+
+18 (+4) 18 (+4) 18 (+4) 17 (+3) 20 (+5) 20 (+5)
+
+Saving Throws Wis +9, Cha +9
+
+Skills Insight +9, Perception +9
+
+Damage Resistances radiant; bludgeoning, piercing,
+
+and slashing from nonmagical attacks
+
+Condition Immunities charmed, exhaustion, frightened
+
+Senses darkvision 120 ft., passive Perception 19
+
+System Reference Document 5.1 262
+
+Languages all, telepathy 120 ft.
+
+Challenge 10 (5,900 XP)
+
+Angelic Weapons. The deva’s weapon attacks are
+
+magical. When the deva hits with any weapon, the
+
+weapon deals an extra 4d8 radiant damage (included in
+
+the attack).
+
+Innate Spellcasting. The deva’s spellcasting ability is
+
+Charisma (spell save DC 17). The deva can innately cast
+
+the following spells, requiring only verbal components:
+
+At will: detect evil and good
+
+1/day each: commune, raise dead
+
+Magic Resistance. The deva has advantage on saving
+
+throws against spells and other magical effects.
+
+Actions
+
+Multiattack. The deva makes two melee attacks.
+
+Mace. Melee Weapon Attack: +8 to hit, reach 5 ft., one
+
+target. Hit: 7 (1d6 + 4) bludgeoning damage plus 18
+
+(4d8) radiant damage.
+
+Healing Touch (3/Day). The deva touches another
+
+creature. The target magically regains 20 (4d8 + 2) hit
+
+points and is freed from any curse, disease, poison,
+
+blindness, or deafness.
+
+Change Shape. The deva magically polymorphs into a
+
+humanoid or beast that has a challenge rating equal to
+
+or less than its own, or back into its true form. It
+
+reverts to its true form if it dies. Any equipment it is
+
+wearing or carrying is absorbed or borne by the new
+
+form (the deva’s choice).
+
+In a new form, the deva retains its game statistics
+
+and ability to speak, but its AC, movement modes,
+
+Strength, Dexterity, and special senses are replaced by
+
+those of the new form, and it gains any statistics and
+
+capabilities (except class features, legendary actions,
+
+and lair actions) that the new form has but that it lacks.
+
+Planetar
+
+Large celestial, lawful good
+
+Armor Class 19 (natural armor)
+
+Hit Points 200 (16d10 + 112)
+
+Speed 40 ft., fly 120 ft.
+
+STR DEX CON INT WIS CHA
+
+24 (+7) 20 (+5) 24 (+7) 19 (+4) 22 (+6) 25 (+7)
+
+Saving Throws Con +12, Wis +11, Cha +12
+
+Skills Perception +11
+
+Damage Resistances radiant; bludgeoning, piercing,
+
+and slashing from nonmagical attacks
+
+Condition Immunities charmed, exhaustion, frightened
+
+Senses truesight 120 ft., passive Perception 21
+
+Languages all, telepathy 120 ft.
+
+Challenge 16 (15,000 XP)
+
+Angelic Weapons. The planetar’s weapon attacks are
+
+magical. When the planetar hits with any weapon, the
+
+weapon deals an extra 5d8 radiant damage (included in
+
+the attack).
+
+Divine Awareness. The planetar knows if it hears a lie.
+
+Innate Spellcasting. The planetar’s spellcasting ability
+
+is Charisma (spell save DC 20). The planetar can
+
+innately cast the following spells, requiring no material
+
+components:
+
+At will: detect evil and good, invisibility (self only)
+
+3/day each: blade barrier, dispel evil and good, flame
+
+strike, raise dead
+
+1/day each: commune, control weather, insect plague
+
+Magic Resistance. The planetar has advantage on
+
+saving throws against spells and other magical effects.
+
+Actions
+
+Multiattack. The planetar makes two melee attacks.
+
+Greatsword. Melee Weapon Attack: +12 to hit, reach 5
+
+ft., one target. Hit: 21 (4d6 + 7) slashing damage plus
+
+22 (5d8) radiant damage.
+
+Healing Touch (4/Day). The planetar touches another
+
+creature. The target magically regains 30 (6d8 + 3) hit
+
+points and is freed from any curse, disease, poison,
+
+blindness, or deafness.
+
+Solar
+
+Large celestial, lawful good
+
+Armor Class 21 (natural armor)
+
+Hit Points 243 (18d10 + 144)
+
+Speed 50 ft., fly 150 ft.
+
+STR DEX CON INT WIS CHA
+
+26 (+8) 22 (+6) 26 (+8) 25 (+7) 25 (+7) 30 (+10)
+
+System Reference Document 5.1 263
+
+Saving Throws Int +14, Wis +14, Cha +17
+
+Skills Perception +14
+
+Damage Resistances radiant; bludgeoning, piercing,
+
+and slashing from nonmagical attacks
+
+Damage Immunities necrotic, poison
+
+Condition Immunities charmed, exhaustion, frightened,
+
+poisoned
+
+Senses truesight 120 ft., passive Perception 24
+
+Languages all, telepathy 120 ft.
+
+Challenge 21 (33,000 XP)
+
+Angelic Weapons. The solar’s weapon attacks are
+
+magical. When the solar hits with any weapon, the
+
+weapon deals an extra 6d8 radiant damage (included in
+
+the attack).
+
+Divine Awareness. The solar knows if it hears a lie.
+
+Innate Spellcasting. The solar’s spellcasting ability is
+
+Charisma (spell save DC 25). It can innately cast the
+
+following spells, requiring no material components:
+
+At will: detect evil and good, invisibility (self only)
+
+3/day each: blade barrier, dispel evil and good,
+
+resurrection
+
+1/day each: commune, control weather
+
+Magic Resistance. The solar has advantage on saving
+
+throws against spells and other magical effects.
+
+Actions
+
+Multiattack. The solar makes two greatsword attacks.
+
+Greatsword. Melee Weapon Attack: +15 to hit, reach 5
+
+ft., one target. Hit: 22 (4d6 + 8) slashing damage plus
+
+27 (6d8) radiant damage.
+
+Slaying Longbow. Ranged Weapon Attack: +13 to hit,
+
+range 150/600 ft., one target. Hit: 15 (2d8 + 6) piercing
+
+damage plus 27 (6d8) radiant damage. If the target is a
+
+creature that has 100 hit points or fewer, it must
+
+succeed on a DC 15 Constitution saving throw or die.
+
+Flying Sword. The solar releases its greatsword to
+
+hover magically in an unoccupied space within 5 feet of
+
+it. If the solar can see the sword, the solar can mentally
+
+command it as a bonus action to fly up to 50 feet and
+
+either make one attack against a target or return to the
+
+solar’s hands. If the hovering sword is targeted by any
+
+effect, the solar is considered to be holding it. The
+
+hovering sword falls if the solar dies.
+
+Healing Touch (4/Day). The solar touches another
+
+creature. The target magically regains 40 (8d8 + 4) hit
+
+points and is freed from any curse, disease, poison,
+
+blindness, or deafness.
+
+Legendary Actions
+
+The solar can take 3 legendary actions, choosing from
+
+the options below. Only one legendary action option
+
+can be used at a time and only at the end of another
+
+creature’s turn. The solar regains spent legendary
+
+actions at the start of its turn.
+
+Teleport. The solar magically teleports, along with any
+
+equipment it is wearing or carrying, up to 120 feet to
+
+an unoccupied space it can see.
+
+Searing Burst (Costs 2 Actions). The solar emits
+
+magical, divine energy. Each creature of its choice in
+
+a 10-­‐foot radius must make a DC 23 Dexterity saving
+
+throw, taking 14 (4d6) fire damage plus 14 (4d6)
+
+radiant damage on a failed save, or half as much
+
+damage on a successful one.
+
+Blinding Gaze (Costs 3 Actions). The solar targets one
+
+creature it can see within 30 feet of it. If the target
+
+can see it, the target must succeed on a DC 15
+
+Constitution saving throw or be blinded until magic
+
+such as the lesser restoration spell removes the
+
+blindness.
+
+Animated Objects Animated Armor
+
+Medium construct, unaligned
+
+Armor Class 18 (natural armor)
+
+Hit Points 33 (6d8 + 6)
+
+Speed 25 ft.
+
+STR DEX CON INT WIS CHA
+
+14 (+2) 11 (+0) 13 (+1) 1 (−5) 3 (−4) 1 (−5)
+
+Damage Immunities poison, psychic
+
+Condition Immunities blinded, charmed, deafened,
+
+exhaustion, frightened, paralyzed, petrified,
+
+poisoned
+
+Senses blindsight 60 ft. (blind beyond this radius),
+
+passive Perception 6
+
+Languages —
+
+Challenge 1 (200 XP)
+
+Antimagic Susceptibility. The armor is incapacitated
+
+while in the area of an antimagic field. If targeted by
+
+dispel magic, the armor must succeed on a
+
+System Reference Document 5.1 264
+
+Constitution saving throw against the caster’s spell
+
+save DC or fall unconscious for 1 minute.
+
+False Appearance. While the armor remains
+
+motionless, it is indistinguishable from a normal suit of
+
+armor.
+
+Actions
+
+Multiattack. The armor makes two melee attacks.
+
+Slam. Melee Weapon Attack: +4 to hit, reach 5 ft., one
+
+target. Hit: 5 (1d6 + 2) bludgeoning damage.
+
+Flying Sword
+
+Small construct, unaligned
+
+Armor Class 17 (natural armor)
+
+Hit Points 17 (5d6)
+
+Speed 0 ft., fly 50 ft. (hover)
+
+STR DEX CON INT WIS CHA
+
+12 (+1) 15 (+2) 11 (+0) 1 (−5) 5 (−3) 1 (−5)
+
+Saving Throws Dex +4
+
+Damage Immunities poison, psychic
+
+Condition Immunities blinded, charmed, deafened,
+
+frightened, paralyzed, petrified, poisoned
+
+Senses blindsight 60 ft. (blind beyond this radius),
+
+passive Perception 7
+
+Languages —
+
+Challenge 1/4 (50 XP)
+
+Antimagic Susceptibility. The sword is incapacitated
+
+while in the area of an antimagic field. If targeted by
+
+dispel magic, the sword must succeed on a
+
+Constitution saving throw against the caster’s spell
+
+save DC or fall unconscious for 1 minute.
+
+False Appearance. While the sword remains
+
+motionless and isn’t flying, it is indistinguishable from a
+
+normal sword.
+
+Actions
+
+Longsword. Melee Weapon Attack: +3 to hit, reach 5 ft.,
+
+one target. Hit: 5 (1d8 + 1) slashing damage.
+
+Rug of Smothering
+
+Large construct, unaligned
+
+Armor Class 12
+
+Hit Points 33 (6d10)
+
+Speed 10 ft.
+
+STR DEX CON INT WIS CHA
+
+17 (+3) 14 (+2) 10 (+0) 1 (−5) 3 (−4) 1 (−5)
+
+Damage Immunities poison, psychic
+
+Condition Immunities blinded, charmed, deafened,
+
+frightened, paralyzed, petrified, poisoned
+
+Senses blindsight 60 ft. (blind beyond this radius),
+
+passive Perception 6
+
+Languages —
+
+Challenge 2 (450 XP)
+
+Antimagic Susceptibility. The rug is incapacitated while
+
+in the area of an antimagic field. If targeted by dispel
+
+magic, the rug must succeed on a Constitution saving
+
+throw against the caster’s spell save DC or fall
+
+unconscious for 1 minute.
+
+Damage Transfer. While it is grappling a creature, the
+
+rug takes only half the damage dealt to it, and the
+
+creature grappled by the rug takes the other half.
+
+False Appearance. While the rug remains motionless, it
+
+is indistinguishable from a normal rug.
+
+Actions
+
+Smother. Melee Weapon Attack: +5 to hit, reach 5 ft.,
+
+one Medium or smaller creature. Hit: The creature is
+
+grappled (escape DC 13). Until this grapple ends, the
+
+target is restrained, blinded, and at risk of suffocating,
+
+and the rug can’t smother another target. In addition,
+
+at the start of each of the target’s turns, the target
+
+takes 10 (2d6 + 3) bludgeoning damage.
+
+Ankheg
+
+Large monstrosity, unaligned
+
+Armor Class 14 (natural armor), 11 while prone
+
+Hit Points 39 (6d10 + 6)
+
+Speed 30 ft., burrow 10 ft.
+
+STR DEX CON INT WIS CHA
+
+17 (+3) 11 (+0) 13 (+1) 1 (−5) 13 (+1) 6 (−2)
+
+Senses darkvision 60 ft., tremorsense 60 ft., passive
+
+Perception 11
+
+Languages —
+
+Challenge 2 (450 XP)
+
+System Reference Document 5.1 265
+
+Actions
+
+Bite. Melee Weapon Attack: +5 to hit, reach 5 ft., one
+
+target. Hit: 10 (2d6 + 3) slashing damage plus 3 (1d6)
+
+acid damage. If the target is a Large or smaller creature,
+
+it is grappled (escape DC 13). Until this grapple ends,
+
+the ankheg can bite only the grappled creature and has
+
+advantage on attack rolls to do so.
+
+Acid Spray (Recharge 6). The ankheg spits acid in a line
+
+that is 30 feet long and 5 feet wide, provided that it has
+
+no creature grappled. Each creature in that line must
+
+make a DC 13 Dexterity saving throw, taking 10 (3d6)
+
+acid damage on a failed save, or half as much damage
+
+on a successful one.
+
+Azer
+
+Medium elemental, lawful neutral
+
+Armor Class 17 (natural armor, shield)
+
+Hit Points 39 (6d8 + 12)
+
+Speed 30 ft.
+
+STR DEX CON INT WIS CHA
+
+17 (+3) 12 (+1) 15 (+2) 12 (+1) 13 (+1) 10 (+0)
+
+Saving Throws Con +4
+
+Damage Immunities fire, poison
+
+Condition Immunities poisoned
+
+Senses passive Perception 11
+
+Languages Ignan
+
+Challenge 2 (450 XP)
+
+Heated Body. A creature that touches the azer or hits it
+
+with a melee attack while within 5 feet of it takes 5
+
+(1d10) fire damage.
+
+Heated Weapons. When the azer hits with a metal
+
+melee weapon, it deals an extra 3 (1d6) fire damage
+
+(included in the attack).
+
+Illumination. The azer sheds bright light in a 10-­‐foot
+
+radius and dim light for an additional 10 feet.
+
+Actions
+
+Warhammer. Melee Weapon Attack: +5 to hit, reach 5
+
+ft., one target. Hit: 7 (1d8 + 3) bludgeoning damage, or
+
+8 (1d10 + 3) bludgeoning damage if used with two
+
+hands to make a melee attack, plus 3 (1d6) fire damage.
+
+Monsters (B) Basilisk
+
+Medium monstrosity, unaligned
+
+Armor Class 15 (natural armor)
+
+Hit Points 52 (8d8 + 16)
+
+Speed 20 ft.
+
+STR DEX CON INT WIS CHA
+
+16 (+3) 8 (−1) 15 (+2) 2 (−4) 8 (−1) 7 (−2)
+
+Senses darkvision 60 ft., passive Perception 9
+
+Languages —
+
+Challenge 3 (700 XP)
+
+Petrifying Gaze. If a creature starts its turn within 30
+
+feet of the basilisk and the two of them can see each
+
+other, the basilisk can force the creature to make a DC
+
+12 Constitution saving throw if the basilisk isn’t
+
+incapacitated. On a failed save, the creature magically
+
+begins to turn to stone and is restrained. It must repeat
+
+the saving throw at the end of its next turn. On a
+
+success, the effect ends. On a failure, the creature is
+
+petrified until freed by the greater restoration spell or
+
+other magic.
+
+A creature that isn’t surprised can avert its eyes to
+
+avoid the saving throw at the start of its turn. If it does
+
+so, it can’t see the basilisk until the start of its next turn,
+
+when it can avert its eyes again. If it looks at the
+
+basilisk in the meantime, it must immediately make the
+
+save.
+
+If the basilisk sees its reflection within 30 feet of it in
+
+bright light, it mistakes itself for a rival and targets
+
+itself with its gaze.
+
+Actions
+
+Bite. Melee Weapon Attack: +5 to hit, reach 5 ft., one
+
+target. Hit: 10 (2d6 + 3) piercing damage plus 7 (2d6)
+
+poison damage.
+
+Behir
+
+Huge monstrosity, neutral evil
+
+Armor Class 17 (natural armor)
+
+Hit Points 168 (16d12 + 64)
+
+Speed 50 ft., climb 40 ft.
+
+System Reference Document 5.1 266
+
+STR DEX CON INT WIS CHA
+
+23 (+6) 16 (+3) 18 (+4) 7 (−2) 14 (+2) 12 (+1)
+
+Skills Perception +6, Stealth +7
+
+Damage Immunities lightning
+
+Senses darkvision 90 ft., passive Perception 16
+
+Languages Draconic
+
+Challenge 11 (7,200 XP)
+
+Actions
+
+Multiattack. The behir makes two attacks: one with its
+
+bite and one to constrict.
+
+Bite. Melee Weapon Attack: +10 to hit, reach 10 ft.,
+
+one target. Hit: 22 (3d10 + 6) piercing damage.
+
+Constrict. Melee Weapon Attack: +10 to hit, reach 5 ft.,
+
+one Large or smaller creature. Hit: 17 (2d10 + 6)
+
+bludgeoning damage plus 17 (2d10 + 6) slashing
+
+damage. The target is grappled (escape DC 16) if the
+
+behir isn’t already constricting a creature, and the
+
+target is restrained until this grapple ends.
+
+Lightning Breath (Recharge 5–6). The behir exhales a
+
+line of lightning that is 20 feet long and 5 feet wide.
+
+Each creature in that line must make a DC 16 Dexterity
+
+saving throw, taking 66 (12d10) lightning damage on a
+
+failed save, or half as much damage on a successful one.
+
+Swallow. The behir makes one bite attack against a
+
+Medium or smaller target it is grappling. If the attack
+
+hits, the target is also swallowed, and the grapple ends.
+
+While swallowed, the target is blinded and restrained,
+
+it has total cover against attacks and other effects
+
+outside the behir, and it takes 21 (6d6) acid damage at
+
+the start of each of the behir’s turns. A behir can have
+
+only one creature swallowed at a time.
+
+If the behir takes 30 damage or more on a single turn
+
+from the swallowed creature, the behir must succeed
+
+on a DC 14 Constitution saving throw at the end of that
+
+turn or regurgitate the creature, which falls prone in a
+
+space within 10 feet of the behir. If the behir dies, a
+
+swallowed creature is no longer restrained by it and can
+
+escape from the corpse by using 15 feet of movement,
+
+exiting prone.
+
+Bugbear
+
+Medium humanoid (goblinoid), chaotic evil
+
+Armor Class 16 (hide armor, shield)
+
+Hit Points 27 (5d8 + 5)
+
+Speed 30 ft.
+
+STR DEX CON INT WIS CHA
+
+15 (+2) 14 (+2) 13 (+1) 8 (−1) 11 (+0) 9 (−1)
+
+Skills Stealth +6, Survival +2
+
+Senses darkvision 60 ft., passive Perception 10
+
+Languages Common, Goblin
+
+Challenge 1 (200 XP)
+
+Brute. A melee weapon deals one extra die of its damage
+
+when the bugbear hits with it (included in the attack).
+
+Surprise Attack. If the bugbear surprises a creature and
+
+hits it with an attack during the first round of combat,
+
+the target takes an extra 7 (2d6) damage from the
+
+attack.
+
+Actions
+
+Morningstar. Melee Weapon Attack: +4 to hit, reach 5
+
+ft., one target. Hit: 11 (2d8 + 2) piercing damage.
+
+Javelin. Melee or Ranged Weapon Attack: +4 to hit,
+
+reach 5 ft. or range 30/120 ft., one target. Hit: 9 (2d6 +
+
+2) piercing damage in melee or 5 (1d6 + 2) piercing damage at range. Bulette
+
+Large monstrosity, unaligned
+
+Armor Class 17 (natural armor)
+
+Hit Points 94 (9d10 + 45)
+
+Speed 40 ft., burrow 40 ft.
+
+STR DEX CON INT WIS CHA
+
+19 (+4) 11 (+0) 21 (+5) 2 (−4) 10 (+0) 5 (−3)
+
+Skills Perception +6
+
+Senses darkvision 60 ft., tremorsense 60 ft., passive
+
+Perception 16
+
+Languages —
+
+Challenge 5 (1,800 XP)
+
+Standing Leap. The bulette’s long jump is up to 30 feet
+
+and its high jump is up to 15 feet, with or without a
+
+running start.
+
+Actions
+
+Bite. Melee Weapon Attack: +7 to hit, reach 5 ft., one
+
+target. Hit: 30 (4d12 + 4) piercing damage.
+
+System Reference Document 5.1 267
+
+Deadly Leap. If the bulette jumps at least 15 feet as
+
+part of its movement, it can then use this action to land
+
+on its feet in a space that contains one or more other
+
+creatures. Each of those creatures must succeed on a
+
+DC 16 Strength or Dexterity saving throw (target’s
+
+choice) or be knocked prone and take 14 (3d6 + 4)
+
+bludgeoning damage plus 14 (3d6 + 4) slashing
+
+damage. On a successful save, the creature takes only
+
+half the damage, isn’t knocked prone, and is pushed 5
+
+feet out of the bulette’s space into an unoccupied
+
+space of the creature’s choice. If no unoccupied space
+
+is within range, the creature instead falls prone in the
+
+bulette’s space.
+
+Monsters (C) Centaur
+
+Large monstrosity, neutral good
+
+Armor Class 12
+
+Hit Points 45 (6d10 + 12)
+
+Speed 50 ft.
+
+STR DEX CON INT WIS CHA
+
+18 (+4) 14 (+2) 14 (+2) 9 (−1) 13 (+1) 11 (+0)
+
+Skills Athletics +6, Perception +3, Survival +3
+
+Senses passive Perception 13
+
+Languages Elvish, Sylvan
+
+Challenge 2 (450 XP)
+
+Charge. If the centaur moves at least 30 feet straight
+
+toward a target and then hits it with a pike attack on
+
+the same turn, the target takes an extra 10 (3d6)
+
+piercing damage.
+
+Actions
+
+Multiattack. The centaur makes two attacks: one with
+
+its pike and one with its hooves or two with its
+
+longbow.
+
+Pike. Melee Weapon Attack: +6 to hit, reach 10 ft., one
+
+target. Hit: 9 (1d10 + 4) piercing damage.
+
+Hooves. Melee Weapon Attack: +6 to hit, reach 5 ft.,
+
+one target. Hit: 11 (2d6 + 4) bludgeoning damage.
+
+Longbow. Ranged Weapon Attack: +4 to hit, range
+
+150/600 ft., one target. Hit: 6 (1d8 + 2) piercing
+
+damage.
+
+Chimera
+
+Large monstrosity, chaotic evil
+
+Armor Class 14 (natural armor)
+
+Hit Points 114 (12d10 + 48)
+
+Speed 30 ft., fly 60 ft.
+
+STR DEX CON INT WIS CHA
+
+19 (+4) 11 (+0) 19 (+4) 3 (−4) 14 (+2) 10 (+0)
+
+Skills Perception +8
+
+Senses darkvision 60 ft., passive Perception 18
+
+Languages understands Draconic but can’t speak
+
+Challenge 6 (2,300 XP)
+
+Actions
+
+Multiattack. The chimera makes three attacks: one
+
+with its bite, one with its horns, and one with its claws.
+
+When its fire breath is available, it can use the breath
+
+in place of its bite or horns.
+
+Bite. Melee Weapon Attack: +7 to hit, reach 5 ft., one
+
+target. Hit: 11 (2d6 + 4) piercing damage.
+
+Horns. Melee Weapon Attack: +7 to hit, reach 5 ft., one
+
+target. Hit: 10 (1d12 + 4) bludgeoning damage.
+
+Claws. Melee Weapon Attack: +7 to hit, reach 5 ft., one
+
+target. Hit: 11 (2d6 + 4) slashing damage.
+
+Fire Breath (Recharge 5–6). The dragon head exhales
+
+fire in a 15-­‐foot cone. Each creature in that area must
+
+make a DC 15 Dexterity saving throw, taking 31 (7d8)
+
+fire damage on a failed save, or half as much damage
+
+on a successful one.
+
+Chuul
+
+Large aberration, chaotic evil
+
+Armor Class 16 (natural armor)
+
+Hit Points 93 (11d10 + 33)
+
+Speed 30 ft., swim 30 ft.
+
+STR DEX CON INT WIS CHA
+
+19 (+4) 10 (+0) 16 (+3) 5 (−3) 11 (+0) 5 (−3)
+
+Skills Perception +4
+
+Damage Immunities poison
+
+Condition Immunities poisoned
+
+Senses darkvision 60 ft., passive Perception 14
+
+Languages understands Deep Speech but can’t speak
+
+System Reference Document 5.1 268
+
+Challenge 4 (1,100 XP)
+
+Amphibious. The chuul can breathe air and water.
+
+Sense Magic. The chuul senses magic within 120 feet
+
+of it at will. This trait otherwise works like the detect
+
+magic spell but isn’t itself magical.
+
+Actions
+
+Multiattack. The chuul makes two pincer attacks. If the
+
+chuul is grappling a creature, the chuul can also use its
+
+tentacles once.
+
+Pincer. Melee Weapon Attack: +6 to hit, reach 10 ft.,
+
+one target. Hit: 11 (2d6 + 4) bludgeoning damage. The
+
+target is grappled (escape DC 14) if it is a Large or
+
+smaller creature and the chuul doesn’t have two other
+
+creatures grappled.
+
+Tentacles. One creature grappled by the chuul must
+
+succeed on a DC 13 Constitution saving throw or be
+
+poisoned for 1 minute. Until this poison ends, the
+
+target is paralyzed. The target can repeat the saving
+
+throw at the end of each of its turns, ending the effect
+
+on itself on a success.
+
+Cloaker
+
+Large aberration, chaotic neutral
+
+Armor Class 14 (natural armor)
+
+Hit Points 78 (12d10 + 12)
+
+Speed 10 ft., fly 40 ft.
+
+STR DEX CON INT WIS CHA
+
+17 (+3) 15 (+2) 12 (+1) 13 (+1) 12 (+1) 14 (+2)
+
+Skills Stealth +5
+
+Senses darkvision 60 ft., passive Perception 11
+
+Languages Deep Speech, Undercommon
+
+Challenge 8 (3,900 XP)
+
+Damage Transfer. While attached to a creature, the
+
+cloaker takes only half the damage dealt to it (rounded
+
+down), and that creature takes the other half.
+
+False Appearance. While the cloaker remains
+
+motionless without its underside exposed, it is
+
+indistinguishable from a dark leather cloak.
+
+Light Sensitivity. While in bright light, the cloaker has
+
+disadvantage on attack rolls and Wisdom (Perception)
+
+checks that rely on sight.
+
+Actions
+
+Multiattack. The cloaker makes two attacks: one with
+
+its bite and one with its tail.
+
+Bite. Melee Weapon Attack: +6 to hit, reach 5 ft., one
+
+creature. Hit: 10 (2d6 + 3) piercing damage, and if the
+
+target is Large or smaller, the cloaker attaches to it. If
+
+the cloaker has advantage against the target, the
+
+cloaker attaches to the target’s head, and the target is
+
+blinded and unable to breathe while the cloaker is
+
+attached. While attached, the cloaker can make this
+
+attack only against the target and has advantage on the
+
+attack roll. The cloaker can detach itself by spending 5
+
+feet of its movement. A creature, including the target,
+
+can take its action to detach the cloaker by succeeding
+
+on a DC 16 Strength check.
+
+Tail. Melee Weapon Attack: +6 to hit, reach 10 ft., one
+
+creature. Hit: 7 (1d8 + 3) slashing damage.
+
+Moan. Each creature within 60 feet of the cloaker that
+
+can hear its moan and that isn’t an aberration must
+
+succeed on a DC 13 Wisdom saving throw or become
+
+frightened until the end of the cloaker’s next turn. If a
+
+creature’s saving throw is successful, the creature is
+
+immune to the cloaker’s moan for the next 24 hours
+
+Phantasms (Recharges after a Short or Long Rest). The
+
+cloaker magically creates three illusory duplicates of
+
+itself if it isn’t in bright light. The duplicates move with
+
+it and mimic its actions, shifting position so as to make
+
+it impossible to track which cloaker is the real one. If
+
+the cloaker is ever in an area of bright light, the
+
+duplicates disappear.
+
+Whenever any creature targets the cloaker with an
+
+attack or a harmful spell while a duplicate remains,
+
+that creature rolls randomly to determine whether it
+
+targets the cloaker or one of the duplicates. A creature
+
+is unaffected by this magical effect if it can’t see or if it
+
+relies on senses other than sight.
+
+A duplicate has the cloaker’s AC and uses its saving
+
+throws. If an attack hits a duplicate, or if a duplicate
+
+fails a saving throw against an effect that deals damage,
+
+the duplicate disappears.
+
+Cockatrice
+
+Small monstrosity, unaligned
+
+Armor Class 11
+
+Hit Points 27 (6d6 + 6)
+
+Speed 20 ft., fly 40 ft.
+
+System Reference Document 5.1 269
+
+STR DEX CON INT WIS CHA
+
+6 (−2) 12 (+1) 12 (+1) 2 (−4) 13 (+1) 5 (−3)
+
+Senses darkvision 60 ft., passive Perception 11
+
+Languages —
+
+Challenge 1/2 (100 XP)
+
+Actions
+
+Bite. Melee Weapon Attack: +3 to hit, reach 5 ft., one
+
+creature. Hit: 3 (1d4 + 1) piercing damage, and the
+
+target must succeed on a DC 11 Constitution saving
+
+throw against being magically petrified. On a failed
+
+save, the creature begins to turn to stone and is
+
+restrained. It must repeat the saving throw at the end
+
+of its next turn. On a success, the effect ends. On a
+
+failure, the creature is petrified for 24 hours.
+
+Couatl
+
+Medium celestial, lawful good
+
+Armor Class 19 (natural armor)
+
+Hit Points 97 (13d8 + 39)
+
+Speed 30 ft., fly 90 ft.
+
+STR DEX CON INT WIS CHA
+
+16 (+3) 20 (+5) 17 (+3) 18 (+4) 20 (+5) 18 (+4)
+
+Saving Throws Con +5, Wis +7, Cha +6
+
+Damage Resistances radiant
+
+Damage Immunities psychic; bludgeoning, piercing,
+
+and slashing from nonmagical attacks
+
+Senses truesight 120 ft., passive Perception 15
+
+Languages all, telepathy 120 ft.
+
+Challenge 4 (1,100 XP)
+
+Innate Spellcasting. The couatl’s spellcasting ability is
+
+Charisma (spell save DC 14). It can innately cast the
+
+following spells, requiring only verbal components:
+
+At will: detect evil and good, detect magic, detect
+
+thoughts
+
+3/day each: bless, create food and water, cure wounds,
+
+lesser restoration, protection from poison, sanctuary,
+
+shield
+
+1/day each: dream, greater restoration, scrying
+
+Magic Weapons. The couatl’s weapon attacks are
+
+magical.
+
+Shielded Mind. The couatl is immune to scrying and to
+
+any effect that would sense its emotions, read its
+
+thoughts, or detect its location.
+
+Actions
+
+Bite. Melee Weapon Attack: +8 to hit, reach 5 ft., one
+
+creature. Hit: 8 (1d6 + 5) piercing damage, and the
+
+target must succeed on a DC 13 Constitution saving
+
+throw or be poisoned for 24 hours. Until this poison
+
+ends, the target is unconscious. Another creature can
+
+use an action to shake the target awake.
+
+Constrict. Melee Weapon Attack: +6 to hit, reach 10 ft.,
+
+one Medium or smaller creature. Hit: 10 (2d6 + 3)
+
+bludgeoning damage, and the target is grappled
+
+(escape DC 15). Until this grapple ends, the target is
+
+restrained, and the couatl can’t constrict another
+
+target.
+
+Change Shape. The couatl magically polymorphs into a
+
+humanoid or beast that has a challenge rating equal to
+
+or less than its own, or back into its true form. It
+
+reverts to its true form if it dies. Any equipment it is
+
+wearing or carrying is absorbed or borne by the new
+
+form (the couatl’s choice).
+
+In a new form, the couatl retains its game statistics
+
+and ability to speak, but its AC, movement modes,
+
+Strength, Dexterity, and other actions are replaced by
+
+those of the new form, and it gains any statistics and
+
+capabilities (except class features, legendary actions,
+
+and lair actions) that the new form has but that it lacks.
+
+If the new form has a bite attack, the couatl can use its
+
+bite in that form.
+
+Monsters (D) Darkmantle
+
+Small monstrosity, unaligned
+
+Armor Class 11
+
+Hit Points 22 (5d6 + 5)
+
+Speed 10 ft., fly 30 ft.
+
+STR DEX CON INT WIS CHA
+
+16 (+3) 12 (+1) 13 (+1) 2 (−4) 10 (+0) 5 (−3)
+
+Skills Stealth +3
+
+Senses blindsight 60 ft., passive Perception 10
+
+Languages —
+
+System Reference Document 5.1 270
+
+Challenge 1/2 (100 XP)
+
+Echolocation. The darkmantle can’t use its blindsight
+
+while deafened.
+
+False Appearance. While the darkmantle remains
+
+motionless, it is indistinguishable from a cave
+
+formation such as a stalactite or stalagmite.
+
+Actions
+
+Crush. Melee Weapon Attack: +5 to hit, reach 5 ft., one
+
+creature. Hit: 6 (1d6 + 3) bludgeoning damage, and the
+
+darkmantle attaches to the target. If the target is
+
+Medium or smaller and the darkmantle has advantage
+
+on the attack roll, it attaches by engulfing the target’s
+
+head, and the target is also blinded and unable to
+
+breathe while the darkmantle is attached in this way.
+
+While attached to the target, the darkmantle can
+
+attack no other creature except the target but has
+
+advantage on its attack rolls. The darkmantle’s speed
+
+also becomes 0, it can’t benefit from any bonus to its
+
+speed, and it moves with the target.
+
+A creature can detach the darkmantle by making a
+
+successful DC 13 Strength check as an action. On its
+
+turn, the darkmantle can detach itself from the target
+
+by using 5 feet of movement.
+
+Darkness Aura (1/Day). A 15-­‐foot radius of magical
+
+darkness extends out from the darkmantle, moves with
+
+it, and spreads around corners. The darkness lasts as
+
+long as the darkmantle maintains concentration, up to
+
+10 minutes (as if concentrating on a spell). Darkvision
+
+can’t penetrate this darkness, and no natural light can
+
+illuminate it. If any of the darkness overlaps with an
+
+area of light created by a spell of 2nd level or lower,
+
+the spell creating the light is dispelled.
+
+Demons Balor
+
+Huge fiend (demon), chaotic evil
+
+Armor Class 19 (natural armor)
+
+Hit Points 262 (21d12 + 126)
+
+Speed 40 ft., fly 80 ft.
+
+STR DEX CON INT WIS CHA
+
+26 (+8) 15 (+2) 22 (+6) 20 (+5) 16 (+3) 22 (+6)
+
+Saving Throws Str +14, Con +12, Wis +9, Cha +12
+
+Damage Resistances cold, lightning; bludgeoning,
+
+piercing, and slashing from nonmagical attacks
+
+Damage Immunities fire, poison
+
+Condition Immunities poisoned
+
+Senses truesight 120 ft., passive Perception 13
+
+Languages Abyssal, telepathy 120 ft.
+
+Challenge 19 (22,000 XP)
+
+Death Throes. When the balor dies, it explodes, and
+
+each creature within 30 feet of it must make a DC 20
+
+Dexterity saving throw, taking 70 (20d6) fire damage
+
+on a failed save, or half as much damage on a
+
+successful one. The explosion ignites flammable
+
+objects in that area that aren’t being worn or carried,
+
+and it destroys the balor’s weapons.
+
+Fire Aura. At the start of each of the balor’s turns, each
+
+creature within 5 feet of it takes 10 (3d6) fire damage,
+
+and flammable objects in the aura that aren’t being
+
+worn or carried ignite. A creature that touches the
+
+balor or hits it with a melee attack while within 5 feet
+
+of it takes 10 (3d6) fire damage.
+
+Magic Resistance. The balor has advantage on saving
+
+throws against spells and other magical effects.
+
+Magic Weapons. The balor’s weapon attacks are
+
+magical.
+
+Actions
+
+Multiattack. The balor makes two attacks: one with its
+
+longsword and one with its whip.
+
+Longsword. Melee Weapon Attack: +14 to hit, reach 10
+
+ft., one target. Hit: 21 (3d8 + 8) slashing damage plus
+
+13 (3d8) lightning damage. If the balor scores a critical
+
+hit, it rolls damage dice three times, instead of twice.
+
+Whip. Melee Weapon Attack: +14 to hit, reach 30 ft.,
+
+one target. Hit: 15 (2d6 + 8) slashing damage plus 10
+
+(3d6) fire damage, and the target must succeed on a
+
+DC 20 Strength saving throw or be pulled up to 25 feet
+
+toward the balor.
+
+Teleport. The balor magically teleports, along with any
+
+equipment it is wearing or carrying, up to 120 feet to
+
+an unoccupied space it can see.
+
+Dretch
+
+Small fiend (demon), chaotic evil
+
+Armor Class 11 (natural armor)
+
+Hit Points 18 (4d6 + 4)
+
+Speed 20 ft.
+
+System Reference Document 5.1 271
+
+STR DEX CON INT WIS CHA
+
+11 (+0) 11 (+0) 12 (+1) 5 (−3) 8 (−1) 3 (−4)
+
+Damage Resistances cold, fire, lightning
+
+Damage Immunities poison
+
+Condition Immunities poisoned
+
+Senses darkvision 60 ft., passive Perception 9
+
+Languages Abyssal, telepathy 60 ft. (works only with
+
+creatures that understand Abyssal)
+
+Challenge 1/4 (50 XP)
+
+Actions
+
+Multiattack. The dretch makes two attacks: one with
+
+its bite and one with its claws.
+
+Bite. Melee Weapon Attack: +2 to hit, reach 5 ft., one
+
+target. Hit: 3 (1d6) piercing damage.
+
+Claws. Melee Weapon Attack: +2 to hit, reach 5 ft., one
+
+target. Hit: 5 (2d4) slashing damage.
+
+Fetid Cloud (1/Day). A 10-­‐foot radius of disgusting
+
+green gas extends out from the dretch. The gas spreads
+
+around corners, and its area is lightly obscured. It lasts
+
+for 1 minute or until a strong wind disperses it. Any
+
+creature that starts its turn in that area must succeed
+
+on a DC 11 Constitution saving throw or be poisoned
+
+until the start of its next turn. While poisoned in this
+
+way, the target can take either an action or a bonus
+
+action on its turn, not both, and can’t take reactions.
+
+Glabrezu
+
+Large fiend (demon), chaotic evil
+
+Armor Class 17 (natural armor)
+
+Hit Points 157 (15d10 + 75)
+
+Speed 40 ft.
+
+STR DEX CON INT WIS CHA
+
+20 (+5) 15 (+2) 21 (+5) 19 (+4) 17 (+3) 16 (+3)
+
+Saving Throws Str +9, Con +9, Wis +7, Cha +7
+
+Damage Resistances cold, fire, lightning; bludgeoning,
+
+piercing, and slashing from nonmagical attacks
+
+Damage Immunities poison
+
+Condition Immunities poisoned
+
+Senses truesight 120 ft., passive Perception 13
+
+Languages Abyssal, telepathy 120 ft.
+
+Challenge 9 (5,000 XP)
+
+Innate Spellcasting. The glabrezu’s spellcasting ability
+
+is Intelligence (spell save DC 16). The glabrezu can
+
+innately cast the following spells, requiring no material
+
+components:
+
+At will: darkness, detect magic, dispel magic
+
+1/day each: confusion, fly, power word stun
+
+Magic Resistance. The glabrezu has advantage on
+
+saving throws against spells and other magical effects.
+
+Actions
+
+Multiattack. The glabrezu makes four attacks: two with
+
+its pincers and two with its fists. Alternatively, it makes
+
+two attacks with its pincers and casts one spell.
+
+Pincer. Melee Weapon Attack: +9 to hit, reach 10 ft.,
+
+one target. Hit: 16 (2d10 + 5) bludgeoning damage. If
+
+the target is a Medium or smaller creature, it is
+
+grappled (escape DC 15). The glabrezu has two pincers,
+
+each of which can grapple only one target.
+
+Fist. Melee Weapon Attack: +9 to hit, reach 5 ft., one
+
+target. Hit: 7 (2d4 + 2) bludgeoning damage.
+
+Hezrou
+
+Large fiend (demon), chaotic evil
+
+Armor Class 16 (natural armor)
+
+Hit Points 136 (13d10 + 65)
+
+Speed 30 ft.
+
+STR DEX CON INT WIS CHA
+
+19 (+4) 17 (+3) 20 (+5) 5 (−3) 12 (+1) 13 (+1)
+
+Saving Throws Str +7, Con +8, Wis +4
+
+Damage Resistances cold, fire, lightning; bludgeoning,
+
+piercing, and slashing from nonmagical attacks
+
+Damage Immunities poison
+
+Condition Immunities poisoned
+
+Senses darkvision 120 ft., passive Perception 11
+
+Languages Abyssal, telepathy 120 ft.
+
+Challenge 8 (3,900 XP)
+
+Magic Resistance. The hezrou has advantage on saving
+
+throws against spells and other magical effects.
+
+Stench. Any creature that starts its turn within 10 feet
+
+of the hezrou must succeed on a DC 14 Constitution
+
+saving throw or be poisoned until the start of its next
+
+turn. On a successful saving throw, the creature is
+
+immune to the hezrou’s stench for 24 hours.
+
+System Reference Document 5.1 272
+
+Actions
+
+Multiattack. The hezrou makes three attacks: one with
+
+its bite and two with its claws.
+
+Bite. Melee Weapon Attack: +7 to hit, reach 5 ft., one
+
+target. Hit: 15 (2d10 + 4) piercing damage.
+
+Claw. Melee Weapon Attack: +7 to hit, reach 5 ft., one
+
+target. Hit: 11 (2d6 + 4) slashing damage.
+
+Marilith
+
+Large fiend (demon), chaotic evil
+
+Armor Class 18 (natural armor)
+
+Hit Points 189 (18d10 + 90)
+
+Speed 40 ft.
+
+STR DEX CON INT WIS CHA
+
+18 (+4) 20 (+5) 20 (+5) 18 (+4) 16 (+3) 20 (+5)
+
+Saving Throws Str +9, Con +10, Wis +8, Cha +10
+
+Damage Resistances cold, fire, lightning; bludgeoning,
+
+piercing, and slashing from nonmagical attacks
+
+Damage Immunities poison
+
+Condition Immunities poisoned
+
+Senses truesight 120 ft., passive Perception 13
+
+Languages Abyssal, telepathy 120 ft.
+
+Challenge 16 (15,000 XP)
+
+Magic Resistance. The marilith has advantage on
+
+saving throws against spells and other magical effects.
+
+Magic Weapons. The marilith’s weapon attacks are
+
+magical.
+
+Reactive. The marilith can take one reaction on every
+
+turn in a combat.
+
+Actions
+
+Multiattack. The marilith makes seven attacks: six with
+
+its longswords and one with its tail.
+
+Longsword. Melee Weapon Attack: +9 to hit, reach 5 ft.,
+
+one target. Hit: 13 (2d8 + 4) slashing damage.
+
+Tail. Melee Weapon Attack: +9 to hit, reach 10 ft., one
+
+creature. Hit: 15 (2d10 + 4) bludgeoning damage. If the
+
+target is Medium or smaller, it is grappled (escape DC
+
+19). Until this grapple ends, the target is restrained, the
+
+marilith can automatically hit the target with its tail,
+
+and the marilith can’t make tail attacks against other
+
+targets.
+
+Teleport. The marilith magically teleports, along with
+
+any equipment it is wearing or carrying, up to 120 feet
+
+to an unoccupied space it can see.
+
+Reactions
+
+Parry. The marilith adds 5 to its AC against one melee
+
+attack that would hit it. To do so, the marilith must see
+
+the attacker and be wielding a melee weapon.
+
+Nalfeshnee
+
+Large fiend (demon), chaotic evil
+
+Armor Class 18 (natural armor)
+
+Hit Points 184 (16d10 + 96)
+
+Speed 20 ft., fly 30 ft.
+
+STR DEX CON INT WIS CHA
+
+21 (+5) 10 (+0) 22 (+6) 19 (+4) 12 (+1) 15 (+2)
+
+Saving Throws Con +11, Int +9, Wis +6, Cha +7
+
+Damage Resistances cold, fire, lightning; bludgeoning,
+
+piercing, and slashing from nonmagical attacks
+
+Damage Immunities poison
+
+Condition Immunities poisoned
+
+Senses truesight 120 ft., passive Perception 11
+
+Languages Abyssal, telepathy 120 ft.
+
+Challenge 13 (10,000 XP)
+
+Magic Resistance. The nalfeshnee has advantage on
+
+saving throws against spells and other magical effects.
+
+Actions
+
+Multiattack. The nalfeshnee uses Horror Nimbus if it
+
+can. It then makes three attacks: one with its bite and
+
+two with its claws.
+
+Bite. Melee Weapon Attack: +10 to hit, reach 5 ft., one
+
+target. Hit: 32 (5d10 + 5) piercing damage.
+
+Claw. Melee Weapon Attack: +10 to hit, reach 10 ft.,
+
+one target. Hit: 15 (3d6 + 5) slashing damage.
+
+Horror Nimbus (Recharge 5–6). The nalfeshnee
+
+magically emits scintillating, multicolored light. Each
+
+creature within 15 feet of the nalfeshnee that can see
+
+the light must succeed on a DC 15 Wisdom saving
+
+throw or be frightened for 1 minute. A creature can
+
+repeat the saving throw at the end of each of its turns,
+
+ending the effect on itself on a success. If a creature’s
+
+saving throw is successful or the effect ends for it, the
+
+System Reference Document 5.1 273
+
+creature is immune to the nalfeshnee’s Horror Nimbus
+
+for the next 24 hours.
+
+Teleport. The nalfeshnee magically teleports, along
+
+with any equipment it is wearing or carrying, up to 120
+
+feet to an u
