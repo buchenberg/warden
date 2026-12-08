@@ -7,7 +7,7 @@
  * catches failures and serializes them for the model — including
  * argument-parse failures, which are the caller's fault, not the tool's.
  */
-import { rollExpression, type RollBreakdown } from "../engine/dice.js";
+import { rollExpression, type Rng, type RollBreakdown } from "../engine/dice.js";
 import type { CampaignState, DiceLogEntry } from "../store/state.js";
 import type { EventBus } from "../events/bus.js";
 import { ToolError } from "./errors.js";
@@ -28,6 +28,11 @@ export interface ToolContext {
   state: CampaignState;
   /** Present when a session is attached; tools emit domain events here. */
   events?: EventBus;
+  /**
+   * Random source for every roll a tool makes (injectable for reproducible
+   * tests and sessions). Defaults to Math.random.
+   */
+  rng?: Rng;
 }
 
 export interface Tool {
@@ -82,12 +87,35 @@ export async function dispatchTool(
   }
 }
 
+/**
+ * The single audit path for rolls: append to the campaign dice log and emit
+ * dice:rolled. Every roll — roll_dice, initiative, attacks, death saves —
+ * goes through here, so diceLog is a complete record of every number the
+ * Warden ever narrated.
+ */
+export function logDice(
+  ctx: ToolContext,
+  expression: string,
+  reason: string,
+  rolls: number[],
+  total: number,
+): void {
+  const entry: DiceLogEntry = { turn: ctx.state.turn, expression, reason, total, rolls };
+  ctx.state.diceLog.push(entry);
+  ctx.events?.emit("dice:rolled", entry);
+}
+
 function formatRoll(roll: RollBreakdown): string {
   const parts: string[] = [];
   if (roll.dice.length) parts.push(roll.dice.join(", "));
   if (roll.dropped.length) parts.push(`dropped: ${roll.dropped.join(", ")}`);
   if (roll.modifier) parts.push(`modifier: ${roll.modifier > 0 ? "+" : ""}${roll.modifier}`);
   return `${roll.expression} → [${parts.join(" | ")}] total ${roll.total}`;
+}
+
+/** The most recent diceLog entry (the one logDice just appended). */
+function lastLogged(ctx: ToolContext): DiceLogEntry {
+  return ctx.state.diceLog[ctx.state.diceLog.length - 1]!;
 }
 
 /** Roll dice — the only source of randomness in warden. */
@@ -112,19 +140,11 @@ export const rollDice: Tool = {
     const reason = String(args.reason ?? "unnamed roll");
     let roll: RollBreakdown;
     try {
-      roll = rollExpression(expression);
+      roll = rollExpression(expression, ctx.rng);
     } catch (err) {
       throw new ToolError(`invalid dice expression '${expression}': ${(err as Error).message}`, "invalid_args");
     }
-    const entry: DiceLogEntry = {
-      turn: ctx.state.turn,
-      expression: roll.expression,
-      reason,
-      total: roll.total,
-      rolls: roll.dice,
-    };
-    ctx.state.diceLog.push(entry);
-    ctx.events?.emit("dice:rolled", entry);
-    return { json: { ...entry, formatted: formatRoll(roll) } };
+    logDice(ctx, roll.expression, reason, roll.dice, roll.total);
+    return { json: { ...lastLogged(ctx), formatted: formatRoll(roll) } };
   },
 };

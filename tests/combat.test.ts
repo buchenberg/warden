@@ -9,6 +9,7 @@ import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
 import { migrate, newState } from "../src/store/state.js";
+import { EventBus } from "../src/events/bus.js";
 import { setCharacterDirect, registerEntityDirect } from "./helpers.js";
 
 describe("combat engine", () => {
@@ -249,5 +250,102 @@ describe("combatant identity (bleat-fsc4)", () => {
     const migrated = migrate(state);
     expect(migrated.encounter?.order[0]?.id).toBe("Kael");
     expect(migrated.encounter?.order[1]?.id).toBe("goblin-one");
+  });
+});
+
+describe("combat audit trail (bleat-9acd)", () => {
+  const tools = buildTools();
+
+  function combatState() {
+    const state = newState("audit");
+    setCharacterDirect(state, { name: "Kael", class: "fighter" });
+    registerEntityDirect(state, {
+      id: "goblin-1", name: "Goblin One", kind: "creature", description: "scavenger",
+      hp: { current: 7, max: 7 }, ac: 10, statblock: "goblin",
+    });
+    return state;
+  }
+
+  it("begin_combat logs one initiative roll per participant", async () => {
+    const state = combatState();
+    await tools.get("begin_combat")!.run(
+      { participants: [{ name: "Kael" }, { name: "Goblin One" }] },
+      { state },
+    );
+    const initiatives = state.diceLog.filter((d) => d.reason.startsWith("initiative ("));
+    expect(initiatives).toHaveLength(2);
+    expect(state.diceLog.filter((d) => d.reason === "initiative (Kael)")).toHaveLength(1);
+    expect(state.diceLog.filter((d) => d.reason === "initiative (Goblin One)")).toHaveLength(1);
+    for (const entry of initiatives) {
+      expect(entry.rolls).toHaveLength(1);
+      expect(entry.total).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("attack logs its to-hit and damage rolls, consistent with the outcome", async () => {
+    const state = combatState();
+    const rng = makeSeededRng(7);
+    const result = await tools.get("attack")!.run(
+      { attacker: "Kael", weapon: "longsword", target: "Goblin One" },
+      { state, rng },
+    );
+    const outcome = result.json as { total: number; hit: boolean; damage?: number };
+    const attackEntries = state.diceLog.filter((d) => d.reason.startsWith("attack: Kael"));
+    expect(attackEntries).toHaveLength(1);
+    expect(attackEntries[0]!.total).toBe(outcome.total);
+    expect(attackEntries[0]!.expression).toMatch(/^1d20/);
+    if (outcome.hit) {
+      const damageEntries = state.diceLog.filter((d) => d.reason === "damage: Kael's longsword");
+      expect(damageEntries).toHaveLength(1);
+      expect(damageEntries[0]!.total).toBe(outcome.damage);
+    }
+    expect(state.diceLog.filter((d) => d.reason.startsWith("death save"))).toHaveLength(0);
+  });
+
+  it("death_save logs its roll", async () => {
+    const state = combatState();
+    state.encounter = {
+      round: 1,
+      order: [
+        { id: "Kael", name: "Kael", initiative: 15, isPlayer: true },
+        { id: "goblin-1", name: "Goblin One", initiative: 10, isPlayer: false },
+      ],
+      activeIndex: 0,
+      deathSaves: {},
+    };
+    state.character!.hp.current = 0;
+    await tools.get("death_save")!.run({ name: "Kael" }, { state, rng: makeSeededRng(3) });
+    const entries = state.diceLog.filter((d) => d.reason === "death save (Kael)");
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.rolls).toHaveLength(1);
+  });
+
+  it("combat rolls reach the event bus like roll_dice does", async () => {
+    const bus = new EventBus();
+    const rolled: string[] = [];
+    bus.on("dice:rolled", (e) => rolled.push(e.reason));
+    const state = combatState();
+    await tools.get("begin_combat")!.run(
+      { participants: [{ name: "Kael" }, { name: "Goblin One" }] },
+      { state, events: bus },
+    );
+    await tools.get("attack")!.run(
+      { attacker: "Kael", weapon: "longsword", target: "Goblin One" },
+      { state, events: bus },
+    );
+    expect(rolled.filter((r) => r.startsWith("initiative ("))).toHaveLength(2);
+    expect(rolled.some((r) => r.startsWith("attack:"))).toBe(true);
+  });
+
+  it("rng is injectable: same seed, same outcome", async () => {
+    const run = async () => {
+      const state = combatState();
+      const result = await tools.get("attack")!.run(
+        { attacker: "Kael", weapon: "longsword", target: "Goblin One" },
+        { state, rng: makeSeededRng(99) },
+      );
+      return result.json as { attackRoll: number; damage?: number };
+    };
+    expect(await run()).toEqual(await run());
   });
 });

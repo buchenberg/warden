@@ -13,6 +13,7 @@ import {
 import { abilityModifier } from "../engine/character.js";
 import { findMonster, findWeapon, monsters, conditions, weapons, spells, magicItems } from "../content/srd.js";
 import type { Tool } from "./index.js";
+import { logDice } from "./index.js";
 import { ToolError } from "./errors.js";
 
 function combatantTarget(
@@ -34,6 +35,11 @@ function slugify(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/** "+3" / "-2" / "" for a flat modifier in a dice expression. */
+function signed(mod: number): string {
+  return mod === 0 ? "" : mod > 0 ? `+${mod}` : `${mod}`;
 }
 
 interface ResolvedTarget {
@@ -118,7 +124,9 @@ const beginCombat: Tool = {
               ? abilityModifier(monster.abilities.dex)
               : 0;
       }
-      const initiative = rollD20() + mod;
+      const natural = rollD20(ctx.rng);
+      const initiative = natural + mod;
+      logDice(ctx, `1d20${signed(mod)}`, `initiative (${name})`, [natural], initiative);
       order.push({ id, name: isPlayer ? state.character!.name : name, initiative, isPlayer });
     }
     order.sort((a, b) => b.initiative - a.initiative);
@@ -234,7 +242,15 @@ const attackTool: Tool = {
         damageType,
         targetHp: target.hp,
       },
+      ctx.rng,
     );
+    // audit trail: every combat roll lands in diceLog and on the event bus
+    if (outcome.attackRecord) {
+      logDice(ctx, outcome.attackRecord.expression, `attack: ${label} vs ${target.label}`, outcome.attackRecord.dice, outcome.attackRecord.total);
+    }
+    if (outcome.hit && outcome.damageRecord) {
+      logDice(ctx, outcome.damageRecord.expression, `damage: ${label}`, outcome.damageRecord.dice, outcome.damageRecord.total);
+    }
 
     if (outcome.hit && outcome.damage !== undefined) {
       if (target.sheet) target.sheet.hp.current = outcome.hpAfter!;
@@ -270,8 +286,9 @@ const deathSave: Tool = {
     // Same identity as Combatant.id: the character's name or the entity's id.
     const key = t.sheet ? t.sheet.name : t.entity!.id;
     const tally = encounter.deathSaves[key] ?? { successes: 0, failures: 0 };
-    const result = rollDeathSave(tally);
+    const result = rollDeathSave(tally, ctx.rng);
     encounter.deathSaves[key] = result.tally;
+    logDice(ctx, "1d20", `death save (${t.sheet?.name ?? t.entity!.name})`, [result.roll], result.roll);
 
     if (result.regainedConsciousness) {
       holder.hp.current = 1;

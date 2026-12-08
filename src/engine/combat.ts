@@ -22,6 +22,21 @@ export interface AttackOutcome {
   targetDown?: boolean; // reached 0 hp
   targetDead?: boolean; // massive damage or failed death saves
   notes: string[];
+  /** Audit record for the to-hit roll (expression + dice + total). */
+  attackRecord?: RollRecord;
+  /** Audit record for the damage roll, when the attack hit. */
+  damageRecord?: RollRecord;
+}
+
+/** A single roll as recorded for the audit trail (dice log, events). */
+export interface RollRecord {
+  expression: string;
+  dice: number[];
+  total: number;
+}
+
+function withSign(mod: number): string {
+  return mod >= 0 ? `+${mod}` : `${mod}`;
 }
 
 /** Roll one d20, with optional advantage/disadvantage. */
@@ -70,6 +85,11 @@ export function resolveAttack(input: AttackInput, rng: Rng = Math.random): Attac
     hit,
     crit,
     notes,
+    attackRecord: {
+      expression: `1d20${withSign(input.toHit)}`,
+      dice: [natural],
+      total,
+    },
   };
   if (!hit) return outcome;
 
@@ -87,6 +107,11 @@ export function resolveAttack(input: AttackInput, rng: Rng = Math.random): Attac
   outcome.hpAfter = hpAfter;
   outcome.hpMax = input.targetHp.max;
   outcome.targetDown = hpAfter === 0;
+  outcome.damageRecord = {
+    expression: `${diceExpr}${withSign(input.damageMod)}`,
+    dice: damageRoll.dice,
+    total: damage,
+  };
   if (massive) {
     outcome.targetDead = true;
     notes.push("massive damage: target dies instantly");
