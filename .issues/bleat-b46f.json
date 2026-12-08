@@ -1,12 +1,14 @@
 {
   "id": "bleat-b46f",
   "title": "SQLite campaign store with real-time turn persistence",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "created_at": "2026-12-08T20:01:03.900318986Z",
   "created_by": "greg",
-  "updated_at": "2026-12-08T20:02:29.984020547Z",
+  "updated_at": "2026-12-08T20:02:30.024853561Z",
+  "closed_at": "2026-12-08T20:02:30.024853561Z",
+  "close_reason": "done — store merged, real-time persistence verified live",
   "labels": ["architecture","persistence"],
   "comments": [
     {
