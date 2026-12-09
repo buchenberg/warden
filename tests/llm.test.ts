@@ -158,7 +158,7 @@ describe("resolveConfig — the config file", () => {
   afterEach(() => resetUserConfigCache());
 
   it("a file provider sets its default base URL, model, and key variable", async () => {
-    await writeFile(file, JSON.stringify({ provider: "openrouter" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "openrouter" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, OPENROUTER_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://openrouter.ai/api/v1");
     expect(cfg.model).toBe("mistralai/mistral-small-3.2-24b-instruct");
@@ -166,14 +166,14 @@ describe("resolveConfig — the config file", () => {
   });
 
   it("file baseUrl and model apply when the environment is silent", async () => {
-    await writeFile(file, JSON.stringify({ provider: "deepseek", baseUrl: "https://file.test/v1", model: "file-model" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek", baseUrl: "https://file.test/v1", model: "file-model" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://file.test/v1");
     expect(cfg.model).toBe("file-model");
   });
 
   it("WARDEN_MODEL and WARDEN_API_BASE beat the file", async () => {
-    await writeFile(file, JSON.stringify({ provider: "deepseek", baseUrl: "https://file.test/v1", model: "file-model" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek", baseUrl: "https://file.test/v1", model: "file-model" } }));
     const cfg = resolveConfig(
       env({ WARDEN_CONFIG: file, DEEPSEEK_API_KEY: "sk", WARDEN_API_BASE: "https://env.test/v1", WARDEN_MODEL: "env-model" }),
     );
@@ -182,7 +182,7 @@ describe("resolveConfig — the config file", () => {
   });
 
   it("WARDEN_PROVIDER beats the file's provider", async () => {
-    await writeFile(file, JSON.stringify({ provider: "openai" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "openai" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
     expect(cfg.model).toBe("deepseek-flash");
@@ -190,7 +190,7 @@ describe("resolveConfig — the config file", () => {
 
   it("a provider switched from the environment does not inherit the file's model", async () => {
     // A file tuned for LM Studio, switched to DeepSeek without naming a model.
-    await writeFile(file, JSON.stringify({ provider: "lmstudio", model: "liquid/lfm2.5-1.2b" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
     expect(cfg.model).toBe("deepseek-flash");
@@ -202,41 +202,41 @@ describe("resolveConfig — the config file", () => {
   });
 
   it("the file's model still applies when the environment names the same provider", async () => {
-    await writeFile(file, JSON.stringify({ provider: "deepseek", model: "deepseek-v4-pro" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek", model: "deepseek-v4-pro" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.model).toBe("deepseek-v4-pro");
   });
 
   it("apiKeyEnv wins over WARDEN_API_KEY and the provider's variable", async () => {
-    await writeFile(file, JSON.stringify({ provider: "openai", apiKeyEnv: "WARDEN_TEST_KEY" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "openai", apiKeyEnv: "WARDEN_TEST_KEY" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TEST_KEY: "mk", WARDEN_API_KEY: "wk", OPENAI_API_KEY: "ok" }));
     expect(cfg.apiKey).toBe("mk");
   });
 
   it("WARDEN_API_KEY wins over the provider's own variable", async () => {
-    await writeFile(file, JSON.stringify({ provider: "openai" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "openai" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_API_KEY: "wk", OPENAI_API_KEY: "ok" }));
     expect(cfg.apiKey).toBe("wk");
   });
 
   it("a keyless provider run names the provider's variable in the error", async () => {
-    await writeFile(file, JSON.stringify({ provider: "openrouter" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "openrouter" } }));
     expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/No API key.*OPENROUTER_API_KEY/);
   });
 
   it("the key error names apiKeyEnv when one is configured", async () => {
-    await writeFile(file, JSON.stringify({ apiKeyEnv: "WARDEN_TEST_KEY" }));
+    await writeFile(file, JSON.stringify({ warden: { apiKeyEnv: "WARDEN_TEST_KEY" } }));
     expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/WARDEN_TEST_KEY/);
   });
 
   it("an unknown provider throws from the file and from the environment", async () => {
-    await writeFile(file, JSON.stringify({ provider: "groq" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "groq" } }));
     expect(() => resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_API_KEY: "sk" }))).toThrow(/groq/);
     expect(() => resolveConfig(env({ WARDEN_PROVIDER: "groq", WARDEN_API_KEY: "sk" }))).toThrow(/groq/);
   });
 
   it("timeoutMs comes from the file and WARDEN_TIMEOUT_MS beats it", async () => {
-    await writeFile(file, JSON.stringify({ provider: "openai", timeoutMs: 1234 }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "openai", timeoutMs: 1234 } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, OPENAI_API_KEY: "sk" }));
     expect(cfg.timeoutMs).toBe(1234);
     const overridden = resolveConfig(env({ WARDEN_CONFIG: file, OPENAI_API_KEY: "sk", WARDEN_TIMEOUT_MS: "250" }));
@@ -244,7 +244,7 @@ describe("resolveConfig — the config file", () => {
   });
 
   it("lmstudio with no key anywhere resolves an empty key and the local base URL", async () => {
-    await writeFile(file, JSON.stringify({ provider: "lmstudio", model: "liquid/lfm2.5-1.2b" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file }));
     expect(cfg.apiKey).toBe("");
     expect(cfg.baseUrl).toBe("http://localhost:1234/v1");
@@ -252,12 +252,12 @@ describe("resolveConfig — the config file", () => {
   });
 
   it("lmstudio without a model throws, pointing at where to set one", async () => {
-    await writeFile(file, JSON.stringify({ provider: "lmstudio" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio" } }));
     expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/model/);
   });
 
   it("LMSTUDIO_API_KEY is used when it is the only key set", async () => {
-    await writeFile(file, JSON.stringify({ provider: "lmstudio", model: "liquid/lfm2.5-1.2b" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, LMSTUDIO_API_KEY: "sk" }));
     expect(cfg.apiKey).toBe("sk");
     expect(cfg.baseUrl).toBe("http://localhost:1234/v1");
@@ -275,7 +275,7 @@ describe("resolveConfig — the config file", () => {
   });
 
   it("an empty WARDEN_PROVIDER counts as unset", async () => {
-    await writeFile(file, JSON.stringify({ provider: "deepseek" }));
+    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek" } }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "", DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
     expect(cfg.model).toBe("deepseek-flash");

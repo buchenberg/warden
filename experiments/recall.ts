@@ -11,8 +11,8 @@
  *   pnpm exec tsx experiments/recall.ts
  *
  * The first two need nothing but the campaign database; the third needs an
- * embedding model configured (embeddingProvider + embeddingModel, or
- * WARDEN_EMBEDDING_*) and is skipped without one.
+ * embedding model configured (the `embedder` section, or EMBEDDER_*) and is
+ * skipped without one.
  */
 import { DatabaseSync } from "node:sqlite";
 import { resolveEmbedder } from "../src/agent/embeddings.js";

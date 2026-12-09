@@ -3,7 +3,7 @@
  * similar providers). Tool calling is the core of the harness.
  */
 import { SYSTEM_PROMPT } from "./prompt.js";
-import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName, type BookkeeperConfig } from "../config.js";
+import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName } from "../config.js";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -85,11 +85,14 @@ function isLoopback(baseUrl: string): boolean {
 export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
   const file = loadUserConfig(env);
   const configPath = userConfigPath(env);
+  // The Warden's own section of the config file — the same shape as the
+  // bookkeeper's and the embedder's.
+  const section = file.warden ?? {};
 
   // A provider explicitly picks its preset; the environment wins over the
   // file (an empty value counts as unset), and an unknown name is a hard
   // error, not a silent fallback.
-  const providerName = env.WARDEN_PROVIDER || file.provider;
+  const providerName = env.WARDEN_PROVIDER || section.provider;
   if (providerName !== undefined && !isProviderName(providerName)) {
     throw new Error(
       `unknown provider '${providerName}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
@@ -113,7 +116,7 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
       keySource = name;
     }
   };
-  if (file.apiKeyEnv) findKey(file.apiKeyEnv);
+  if (section.apiKeyEnv) findKey(section.apiKeyEnv);
   findKey("WARDEN_API_KEY");
   if (provider) findKey(provider.keyEnv);
   else {
@@ -131,7 +134,7 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
       : keySource === "OPENROUTER_API_KEY"
         ? PROVIDERS.openrouter
         : PROVIDERS.openai);
-  const baseUrl = env.WARDEN_API_BASE ?? file.baseUrl ?? preset.baseUrl;
+  const baseUrl = env.WARDEN_API_BASE ?? section.baseUrl ?? preset.baseUrl;
 
   // Local servers run without keys (the request then carries no
   // Authorization header at all); a cloud provider without a key is still a
@@ -150,49 +153,24 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
   // Studio model fails with a name that looks deliberately configured — so an
   // unnamed switch takes the new provider's default. WARDEN_MODEL carries a
   // model across providers on purpose.
-  const providerSwitched = providerName !== undefined && providerName !== file.provider;
+  const providerSwitched = providerName !== undefined && providerName !== section.provider;
   const model =
     env.WARDEN_MODEL ??
-    (providerSwitched ? undefined : file.model) ??
+    (providerSwitched ? undefined : section.model) ??
     (isLoopback(baseUrl) ? undefined : provider ? preset.model : defaultModelFor(baseUrl));
   if (model === undefined) {
     const where = configPath
-      ? `the 'model' field of ${configPath} or WARDEN_MODEL`
-      : "the config file's 'model' field or WARDEN_MODEL";
+      ? `the warden section's 'model' field in ${configPath}, or WARDEN_MODEL`
+      : "the warden section's 'model' field in the config file, or WARDEN_MODEL";
     throw new Error(`No model set for ${baseUrl} — choose one via ${where}.`);
   }
 
   const cfg: LlmConfig = { apiKey: apiKey ?? "", baseUrl, model };
-  const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : file.timeoutMs;
-  if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
-  return cfg;
-}
-
-/**
- * The bookkeeper runs once per turn at finalize, holding the commit open.
- * Its timeout is therefore shorter than the Warden's by default: a slow
- * cheap model should skip a turn's bookkeeping, not stall durability.
- */
-const DEFAULT_BOOKKEEPER_TIMEOUT_MS = 30_000;
-
-/**
- * Resolve the bookkeeper model's config, or null when none is configured
- * (the unified mode — the Warden keeps every tool and no extraction runs).
- * Precedence mirrors the main config: environment, then the file's
- * `bookkeeper` section; baseUrl and the API key fall back to the main
- * model's, so a single `model` is enough to turn the split on.
- */
-export function resolveBookkeeperConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig | null {
-  const section: BookkeeperConfig | undefined = loadUserConfig(env).bookkeeper;
-  const model = env.WARDEN_BOOKKEEPER_MODEL || section?.model;
-  if (!model) return null;
-  const main = resolveConfig(env);
-  const baseUrl = env.WARDEN_BOOKKEEPER_API_BASE || section?.baseUrl || main.baseUrl;
-  const apiKey = section?.apiKeyEnv ? (env[section.apiKeyEnv] || "") : main.apiKey;
-  const cfg: LlmConfig = { apiKey, baseUrl, model };
-  const timeoutMs = env.WARDEN_BOOKKEEPER_TIMEOUT_MS
-    ? Number(env.WARDEN_BOOKKEEPER_TIMEOUT_MS)
-    : section?.timeoutMs ?? DEFAULT_BOOKKEEPER_TIMEOUT_MS;
+  const timeoutMs = env.WARDEN_TIMEOUT_MS
+    ? Number(env.WARDEN_TIMEOUT_MS)
+    : section.timeoutMs !== undefined
+      ? Number(section.timeoutMs)
+      : undefined;
   if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
   return cfg;
 }

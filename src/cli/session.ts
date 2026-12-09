@@ -9,8 +9,9 @@ import { newState } from "../store/state.js";
 import { CampaignNotFoundError } from "../store/errors.js";
 import type { CampaignStore } from "../store/campaign-store.js";
 import { nextCampaignName, pickCampaign } from "./campaign-picker.js";
-import { HttpLlm, MockLlm, resolveBookkeeperConfig, resolveConfig, type Llm } from "../agent/llm.js";
+import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
 import { resolveEmbedder, type Embedder } from "../agent/embeddings.js";
+import { resolveEndpoint } from "../agent/endpoint.js";
 
 export interface SessionOptions {
   campaign?: string | undefined;
@@ -95,7 +96,7 @@ export async function bootstrapSession(opts: SessionOptions, store: CampaignStor
       bookkeeperModel = "scripted mock";
     }
   } else {
-    const cfg = resolveBookkeeperConfig();
+    const cfg = resolveEndpoint("bookkeeper");
     if (cfg) {
       bookkeeper = new HttpLlm(cfg);
       bookkeeperModel = cfg.model;

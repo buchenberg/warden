@@ -6,11 +6,11 @@
  * mode's behavior stays covered by the pre-existing suites.
  */
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { runTurn } from "../src/agent/loop.js";
-import { MockLlm, resolveBookkeeperConfig } from "../src/agent/llm.js";
+import { MockLlm } from "../src/agent/llm.js";
 import { bookkeeper, filterCalls, parseExtraction, rolledTotals } from "../src/agent/middleware/bookkeeper.js";
 import { contextAssembly } from "../src/agent/middleware/context-assembly.js";
 import { transcriptRecorder } from "../src/agent/middleware/transcript-recorder.js";
@@ -25,7 +25,6 @@ import { bootstrapSession } from "../src/cli/session.js";
 import { SqliteStore } from "../src/store/sqlite-store.js";
 import { setCharacterDirect, registerEntityDirect } from "./helpers.js";
 
-const env = (o: Record<string, string>) => o as unknown as NodeJS.ProcessEnv;
 
 let dir: string;
 beforeEach(async () => {
@@ -330,54 +329,6 @@ describe("bookkeeper middleware over a full turn", () => {
     const bk = bkReply('{"calls":[{"tool":"update_entity","args":{"name":"Old Marn","set_notes":{"mood":"angry"}}}]}');
     await runTurn(dm, buildTools(), { state }, "leave", pipeline(bk));
     expect(state.entities["old-marn"]?.notes).toEqual({});
-  });
-});
-
-describe("bookkeeper config resolution", () => {
-  it("is null — the split is off — when no model is configured", () => {
-    expect(resolveBookkeeperConfig(env({ WARDEN_API_KEY: "sk" }))).toBeNull();
-  });
-
-  it("an env-var model inherits the main model's base URL and key, with a 30s default timeout", () => {
-    const cfg = resolveBookkeeperConfig(env({ WARDEN_API_KEY: "sk", WARDEN_BOOKKEEPER_MODEL: "qwen/flash" }));
-    expect(cfg).toMatchObject({ apiKey: "sk", baseUrl: "https://api.openai.com/v1", model: "qwen/flash" });
-    expect(cfg!.timeoutMs).toBe(30_000);
-  });
-
-  it("the config-file section selects its own base URL, key variable, and timeout", async () => {
-    const file = path.join(dir, "config.json");
-    await writeFile(
-      file,
-      JSON.stringify({
-        provider: "deepseek",
-        bookkeeper: { model: "qwen3.7-flash", baseUrl: "https://openrouter.ai/api/v1", apiKeyEnv: "BAILIAN_KEY", timeoutMs: 5000 },
-      }),
-      "utf8",
-    );
-    const cfg = resolveBookkeeperConfig(
-      env({ WARDEN_CONFIG: file, DEEPSEEK_API_KEY: "main-key", BAILIAN_KEY: "bk-key" }),
-    );
-    expect(cfg).toMatchObject({
-      apiKey: "bk-key",
-      baseUrl: "https://openrouter.ai/api/v1",
-      model: "qwen3.7-flash",
-      timeoutMs: 5000,
-    });
-  });
-
-  it("env overrides beat the config-file section", async () => {
-    const file = path.join(dir, "config.json");
-    await writeFile(file, JSON.stringify({ bookkeeper: { model: "from-file" } }), "utf8");
-    const cfg = resolveBookkeeperConfig(
-      env({ WARDEN_CONFIG: file, WARDEN_API_KEY: "sk", WARDEN_BOOKKEEPER_MODEL: "from-env", WARDEN_BOOKKEEPER_TIMEOUT_MS: "1500" }),
-    );
-    expect(cfg).toMatchObject({ model: "from-env", timeoutMs: 1500 });
-  });
-
-  it("rejects credentials smuggled into the bookkeeper section", async () => {
-    const file = path.join(dir, "config.json");
-    await writeFile(file, JSON.stringify({ bookkeeper: { model: "m", apiKey: "nope" } }), "utf8");
-    expect(() => resolveBookkeeperConfig(env({ WARDEN_CONFIG: file, WARDEN_API_KEY: "sk" }))).toThrow(/bookkeeper\.apiKey/);
   });
 });
 

@@ -5,65 +5,7 @@
  * always optional: with none configured, or when the endpoint fails, recall
  * falls back to the keyword rule and the turn proceeds.
  */
-import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName } from "../config.js";
-
-export interface EmbeddingConfig {
-  baseUrl: string;
-  apiKey: string;
-  model: string;
-  timeoutMs: number | undefined;
-}
-
-/** The config names an embedding setup that cannot be used; the message says what to add. */
-export class EmbeddingConfigError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "EmbeddingConfigError";
-  }
-}
-
-function isProviderName(name: string): name is ProviderName {
-  return Object.hasOwn(PROVIDERS, name);
-}
-
-/**
- * Where embeddings come from: `embeddingProvider` + `embeddingModel` in the
- * config file, or WARDEN_EMBEDDING_PROVIDER / WARDEN_EMBEDDING_MODEL. A model
- * with no provider named uses the Warden's own provider and base URL. Keys
- * come from the environment only: WARDEN_EMBEDDING_API_KEY, WARDEN_API_KEY,
- * or the provider's own variable. null means semantic recall is off.
- */
-export function resolveEmbeddingConfig(env: NodeJS.ProcessEnv = process.env): EmbeddingConfig | null {
-  const file = loadUserConfig(env);
-  const model = env.WARDEN_EMBEDDING_MODEL || file.embeddingModel;
-  const mainProvider = env.WARDEN_PROVIDER || file.provider;
-  const explicit = env.WARDEN_EMBEDDING_PROVIDER || file.embeddingProvider;
-  if (!model && !explicit) return null;
-
-  const providerName = explicit || mainProvider;
-  if (providerName === undefined) {
-    throw new EmbeddingConfigError(
-      `embedding model '${model}' has no provider — set embeddingProvider (or WARDEN_EMBEDDING_PROVIDER) alongside it`,
-    );
-  }
-  if (!isProviderName(providerName)) {
-    throw new EmbeddingConfigError(
-      `unknown embedding provider '${providerName}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
-    );
-  }
-  if (!model) {
-    const file = userConfigPath(env);
-    throw new EmbeddingConfigError(
-      `no embedding model set — add "embeddingModel" to ${file ?? "the config file"} or set WARDEN_EMBEDDING_MODEL`,
-    );
-  }
-  const preset = PROVIDERS[providerName];
-  // The file's baseUrl belongs to the Warden's provider; it only applies when the embedder shares it.
-  const baseUrl =
-    env.WARDEN_EMBEDDING_API_BASE ?? (providerName === mainProvider ? file.baseUrl : undefined) ?? preset.baseUrl;
-  const apiKey = env.WARDEN_EMBEDDING_API_KEY ?? env.WARDEN_API_KEY ?? env[preset.keyEnv] ?? "";
-  return { baseUrl, apiKey, model, timeoutMs: env.WARDEN_EMBEDDING_TIMEOUT_MS ? Number(env.WARDEN_EMBEDDING_TIMEOUT_MS) : undefined };
-}
+import { resolveEndpoint, type EndpointConfig as Endpoint } from "./endpoint.js";
 
 /** Anything that can turn text into vectors. Throws on failure; the caller falls back. */
 export interface Embedder {
@@ -75,7 +17,7 @@ const DEFAULT_TIMEOUT_MS = 20_000;
 
 /** An OpenAI-compatible /embeddings endpoint (LM Studio, OpenAI, OpenRouter, …). */
 export class HttpEmbedder implements Embedder {
-  constructor(private readonly cfg: EmbeddingConfig) {}
+  constructor(private readonly cfg: Endpoint) {}
 
   get model(): string {
     return this.cfg.model;
@@ -121,9 +63,9 @@ export class HttpEmbedder implements Embedder {
   }
 }
 
-/** The configured embedder, or null to keep keyword recall. Throws EmbeddingConfigError on a broken setup. */
+/** The configured embedder, or null to keep keyword recall. Throws EndpointConfigError on a broken setup. */
 export function resolveEmbedder(env: NodeJS.ProcessEnv = process.env): Embedder | null {
-  const cfg = resolveEmbeddingConfig(env);
+  const cfg = resolveEndpoint("embedder", env);
   return cfg ? new HttpEmbedder(cfg) : null;
 }
 

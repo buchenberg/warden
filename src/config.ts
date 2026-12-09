@@ -18,39 +18,47 @@ export const PROVIDERS = {
 
 export type ProviderName = keyof typeof PROVIDERS;
 
-/** Everything the config file may set. All fields are optional. */
-export interface WardenConfig {
+/**
+ * One model endpoint — the same shape for every role in the config file.
+ * All fields are optional; what is left out comes from the provider preset,
+ * the environment, or (for the secondary roles) the Warden's own section.
+ */
+export interface EndpointSection {
+  /** A known provider: its preset supplies the default base URL, model and key variable. */
   provider?: ProviderName | undefined;
+  /** The model id sent to the provider. */
   model?: string | undefined;
-  /** A second, small model for fact recall; optional — without one, recall is keyword-only. */
-  embeddingProvider?: ProviderName | undefined;
-  embeddingModel?: string | undefined;
+  /** Overrides the provider's base URL. */
   baseUrl?: string | undefined;
   /** Environment variable holding the API key — the key itself never lives here. */
   apiKeyEnv?: string | undefined;
+  /** Per-request timeout. */
   timeoutMs?: number | undefined;
+}
+
+/** The three roles a config section can configure, and the environment prefix each one answers to. */
+export const ROLE_ENV = { warden: "WARDEN", bookkeeper: "BOOKKEEPER", embedder: "EMBEDDER" } as const;
+export type ConfigRole = keyof typeof ROLE_ENV;
+
+/** Everything the config file may set. All fields are optional. */
+export interface WardenConfig {
+  /** The Warden itself: the model that narrates and calls the tools. */
+  warden?: EndpointSection | undefined;
+  /**
+   * The bookkeeper split: a second, cheap model that owns state bookkeeping
+   * (HP after rolls, inventory, NPC disposition, durable facts) so the
+   * Warden's context carries only narrative and mechanical calls. A model
+   * here turns the split on; leaving the section out keeps the unified mode.
+   */
+  bookkeeper?: EndpointSection | undefined;
+  /** A small embedding model for semantic fact recall; leaving it out keeps keyword recall. */
+  embedder?: EndpointSection | undefined;
   savesDir?: string | undefined;
   scenariosDir?: string | undefined;
   contentDir?: string | undefined;
   debug?: boolean | undefined;
   host?: string | undefined;
   port?: number | undefined;
-  /**
-   * The bookkeeper split: a second, cheap model that owns state bookkeeping
-   * (HP after rolls, inventory, NPC disposition, durable facts) so the
-   * Warden's context carries only narrative and mechanical calls. Setting
-   * a model here turns the split on; leaving it out keeps the unified mode.
-   */
-  bookkeeper?: BookkeeperConfig | undefined;
-}
-
-/** The `bookkeeper` section of the config file. All fields are optional. */
-export interface BookkeeperConfig {
-  model?: string | undefined;
-  baseUrl?: string | undefined;
-  /** Environment variable holding the API key; defaults to the main model's key. */
-  apiKeyEnv?: string | undefined;
-  timeoutMs?: number | undefined;
 }
 
 /** A config file exists but cannot be used; the message names the file and why. */
@@ -64,22 +72,13 @@ export class ConfigError extends Error {
 const CONFIG_FILE = path.join(".warden", "config.json");
 
 /** The keys a config file may set; anything else is rejected. */
-const KNOWN_KEYS = [
-  "provider",
-  "model",
-  "embeddingProvider",
-  "embeddingModel",
-  "baseUrl",
-  "apiKeyEnv",
-  "timeoutMs",
-  "savesDir",
-  "scenariosDir",
-  "contentDir",
-  "debug",
-  "host",
-  "port",
-  "bookkeeper",
-] as const;
+const KNOWN_KEYS = ["warden", "bookkeeper", "embedder", "savesDir", "scenariosDir", "contentDir", "debug", "host", "port"] as const;
+
+/** Settings that used to sit at the top level; the error says where each one went. */
+const LEGACY_TOP_LEVEL_KEYS = ["provider", "model", "baseUrl", "apiKeyEnv", "timeoutMs", "embeddingProvider", "embeddingModel", "store"] as const;
+
+/** The fields every endpoint section accepts — one shape for all three roles. */
+const ENDPOINT_KEYS = ["provider", "model", "baseUrl", "apiKeyEnv", "timeoutMs"] as const;
 
 /** Fields that would smuggle a credential into the file; always rejected. */
 const KEY_FIELDS = ["apiKey", "api_key", "key", "token"] as const;
@@ -117,6 +116,50 @@ function fail(file: string, key: string, expected: string): never {
   throw new ConfigError(`${file}: config key '${key}' must be ${expected}`);
 }
 
+/**
+ * One role's section: an object with the endpoint fields, and nothing that
+ * could carry a credential. The same parser serves warden, bookkeeper and
+ * embedder, which is what keeps the three shapes from drifting apart.
+ */
+function parseEndpointSection(file: string, role: ConfigRole, value: unknown): EndpointSection {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    fail(file, role, `an object with ${ENDPOINT_KEYS.join(", ")}`);
+  }
+  const section: EndpointSection = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if ((KEY_FIELDS as readonly string[]).includes(k)) {
+      throw new ConfigError(
+        `${file}: '${role}.${k}' must not be set in the config file — API keys come from the environment ` +
+          `(${ROLE_ENV[role]}_API_KEY, WARDEN_API_KEY, or the variable named by apiKeyEnv)`,
+      );
+    }
+    if (!(ENDPOINT_KEYS as readonly string[]).includes(k)) {
+      throw new ConfigError(`${file}: unknown config key '${role}.${k}' — allowed keys: ${ENDPOINT_KEYS.join(", ")}`);
+    }
+    switch (k) {
+      case "provider": {
+        if (typeof v !== "string" || !Object.hasOwn(PROVIDERS, v)) {
+          throw new ConfigError(`${file}: unknown ${role} provider '${String(v)}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`);
+        }
+        section.provider = v as ProviderName;
+        break;
+      }
+      // JSON users write a bare number; a numeric string from a hand-edited file is accepted too.
+      case "timeoutMs": {
+        const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+        if (!Number.isFinite(n) || n <= 0) fail(file, `${role}.timeoutMs`, "a positive finite number");
+        section.timeoutMs = n;
+        break;
+      }
+      default: {
+        if (!nonEmptyString(v)) fail(file, `${role}.${k}`, "a non-empty string");
+        section[k as "model" | "baseUrl" | "apiKeyEnv"] = v;
+      }
+    }
+  }
+  return section;
+}
+
 /** Read and validate one config file. A missing or empty file is no settings. */
 function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
   let raw: string;
@@ -148,33 +191,23 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
           `(WARDEN_API_KEY, the provider's own variable, or the variable named by apiKeyEnv)`,
       );
     }
+    if ((LEGACY_TOP_LEVEL_KEYS as readonly string[]).includes(key)) {
+      const where =
+        key === "store"
+          ? "the store is always SQLite — remove 'store'"
+          : key.startsWith("embedding")
+            ? `use the "embedder" section: {"embedder": {"provider": ..., "model": ...}}`
+            : `use the "warden" section: {"warden": {"${key}": ...}}`;
+      throw new ConfigError(`${file}: '${key}' is no longer a top-level setting — ${where}`);
+    }
     if (!(KNOWN_KEYS as readonly string[]).includes(key)) {
       throw new ConfigError(`${file}: unknown config key '${key}' — allowed keys: ${KNOWN_KEYS.join(", ")}`);
     }
     switch (key) {
-      case "provider": {
-        if (typeof value !== "string" || !Object.hasOwn(PROVIDERS, value)) {
-          throw new ConfigError(
-            `${file}: unknown provider '${String(value)}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
-          );
-        }
-        cfg.provider = value as ProviderName;
-        break;
-      }
-      case "embeddingProvider": {
-        if (typeof value !== "string" || !Object.hasOwn(PROVIDERS, value)) {
-          throw new ConfigError(
-            `${file}: unknown embeddingProvider '${String(value)}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
-          );
-        }
-        cfg.embeddingProvider = value as ProviderName;
-        break;
-      }
-      case "timeoutMs": {
-        if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-          fail(file, key, "a positive finite number");
-        }
-        cfg.timeoutMs = value;
+      case "warden":
+      case "bookkeeper":
+      case "embedder": {
+        cfg[key] = parseEndpointSection(file, key, value);
         break;
       }
       case "port": {
@@ -197,48 +230,9 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
         cfg[key] = expandHome(value, env);
         break;
       }
-      case "model":
-      case "embeddingModel":
-      case "baseUrl":
-      case "apiKeyEnv":
       case "host": {
         if (!nonEmptyString(value)) fail(file, key, "a non-empty string");
         cfg[key] = value;
-        break;
-      }
-      case "bookkeeper": {
-        if (typeof value !== "object" || value === null || Array.isArray(value)) {
-          fail(file, key, "an object with model, baseUrl, apiKeyEnv, timeoutMs");
-        }
-        const section: BookkeeperConfig = {};
-        for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-          if ((KEY_FIELDS as readonly string[]).includes(k)) {
-            throw new ConfigError(
-              `${file}: 'bookkeeper.${k}' must not be set in the config file — API keys come from the environment`,
-            );
-          }
-          switch (k) {
-            case "model":
-            case "baseUrl":
-            case "apiKeyEnv": {
-              if (!nonEmptyString(v)) fail(file, `bookkeeper.${k}`, "a non-empty string");
-              section[k] = v;
-              break;
-            }
-            case "timeoutMs": {
-              if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) {
-                fail(file, "bookkeeper.timeoutMs", "a positive finite number");
-              }
-              section.timeoutMs = v;
-              break;
-            }
-            default:
-              throw new ConfigError(
-                `${file}: unknown config key 'bookkeeper.${k}' — allowed keys: model, baseUrl, apiKeyEnv, timeoutMs`,
-              );
-          }
-        }
-        cfg.bookkeeper = section;
         break;
       }
     }
