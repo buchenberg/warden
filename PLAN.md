@@ -41,7 +41,7 @@ functions; 0% statements in `src/main.ts` and `src/tui/app.tsx`; the lowest file
 
 | Area | Decision (v1) | As built |
 |---|---|---|
-| Rules | Rules-enforced 5e: real AC/HP/conditions from SRD data, checked in code | Holds for dice, character math, combat. Conditions are free-text strings with no mechanical effect; saving throws beyond death saves, spells, and opportunity attacks are not modeled |
+| Rules | Rules-enforced 5e: real AC/HP/conditions from SRD data, checked in code | Holds for dice, character math, combat, saving throws, the condition matrix, spells/slots/concentration, rests and XP leveling. Still not modeled: opportunity attacks, movement/reach/action economy, exhaustion, spell knowledge enforcement (gaps 17–19) |
 | Stack | TypeScript, Ink (React-style TUI), agent loop with tool calling | Holds. Runs through tsx, no build step; Node >= 22 (`node:sqlite`). A web surface joined the TUI as a third frontend |
 | Players | Solo, one character. Party support is a later milestone, not day one | Holds; party support remains future work |
 | Content | SRD 5.1 (CC-BY-4.0) derived data only; homebrew scenarios on top | Holds. Five data packs with NOTICE attribution, one scenario (`hollow-bounty`) |
@@ -205,6 +205,11 @@ campaign's memory index, tagged with the model that made them, and are filled in
 | `death_save(name)` | For a creature at 0 HP; tracks successes/failures |
 | `next_combatant()` | Pass initiative; wraps to a new round |
 | `end_combat()` | Clear the encounter |
+| `saving_throw(ability, dc, mode?, target?)` | A real saving throw: the engine rolls it, adds the modifier and proficiency, and applies conditions (an auto-failed save logs no dice) |
+| `cast_spell(spell, slotLevel?, target?, attackAbility?/saveAbility+dc, damageDice?, damageMod?, damageType?, halfOnSave?)` | Casts a pack spell: spends the slot, enforces one concentration spell, resolves a spell attack or a save, applies damage, returns the spell's own text |
+| `set_condition(condition, target?)` / `clear_condition(condition, target?)` | Apply or end one canonical SRD condition on the character or an entity; anything outside the registry is refused |
+| `rest(kind: short\|long, hitDice?)` | Short: spend hit dice to heal. Long: full HP, all slots, concentration and conditions cleared, half the hit dice back — once per turn |
+| `award_xp(amount, reason?)` | Award experience; levels the character up across every threshold crossed and reports each change |
 
 The planned `get_scene` / `set_scene` pair was not built — scene and location reach the model
 through the state excerpt. Errors are `ToolError` with codes `invalid_args`, `not_found`,
@@ -221,7 +226,9 @@ computed through `applyHpDelta`; `death_save` writes `hp.current` itself (gap 9)
 
 `CampaignState` (`src/store/state.ts`) is a version-1 document and the single source of truth:
 campaignName, createdAt, turn, act, scenarioId, character, entities, encounter, scene, memories,
-diceLog, transcript, summary, summaryUpTo. The Warden's context is derived from it, never
+diceLog, transcript, summary, summaryUpTo, lastLongRestTurn. A `CharacterSheet` carries saves
+(proficiency keys), xp, spells, slots (max/used by slot level), the concentration spell, and hit
+dice alongside the vitals; an `Entity` may carry its own conditions. The Warden's context is derived from it, never
 authoritative. The store is SQLite through Node's built-in `node:sqlite`
 (`src/store/sqlite-store.ts`) — the only format: one `.db` file per campaign under `saves/`,
 relocated by `WARDEN_SAVES_DIR`. The recorder appends the finished turn and the turn-persister
@@ -293,27 +300,57 @@ Enforced by the engine and tools (`src/engine/`, `src/tools/`):
 
 - Dice grammar NdM with ± flat terms and kh/kl keep; die count 1–100, sides 2–1000; the RNG is
   injectable (defaults to `Math.random`; a seeded generator exists, used only by tests).
-- Character: 12 fixed classes with hit dice; level 1–20 validated but only driving proficiency
-  (no XP); HP = hit die + Con modifier; AC = 10 + Dex unarmored; both overridable. One HP clamp
-  (`applyHpDelta`) behind every damage and healing computation; `death_save` is the exception,
-  writing `hp.current` directly (gap 9).
+- Character: 12 fixed classes with hit dice; HP = hit die + Con modifier; AC = 10 + Dex
+  unarmored; both overridable; the class's SRD saving-throw proficiencies. One HP clamp
+  (`handleHpDelta`/`applyHpDelta`) behind every damage and healing computation; `death_save` is
+  the exception, writing `hp.current` directly (gap 9).
+- Saving throws (`saving_throw`, `src/engine/saves.ts`): 1d20 + ability modifier + proficiency
+  when the class is proficient in that save, advantage/disadvantage as two d20s, against a DC.
+  Conditions apply (restrained: DEX disadvantage; paralyzed/stunned/petrified/unconscious: STR
+  and DEX saves fail without a roll).
+- Conditions as mechanics (`src/engine/conditions.ts`): the fourteen canonical ids from
+  `content/srd/conditions.json`, each with a small explicit effect matrix — attack rolls for the
+  attacker (blinded, frightened, poisoned, prone, restrained, invisible), attack rolls against
+  the defender (blinded, prone melee/ranged split, restrained, invisible, paralyzed, petrified,
+  stunned, unconscious), ability checks (poisoned, frightened), saving throws (restrained, and
+  the auto-fails above), cannot-act (incapacitated, paralyzed, petrified, stunned, unconscious),
+  and melee auto-crit (paralyzed, petrified, unconscious). Advantage and disadvantage cancel the
+  SRD way. Enforced in `resolveAttack`, `rollSkillCheck` and `rollSave`, and the attack,
+  skill_check and cast_spell tools refuse a creature that cannot act. Not modeled, each noted
+  in the registry: charmed (cannot attack the charmer, social checks), deafened (hearing),
+  grappled (speed), frightened's "source in sight" qualifier, petrified's damage resistance.
+- Spells (`cast_spell`, `src/engine/spells.ts`): slot level parsed from the pack ("Cantrip" /
+  "Nth-level"), the SRD full-caster slot table for levels 1–20, slot level >= spell level, a slot
+  must remain (cantrips spend none), upcasting only when the entry carries `higherLevel`, one
+  concentration spell at a time (a new one replaces the old). Resolution is either a spell
+  attack (d20 + proficiency + the ability modifier, crit on a natural 20) or the target's saving
+  throw, with the damage dice the caller takes from the spell's own text; the pack's text is
+  returned with the result. Damage is applied through the same HP clamp and every die lands in
+  the dice log.
+- Rests (`rest`): a short rest spends hit dice (class hit die + Con modifier, at least 1 HP
+  each); a long rest restores full HP, every slot, half the hit dice, and clears concentration
+  and conditions — at most once per turn (gap 18).
+- XP and leveling (`award_xp`, `src/engine/levels.ts`): SRD thresholds (300, 900, 2700…); a
+  crossing raises level, proficiency bonus, HP (+hit die average + Con, at least 1), hit dice and
+  spell slots. A multi-level jump is allowed and every level is reported.
 - Combat: initiative 1d20 + Dex; attack d20 + to-hit vs AC; natural 20 is an automatic hit and
   a crit; crits double the damage dice; an unconscious target gives advantage and a melee hit
-  on it is an auto-crit; massive damage (at least remaining HP plus max HP) is instant death;
-  death saves (10+ succeeds, natural 1 counts two failures, natural 20 restores to 1 HP, three
-  successes stable, three failures dead); initiative order is enforced and an attacker outside
-  the order is allowed but flagged; every roll lands in the dice log and on the bus as
-  `dice:rolled`; a creature at 0 HP is down, not dead — death saves decide.
+  on it is an auto-crit (paralyzed/petrified/unconscious targets too); massive damage (at least
+  remaining HP plus max HP) is instant death; death saves (10+ succeeds, natural 1 counts two
+  failures, natural 20 restores to 1 HP, three successes stable, three failures dead);
+  initiative order is enforced and an attacker outside the order is allowed but flagged; every
+  roll lands in the dice log and on the bus as `dice:rolled`; a creature at 0 HP is down, not
+  dead — death saves decide.
 
 A defect, not a deliberate omission: a natural 1 is not an automatic miss (gap 1).
 
 Deliberately left out (add as scenarios demand):
 
-- Saving throws other than death saves.
-- Spells, slots, concentration — data exists in the packs, no mechanics.
 - Opportunity attacks.
-- Mechanical effects of conditions — free-text strings (gap 13).
-- Movement, reach, the action economy, rests.
+- Movement, reach, and the action economy: only the coarse "cannot act" gate exists.
+- Exhaustion as a mechanic (gap 19), and spell knowledge is recorded but not enforced (gap 17).
+- The non-mechanical halves of conditions (charmed's social effects, deafened's hearing), each
+  listed in the condition registry's `note`.
 
 ## Known gaps
 
@@ -331,10 +368,13 @@ Deliberately left out (add as scenarios demand):
 | 10 | `--port` is `Number()`-coerced and unvalidated; non-numeric input reaches `listen` as NaN | `src/main.ts` |
 | 11 | Test blind spots: `--resume` wiring (the "resume" test drives `--campaign`), `main.ts` parsing, end-of-input auto-save, browser client, debug log | `tests/` |
 | 12 | `rules_lookup` has no ranking; it pages 6 index hits and returns one full entry on request | `src/tools/rules.ts` |
-| 13 | Conditions are free text, never checked against `content/srd/conditions.json` | `src/tools/entities.ts` |
+| 13 | **Fixed (mechanics slice).** Conditions are the canonical SRD ids of a registry with an explicit, unit-tested effect matrix; `set_condition`/`clear_condition`/`update_entity` reject any id outside it. What remains unmodeled per condition is listed in the registry's `note` | `src/engine/conditions.ts`, `src/tools/conditions.ts`, `src/tools/entities.ts` |
 | 14 | Scenario npc and ending fields are unvalidated; a missing name renders "undefined" in the injected block | `src/content/scenario.ts` |
 | 15 | Context-assembly imports presentation code — `characterStatusParts` from `src/cli/status.ts` — so agent middleware depends on a frontend package | `src/agent/middleware/context-assembly.ts` |
 | 16 | Each surface composes the turn separately: `runTurn` with its own `resolveStore()`, `buildTools()`, and `defaultPipeline()` appears in `src/repl.ts`, `src/tui/app.tsx`, and `src/server/gateway.ts`, so a new middleware unit, a per-round cap, or a store option must land in three places | `src/repl.ts`, `src/tui/app.tsx`, `src/server/gateway.ts` |
+| 17 | Spell scope: only the five full casters get slots (half casters and warlock pact magic do not); upcast damage scaling is not computed from `higherLevel` (the caller passes the dice the text gives); `CharacterSheet.spells` records known/prepared spells but casting is not gated on it | `src/engine/character.ts` `FULL_CASTER_SLOTS`, `src/tools/spells.ts` |
+| 18 | No day clock: a long rest is limited to once per turn (`CampaignState.lastLongRestTurn`), not once per day | `src/tools/progression.ts`, `src/store/state.ts` |
+| 19 | Exhaustion is not modeled, so a long rest clears every condition rather than all but exhaustion-style ones | `src/tools/progression.ts` |
 
 Rows are stable and are referred to by number from other sections: when a gap is fixed, mark it
 fixed in the table rather than deleting or renumbering it.

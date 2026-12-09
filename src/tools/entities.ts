@@ -15,6 +15,11 @@ import { buildScenarioTools } from "./scenario.js";
 import { buildRulesTools } from "./rules.js";
 import { skillCheck } from "./skills.js";
 import { resolveCheckName } from "../engine/skills.js";
+import { buildSaveTools } from "./saves.js";
+import { buildConditionTools } from "./conditions.js";
+import { buildSpellTools } from "./spells.js";
+import { buildProgressionTools } from "./progression.js";
+import { canonicalConditionId, conditionIds } from "../engine/conditions.js";
 
 // Canonical identity rules live in store/lookup.ts — one implementation
 // shared by every tool and the agent layer.
@@ -60,6 +65,16 @@ const setCharacter: Tool = {
           items: { type: "string" },
           description: "optional skill proficiencies, e.g. ['perception', 'survival']",
         },
+        saves: {
+          type: "array",
+          items: { type: "string", enum: [...ABILITY_KEYS] },
+          description: "optional saving-throw proficiencies; omitted, the class's SRD pair is used",
+        },
+        spells: {
+          type: "array",
+          items: { type: "string" },
+          description: "optional known/prepared spell ids, e.g. ['fire-bolt', 'cure-wounds'] (recorded, not enforced)",
+        },
       },
       required: ["name", "class"],
     },
@@ -91,6 +106,8 @@ const setCharacter: Tool = {
         hpMax: num(args, "hpMax"),
         ac: num(args, "ac"),
         skills: Array.isArray(args.skills) ? (args.skills as unknown[]) : [],
+        saves: Array.isArray(args.saves) ? (args.saves as unknown[]) : [],
+        spells: Array.isArray(args.spells) ? (args.spells as unknown[]) : [],
       });
     } catch (err) {
       throw new ToolError((err as Error).message, "invalid_args");
@@ -252,6 +269,18 @@ const updateEntity: Tool = {
     if (!entity && args.set_notes) {
       fail(`set_notes only applies to tracked entities, not the player character '${sheet?.name ?? name}'`);
     }
+    // Conditions are the canonical SRD ids and nothing else (gap 13): an
+    // invented id would name no mechanical effect and lie in the excerpt.
+    for (const raw of addConditions) {
+      if (!canonicalConditionId(raw)) {
+        fail(`unknown condition '${String(raw)}'; conditions: ${conditionIds().join(", ")}`);
+      }
+    }
+    for (const raw of removeConditions) {
+      if (!canonicalConditionId(raw)) {
+        fail(`unknown condition '${String(raw)}'; conditions: ${conditionIds().join(", ")}`);
+      }
+    }
     if (sheet) {
       if (goldDelta !== undefined && !Number.isFinite(goldDelta)) {
         fail("gold_delta must be a number");
@@ -324,7 +353,7 @@ const updateEntity: Tool = {
         changes.push(`gold → ${sheet.gold}`);
       }
       for (const c of addConditions) {
-        const cond = String(c).trim().toLowerCase();
+        const cond = canonicalConditionId(c); // validated above
         if (!cond) continue;
         if (!sheet.conditions.includes(cond)) {
           sheet.conditions.push(cond);
@@ -332,7 +361,8 @@ const updateEntity: Tool = {
         }
       }
       for (const c of removeConditions) {
-        const cond = String(c).trim().toLowerCase();
+        const cond = canonicalConditionId(c); // validated above
+        if (!cond || !sheet.conditions.includes(cond)) continue;
         sheet.conditions = sheet.conditions.filter((x) => x !== cond);
         changes.push(`condition cleared: ${cond}`);
       }
@@ -412,11 +442,15 @@ const registerEntity: Tool = {
   },
 };
 
-/** The full toolset: dice, checks, entities, combat, rules data, memory. Tools load by phase; see exposure.ts. */
+/** The full toolset: dice, checks, entities, combat, magic, rules data, memory. Tools load by phase; see exposure.ts. */
 export function buildTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
   for (const tool of [rollDice, skillCheck, setCharacter, queryEntity, updateEntity, registerEntity]) tools.set(tool.spec.name, tool);
+  for (const [name, tool] of buildSaveTools()) tools.set(name, tool);
   for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
+  for (const [name, tool] of buildSpellTools()) tools.set(name, tool);
+  for (const [name, tool] of buildConditionTools()) tools.set(name, tool);
+  for (const [name, tool] of buildProgressionTools()) tools.set(name, tool);
   for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
   for (const [name, tool] of buildScenarioTools()) tools.set(name, tool);
   for (const [name, tool] of buildRulesTools()) tools.set(name, tool);

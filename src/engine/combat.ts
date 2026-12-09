@@ -5,6 +5,7 @@
  */
 import { rollExpression, type Rng } from "./dice.js";
 import { abilityModifier, applyHpDelta } from "./character.js";
+import { attackRollMode, autoCritReason, combineModes, type RollMode } from "./conditions.js";
 
 /**
  * The attack-relevant shape of a weapon. The engine stays pure: it defines
@@ -29,6 +30,8 @@ export interface AttackOutcome {
   targetAc: number;
   hit: boolean;
   crit: boolean;
+  /** The d20 mode the conditions produced (advantage/disadvantage/normal). */
+  mode?: RollMode;
   damageRoll?: number; // damage dice result (crit doubles dice)
   damageMod?: number;
   damage?: number; // total applied
@@ -73,6 +76,12 @@ export interface AttackInput {
   damageMod: number;
   damageType: string;
   targetHp: { current: number; max: number };
+  /** Conditions on the attacker (poisoned, blinded, prone, paralyzed…). */
+  attackerConditions?: readonly string[] | undefined;
+  /** Conditions on the target (prone, restrained, invisible, paralyzed…). */
+  targetConditions?: readonly string[] | undefined;
+  /** An extra mode source the caller supplies; it stacks the SRD way. */
+  mode?: RollMode | undefined;
 }
 
 /**
@@ -83,26 +92,44 @@ export interface AttackInput {
  */
 export function resolveAttack(input: AttackInput, rng: Rng = Math.random): AttackOutcome {
   const notes: string[] = [];
-  const advantage = input.targetUnconscious;
-  if (advantage) notes.push("target is unconscious: attack has advantage");
+  if (input.targetUnconscious) notes.push("target is unconscious: attack has advantage");
 
-  const natural = rollD20(rng, advantage ? "advantage" : "normal");
+  // Condition matrix (engine/conditions.ts) stacked with the unconscious rule.
+  const conditions = attackRollMode(input.attackerConditions, input.targetConditions, { melee: input.melee });
+  notes.push(...conditions.reasons);
+  const mode = combineModes(
+    input.targetUnconscious ? "advantage" : "normal",
+    conditions.mode,
+    input.mode ?? "normal",
+  );
+
+  const natural = rollD20(rng, mode);
   const total = natural + input.toHit;
-  const crit = natural === 20 || (input.targetUnconscious && input.melee && total >= input.targetAc);
+  const critReason = autoCritReason(input.targetConditions, input.melee);
+  const autoCrit = (input.targetUnconscious && input.melee) || critReason !== undefined;
+  const crit = natural === 20 || (autoCrit && total >= input.targetAc);
   const hit = crit || total >= input.targetAc || natural === 20;
-  if (crit && natural !== 20 && input.targetUnconscious && input.melee) {
-    notes.push("melee hit against unconscious target: automatic critical hit");
+  if (crit && natural !== 20 && autoCrit) {
+    notes.push(
+      input.targetUnconscious && input.melee
+        ? "melee hit against unconscious target: automatic critical hit"
+        : `automatic critical hit (${critReason})`,
+    );
   }
 
+  // The audit record shows the dice that were actually asked for, so the log
+  // cannot claim a flat 1d20 when two were rolled and one dropped.
+  const die = mode === "advantage" ? "2d20kh1" : mode === "disadvantage" ? "2d20kl1" : "1d20";
   const outcome: AttackOutcome = {
     attackRoll: natural,
     total,
     targetAc: input.targetAc,
     hit,
     crit,
+    mode,
     notes,
     attackRecord: {
-      expression: `1d20${withSign(input.toHit)}`,
+      expression: `${die}${withSign(input.toHit)}`,
       dice: [natural],
       total,
     },

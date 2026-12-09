@@ -9,6 +9,7 @@ import { logDice } from "./index.js";
 import { ToolError } from "./errors.js";
 import { resolveCheckName, skillNames } from "../engine/skills.js";
 import { rollSkillCheck, type CheckMode } from "../engine/checks.js";
+import { cannotActReason } from "../engine/conditions.js";
 
 const MODES: readonly CheckMode[] = ["normal", "advantage", "disadvantage"];
 
@@ -32,6 +33,9 @@ export const skillCheck: Tool = {
   run(args, ctx) {
     const sheet = ctx.state.character;
     if (!sheet) throw new ToolError("no character yet — create the character with set_character first", "invalid_operation");
+    // A creature that cannot act cannot make a check (incapacitated and friends).
+    const blocked = cannotActReason(sheet.conditions);
+    if (blocked) throw new ToolError(`${sheet.name} cannot make a check — ${blocked}`, "invalid_operation");
 
     const raw = String(args.skill ?? "").trim();
     const check = raw ? resolveCheckName(raw) : undefined;
@@ -47,7 +51,10 @@ export const skillCheck: Tool = {
     }
 
     const proficient = check.kind === "skill" && sheet.skills.includes(check.name);
-    const result = rollSkillCheck({ check, mode: mode as CheckMode, proficient, sheet }, ctx.rng);
+    const result = rollSkillCheck(
+      { check, mode: mode as CheckMode, proficient, sheet, conditions: sheet.conditions },
+      ctx.rng,
+    );
     logDice(ctx, result.expression, `${check.kind} check: ${check.name} (${sheet.name})`, result.rolls, result.total);
     const kept = result.rolls.join(", ");
     const dropped = result.dropped.length ? `, dropped ${result.dropped.join(", ")}` : "";

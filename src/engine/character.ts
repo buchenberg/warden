@@ -23,6 +23,87 @@ export const CLASS_HIT_DICE: Record<string, number> = {
 
 export const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"] as const;
 
+/** Saving-throw proficiencies per class (SRD 5.1), canonical ability keys. */
+export const CLASS_SAVE_PROFICIENCIES: Readonly<Record<string, readonly string[]>> = {
+  barbarian: ["str", "con"],
+  bard: ["dex", "cha"],
+  cleric: ["wis", "cha"],
+  druid: ["int", "wis"],
+  fighter: ["str", "con"],
+  monk: ["str", "dex"],
+  paladin: ["wis", "cha"],
+  ranger: ["str", "dex"],
+  rogue: ["dex", "int"],
+  sorcerer: ["con", "cha"],
+  warlock: ["wis", "cha"],
+  wizard: ["int", "wis"],
+};
+
+/**
+ * Full-caster spell slots per character level (SRD 5.1): one row of slots by
+ * slot level 1..9. Half casters and the warlock's pact magic are not modeled
+ * (gap 17); a non-caster's sheet simply has no slots.
+ */
+export const FULL_CASTER_SLOTS: Readonly<Record<number, readonly number[]>> = {
+  1: [2],
+  2: [3],
+  3: [4, 2],
+  4: [4, 3],
+  5: [4, 3, 2],
+  6: [4, 3, 3],
+  7: [4, 3, 3, 1],
+  8: [4, 3, 3, 2],
+  9: [4, 3, 3, 3, 1],
+  10: [4, 3, 3, 3, 2],
+  11: [4, 3, 3, 3, 2, 1],
+  12: [4, 3, 3, 3, 2, 1],
+  13: [4, 3, 3, 3, 2, 1, 1],
+  14: [4, 3, 3, 3, 2, 1, 1],
+  15: [4, 3, 3, 3, 2, 1, 1, 1],
+  16: [4, 3, 3, 3, 2, 1, 1, 1],
+  17: [4, 3, 3, 3, 2, 1, 1, 1, 1],
+  18: [4, 3, 3, 3, 3, 1, 1, 1, 1],
+  19: [4, 3, 3, 3, 3, 2, 1, 1, 1],
+  20: [4, 3, 3, 3, 3, 2, 2, 1, 1],
+};
+
+/** Classes whose slots follow FULL_CASTER_SLOTS. */
+export const FULL_CASTER_CLASSES: readonly string[] = ["bard", "cleric", "druid", "sorcerer", "wizard"];
+
+export function isFullCaster(cls: string): boolean {
+  return FULL_CASTER_CLASSES.includes(cls.trim().toLowerCase());
+}
+
+/**
+ * A level's slot capacities keyed by slot level ("1".."9"). Only levels the
+ * character actually has appear; a non-caster gets none.
+ */
+export function slotsForLevel(level: number, cls: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isFullCaster(cls)) return out;
+  const l = Math.max(1, Math.min(20, Math.round(level)));
+  const row = FULL_CASTER_SLOTS[l] ?? [];
+  row.forEach((n, i) => {
+    out[String(i + 1)] = n;
+  });
+  return out;
+}
+
+/** XP needed for each character level (SRD 5.1), index = level - 1. */
+export const XP_THRESHOLDS: readonly number[] = [
+  0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,
+  85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000,
+];
+
+/** The XP a character of `level` has (the threshold it reached). */
+export function xpForLevel(level: number): number {
+  const l = Math.max(1, Math.min(20, Math.round(level)));
+  return XP_THRESHOLDS[l - 1]!;
+}
+
+/** Fixed hit-point gain per level: the average of the hit die (SRD). */
+export const HIT_DIE_AVERAGE: Readonly<Record<number, number>> = { 6: 4, 8: 5, 10: 6, 12: 7 };
+
 /** The standard array (SRD 5.1): the scores a sheet gets when none were chosen. */
 export const STANDARD_ARRAY: Readonly<Record<(typeof ABILITY_KEYS)[number], number>> = {
   str: 15,
@@ -60,6 +141,35 @@ export function proficiencyBonus(level: number): number {
   return 2 + Math.floor((Math.max(1, level) - 1) / 4);
 }
 
+/**
+ * Validate saving-throw proficiencies into canonical ability keys. Every entry
+ * must name an ability; duplicates collapse.
+ */
+export function normalizeSaves(raw: readonly unknown[] | undefined): string[] {
+  const out: string[] = [];
+  for (const entry of raw ?? []) {
+    const name = typeof entry === "string" ? entry.trim().toLowerCase() : "";
+    if (!(ABILITY_KEYS as readonly string[]).includes(name)) {
+      throw new Error(
+        `unknown save proficiency '${String(entry)}'; abilities: ${ABILITY_KEYS.join(", ")}`,
+      );
+    }
+    if (!out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+/** Spell ids: trimmed, lowercased slugs of the SRD pack's ids. */
+export function normalizeSpellIds(raw: readonly unknown[] | undefined): string[] {
+  const out: string[] = [];
+  for (const entry of raw ?? []) {
+    const id = typeof entry === "string" ? entry.trim().toLowerCase() : "";
+    if (!id) continue;
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
 export interface SheetInput {
   name: string;
   class: string;
@@ -70,6 +180,12 @@ export interface SheetInput {
   ac?: number | undefined;
   /** Skill proficiencies by name; validated and canonicalized. */
   skills?: readonly unknown[] | undefined;
+  /** Saving-throw proficiencies; omitted: the class's SRD pair. */
+  saves?: readonly unknown[] | undefined;
+  /** Known or prepared spell ids (recorded, not enforced). */
+  spells?: readonly unknown[] | undefined;
+  /** Experience points; omitted: the threshold of `level`. */
+  xp?: number | undefined;
 }
 
 /** Validate input and build a level-1 sheet with derived stats filled in. */
@@ -111,6 +227,12 @@ export function createSheet(input: SheetInput): CharacterSheet {
     ac,
     proficiencyBonus: proficiencyBonus(level),
     skills: normalizeSkills(input.skills),
+    saves: normalizeSaves(input.saves ?? CLASS_SAVE_PROFICIENCIES[cls]),
+    xp: input.xp ?? xpForLevel(level),
+    spells: normalizeSpellIds(input.spells),
+    slots: { max: slotsForLevel(level, cls), used: {} },
+    concentration: null,
+    hitDice: { used: 0, total: level },
     inventory: [],
     gold: 0,
     conditions: [],

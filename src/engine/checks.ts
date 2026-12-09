@@ -5,17 +5,21 @@
  * d20s keeping the higher or lower.
  */
 import { abilityModifier } from "./character.js";
+import { checkRollMode, combineModes, type RollMode } from "./conditions.js";
 import { rollExpression, type Rng } from "./dice.js";
 import { type AbilityKey, type ResolvedCheck } from "./skills.js";
 import type { CharacterSheet } from "../store/state.js";
 
-export type CheckMode = "normal" | "advantage" | "disadvantage";
+/** A check's d20 mode. Kept as a named export: tools and tests import it. */
+export type CheckMode = RollMode;
 
 export interface SkillCheckInput {
   check: ResolvedCheck;
   mode?: CheckMode | undefined;
   proficient: boolean;
   sheet: Pick<CharacterSheet, "abilities" | "proficiencyBonus">;
+  /** Conditions on the character; poisoned and frightened impose disadvantage. */
+  conditions?: readonly string[] | undefined;
 }
 
 export interface SkillCheckResult {
@@ -34,12 +38,15 @@ export interface SkillCheckResult {
   /** The d20 dropped by advantage or disadvantage. */
   dropped: number[];
   total: number;
+  /** Condition effects that moved the mode, one phrase each. */
+  notes: string[];
 }
 
 export function rollSkillCheck(input: SkillCheckInput, rng?: Rng): SkillCheckResult {
   const modifier =
     abilityModifier(input.sheet.abilities[input.check.ability]) + (input.proficient ? input.sheet.proficiencyBonus : 0);
-  const mode = input.mode ?? "normal";
+  const condition = checkRollMode(input.conditions);
+  const mode = combineModes(input.mode ?? "normal", condition.mode);
   const die = mode === "advantage" ? "2d20kh1" : mode === "disadvantage" ? "2d20kl1" : "1d20";
   const sign = modifier === 0 ? "" : modifier > 0 ? `+${modifier}` : `${modifier}`;
   const expression = `${die}${sign}`;
@@ -55,5 +62,6 @@ export function rollSkillCheck(input: SkillCheckInput, rng?: Rng): SkillCheckRes
     rolls: roll.dice,
     dropped: roll.dropped,
     total: roll.total,
+    notes: condition.reasons,
   };
 }

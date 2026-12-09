@@ -285,6 +285,8 @@ describe("mid-combat reload", () => {
         abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
         hp: { current: 0, max: 11 }, ac: 11, proficiencyBonus: 2,
         inventory: [], gold: 0, conditions: ["unconscious", "dying"], skills: [],
+        saves: ["str", "con"], xp: 0, spells: [], slots: { max: {}, used: {} },
+        concentration: null, hitDice: { used: 0, total: 1 },
       };
       state.encounter = {
         round: 2,

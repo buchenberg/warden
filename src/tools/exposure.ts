@@ -43,6 +43,16 @@ export const EXPOSURE_RULES: readonly ExposureRule[] = [
     loadsWhen: "only when a scenario is attached to the campaign",
     hidden: (state) => !state.scenarioId,
   },
+  // The mechanics added with saving throws, conditions, spells, rests and XP
+  // all read or write the character sheet, so they cost no context until one
+  // exists — the same rule set_character itself follows.
+  ...["saving_throw", "cast_spell", "set_condition", "clear_condition", "rest", "award_xp"].map(
+    (tool): ExposureRule => ({
+      tool,
+      loadsWhen: "once the character sheet exists (it reads or writes that sheet)",
+      hidden: (state) => state.character === null,
+    }),
+  ),
 ];
 
 /**

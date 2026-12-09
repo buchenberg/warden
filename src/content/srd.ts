@@ -109,6 +109,20 @@ export async function findMonster(query: string): Promise<Monster | undefined> {
   return list.find((m) => m.id === q) ?? list.find((m) => m.name.toLowerCase() === query.trim().toLowerCase());
 }
 
+export async function findSpell(query: string): Promise<Spell | undefined> {
+  const q = query.trim().toLowerCase();
+  const list = await spells();
+  return (
+    list.find((s) => s.id === q) ??
+    list.find((s) => s.name.toLowerCase() === q) ??
+    // one unambiguous prefix hit ("fire bolt" for "fire-bolt" already covered;
+    // this catches a shortened name like "cure wound")
+    (list.filter((s) => s.name.toLowerCase().startsWith(q) || s.id.startsWith(q)).length === 1
+      ? list.find((s) => s.name.toLowerCase().startsWith(q) || s.id.startsWith(q))
+      : undefined)
+  );
+}
+
 export async function findWeapon(query: string): Promise<Weapon | undefined> {
   const q = query.trim().toLowerCase();
   const list = await weapons();

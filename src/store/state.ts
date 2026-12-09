@@ -4,6 +4,7 @@
  */
 
 import { slugify } from "./lookup.js";
+import { CLASS_SAVE_PROFICIENCIES, slotsForLevel, xpForLevel } from "../engine/character.js";
 
 export interface Item {
   name: string;
@@ -24,6 +25,18 @@ export interface CharacterSheet {
   conditions: string[];
   /** Skill proficiencies, canonical lowercase names (see engine/skills.ts). */
   skills: string[];
+  /** Saving-throw proficiencies: canonical ability keys (str, dex, con, int, wis, cha). */
+  saves: string[];
+  /** Experience points; leveling is driven by the SRD thresholds (engine/levels.ts). */
+  xp: number;
+  /** Known or prepared spell ids from the SRD pack (a record of knowledge; casting is not gated on it). */
+  spells: string[];
+  /** Spell slots by slot level ("1".."9") — max capacity and how many are spent. */
+  slots: { max: Record<string, number>; used: Record<string, number> };
+  /** The one spell being concentrated on, or null (engine/spells.ts enforces one at a time). */
+  concentration: { spell: string } | null;
+  /** Hit dice: `total` is the character level, `used` are spent until a rest restores them. */
+  hitDice: { used: number; total: number };
 }
 
 /** A tracked non-player entity: NPC, creature, object, or place. */
@@ -35,6 +48,8 @@ export interface Entity {
   hp?: { current: number; max: number } | undefined;
   ac?: number | undefined;
   statblock?: string | undefined; // SRD monster id, e.g. "goblin"
+  /** Conditions in force on it: canonical SRD ids (engine/conditions.ts). */
+  conditions?: string[] | undefined;
   notes: Record<string, string>;
 }
 
@@ -98,6 +113,9 @@ export interface CampaignState {
   transcript: Turn[];
   summary: string;
   summaryUpTo: number; // last turn number included in the rolling summary
+  /** Turn number of the last long rest, or null. The clock is not modeled: the
+   * only enforced limit is one long rest per turn (gap 18). */
+  lastLongRestTurn: number | null;
 }
 
 export function newState(campaignName: string): CampaignState {
@@ -117,6 +135,7 @@ export function newState(campaignName: string): CampaignState {
     transcript: [],
     summary: "",
     summaryUpTo: 0,
+    lastLongRestTurn: null,
   };
 }
 
@@ -161,11 +180,19 @@ export function migrate(state: LegacySave): CampaignState {
   state.summaryUpTo ??= 0;
   state.memories ??= [];
   state.scenarioId ??= null;
+  state.lastLongRestTurn ??= null;
   if (state.character) {
     state.character.inventory ??= [];
     state.character.gold ??= 0;
     state.character.conditions ??= [];
     state.character.skills ??= []; // saves predate skill proficiencies
+    // Saves predate saving throws: fill in the class's SRD proficiencies.
+    state.character.saves ??= [...(CLASS_SAVE_PROFICIENCIES[state.character.class ?? ""] ?? [])];
+    state.character.xp ??= xpForLevel(state.character.level ?? 1);
+    state.character.spells ??= [];
+    state.character.slots ??= { max: slotsForLevel(state.character.level ?? 1, state.character.class ?? ""), used: {} };
+    state.character.concentration ??= null;
+    state.character.hitDice ??= { used: 0, total: state.character.level ?? 1 };
   }
   // Pre-id combatants (encounter.order stored display names only): the
   // player's identity is the character name; an entity's is its slug id.

@@ -12,6 +12,7 @@ import { retrieveMemories, unsummarizedTurns } from "../memory.js";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_SPLIT } from "../prompt.js";
 import { loadScenario, scenarioBlock } from "../../content/scenario.js";
 import { characterStatusParts } from "../../cli/status.js";
+import { slotSummary } from "../../engine/spells.js";
 import type { CampaignState } from "../../store/state.js";
 import type { Embedder } from "../embeddings.js";
 import type { MemoryIndex } from "../../store/memory-index.js";
@@ -28,6 +29,9 @@ export function stateExcerpt(state: CampaignState): string {
   if (c) {
     const bits = characterStatusParts(c);
     if (c.conditions.length) bits.push(`conditions: ${c.conditions.join(", ")}`);
+    const slots = slotSummary(c.slots);
+    if (slots) bits.push(`slots: ${slots}`);
+    if (c.concentration) bits.push(`concentrating: ${c.concentration.spell}`);
     if (c.hp.current === 0) {
       bits.push("UNCONSCIOUS AND DYING: cannot act or move; roll death_save at the start of each of their turns");
     }
@@ -38,6 +42,7 @@ export function stateExcerpt(state: CampaignState): string {
     const bits = [`${e.name}`, `HP ${e.hp!.current}/${e.hp!.max}`];
     if (e.ac) bits.push(`AC ${e.ac}`);
     if (e.statblock) bits.push(e.statblock);
+    if (e.conditions?.length) bits.push(e.conditions.join(", "));
     if (e.hp!.current === 0) bits.push("down");
     lines.push(`- ${bits.join(" | ")}`);
   }

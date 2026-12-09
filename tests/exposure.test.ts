@@ -9,10 +9,11 @@ import { MockLlm, type ChatMessage, type ToolSchema } from "../src/agent/llm.js"
 const loaded = (state: CampaignState): string[] => [...visibleTools(buildTools(), state).keys()];
 
 describe("lazy tool loading", () => {
-  it("while the character is being created, loads everything except encounter- and scenario-only tools", () => {
+  it("while the character is being created, loads everything except encounter-, scenario- and sheet-only tools", () => {
     expect(loaded(newState("t"))).toEqual([
       "roll_dice", "skill_check", "set_character", "query_entity", "update_entity",
-      "begin_combat", "attack", "add_memory", "rules_lookup",
+      "begin_combat", "attack",
+      "add_memory", "rules_lookup",
     ]);
   });
 
@@ -21,6 +22,10 @@ describe("lazy tool loading", () => {
     setCharacterDirect(state, { name: "Kael", class: "fighter" });
     const exploring = loaded(state);
     expect(exploring).not.toContain("set_character");
+    // The mechanics tools load with the sheet they read and write.
+    expect(exploring).toEqual(
+      expect.arrayContaining(["saving_throw", "cast_spell", "set_condition", "clear_condition", "rest", "award_xp"]),
+    );
     expect(exploring).not.toContain("next_combatant");
     expect(exploring).toContain("attack"); // reactions and ambushes resolve outside the order
 

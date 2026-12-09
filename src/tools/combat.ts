@@ -11,6 +11,7 @@ import {
   rollD20,
 } from "../engine/combat.js";
 import { abilityModifier } from "../engine/character.js";
+import { cannotActReason } from "../engine/conditions.js";
 import { findMonster, findWeapon } from "../content/srd.js";
 import type { Tool } from "./index.js";
 import { logDice } from "./index.js";
@@ -58,7 +59,11 @@ async function ensureCombatStats(e: Entity): Promise<void> {
   }
 }
 
-async function resolveTarget(state: CampaignState, name: string): Promise<ResolvedTarget & { sheet?: CharacterSheet; entity?: Entity }> {
+/**
+ * Resolve a combatant to the AC and HP an attack or a spell needs, deriving an
+ * entity's missing stats from its statblock. Shared with the spell tool.
+ */
+export async function resolveTarget(state: CampaignState, name: string): Promise<ResolvedTarget & { sheet?: CharacterSheet; entity?: Entity }> {
   const t = combatantTarget(state, name);
   if (t.sheet) return { ac: t.sheet.ac, hp: t.sheet.hp, isPlayer: true, label: t.sheet.name, sheet: t.sheet };
   const e = t.entity!;
@@ -246,6 +251,13 @@ const attackTool: Tool = {
       }
     }
 
+    // A creature that cannot act cannot attack either (incapacitated and
+    // friends); the condition matrix decides, not the model.
+    const attackerEntity = isPlayer ? undefined : findEntity(state, attackerName).entity;
+    const attackerConditions = isPlayer ? state.character!.conditions : (attackerEntity?.conditions ?? []);
+    const blocked = cannotActReason(attackerConditions);
+    if (blocked) throw new ToolError(`${label} cannot attack — ${blocked}`, "invalid_operation");
+
     const target = await resolveTarget(state, targetName);
 
     const outcome = resolveAttack(
@@ -259,6 +271,8 @@ const attackTool: Tool = {
         damageMod,
         damageType,
         targetHp: target.hp,
+        attackerConditions,
+        targetConditions: target.sheet?.conditions ?? target.entity?.conditions ?? [],
       },
       ctx.rng,
     );
