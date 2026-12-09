@@ -50,6 +50,18 @@ header h1 {
 
 #picker-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 
+.auth { margin-top: 14px; padding-top: 12px; border-top: 1px solid #2c323b; }
+.auth form { display: flex; gap: 8px; margin-top: 8px; }
+.auth input {
+  flex: 1;
+  font: inherit;
+  color: var(--ink);
+  background: #1b1f26;
+  border: 1px solid #2c323b;
+  border-radius: 5px;
+  padding: 7px 10px;
+}
+
 button {
   font: inherit;
   color: var(--ink);

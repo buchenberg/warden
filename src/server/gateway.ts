@@ -12,6 +12,7 @@
  * dropped); every turn is already durable, so reopening reloads from the
  * store and play continues. The engine never knows any of this.
  */
+import crypto from "node:crypto";
 import http from "node:http";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
@@ -34,6 +35,9 @@ const STATIC_FILES: Record<string, { file: string; type: string }> = {
   "/style.css": { file: "style.css", type: "text/css; charset=utf-8" },
 };
 
+/** Custom close code for a bad or missing access token. */
+export const UNAUTHORIZED_CLOSE_CODE = 4401;
+
 const HELP = [
   "commands:",
   "  /save          save the campaign",
@@ -52,6 +56,12 @@ export interface WebServerOptions {
   publicDir?: string | undefined;
   /** Idle eviction timeout; tests inject a short one. */
   idleSessionMs?: number | undefined;
+  /**
+   * Gate for the websocket: clients must send it as ?token= in the URL.
+   * Undefined means open access (local play). Static files stay public
+   * either way — without a socket they drive nothing.
+   */
+  accessToken?: string | undefined;
 }
 
 /** One live campaign: the bootstrap result plus everything watching it. */
@@ -101,7 +111,13 @@ export async function startWebServer(
   });
 
   const wss = new WebSocketServer({ server });
-  wss.on("connection", (socket) => {
+  wss.on("connection", (socket, request) => {
+    if (opts.accessToken !== undefined && !tokenOk(request.url)) {
+      // Not a negotiation — the socket is simply not welcome. A custom close
+      // code (not a message) is how the client tells "locked" from "died".
+      socket.close(UNAUTHORIZED_CLOSE_CODE, "wrong or missing table token");
+      return;
+    }
     clients.add(socket);
     socket.on("close", () => {
       clients.delete(socket);
@@ -117,6 +133,16 @@ export async function startWebServer(
       })
       .catch((err) => send(socket, { type: "error", message: `could not list saves: ${(err as Error).message}` }));
   });
+
+  /** Constant-time token check against the ?token= query parameter. */
+  function tokenOk(url: string | undefined): boolean {
+    const given = new URL(url ?? "/", "http://localhost").searchParams.get("token") ?? "";
+    const expected = opts.accessToken ?? "";
+    const a = Buffer.from(given, "utf8");
+    const b = Buffer.from(expected, "utf8");
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
 
   /** Campaign creation is serialized so two simultaneous opens cannot
    * bootstrap the same save twice and fork its in-memory state. */

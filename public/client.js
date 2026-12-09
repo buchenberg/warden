@@ -11,19 +11,46 @@ const log = $("log");
 let socket = null;
 let busy = false;
 
+const TOKEN_KEY = "warden-token";
+const UNAUTHORIZED = 4401; // matches the gateway's UNAUTHORIZED_CLOSE_CODE
+
 function connect() {
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
-  socket = new WebSocket(`${proto}//${location.host}/`);
+  const token = sessionStorage.getItem(TOKEN_KEY) ?? "";
+  socket = new WebSocket(`${proto}//${location.host}/?token=${encodeURIComponent(token)}`);
 
-  socket.onopen = () => $("campaign").textContent = "connected — pick a campaign";
-  socket.onclose = () => {
+  socket.onopen = () => {
+    $("auth").hidden = true;
+    $("campaign").textContent = "connected — pick a campaign";
+  };
+  socket.onclose = (ev) => {
     $("campaign").textContent = "disconnected";
     setBusy(false);
-    setTimeout(connect, 2000);
+    if (ev.code === UNAUTHORIZED) {
+      // The table is locked: ask for the token, but never auto-retry.
+      const had = sessionStorage.getItem(TOKEN_KEY) !== null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      $("auth").hidden = false;
+      $("auth-msg").textContent = had ? "that token was rejected — try again" : "this table needs a token";
+      $("auth-input").focus();
+    } else {
+      setTimeout(connect, 2000);
+    }
   };
   socket.onerror = () => socket.close();
   socket.onmessage = (m) => handle(JSON.parse(m.data));
 }
+
+$("auth-form").onsubmit = (ev) => {
+  ev.preventDefault();
+  const input = $("auth-input");
+  const token = input.value.trim();
+  if (!token) return;
+  sessionStorage.setItem(TOKEN_KEY, token);
+  input.value = "";
+  $("auth-msg").textContent = "";
+  connect();
+};
 
 function send(msg) {
   if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));

@@ -42,9 +42,13 @@ if (args.includes("--web")) {
   // Port and host: flag, then environment, then the config file, then default.
   const port = Number(flag("--port") ?? process.env.PORT ?? file.port ?? 3000);
   const host = flag("--host") ?? process.env.WARDEN_HOST ?? file.host ?? "127.0.0.1";
-  startWebServer(port, host, { session: opts })
+  // WARDEN_ACCESS_TOKEN gates the websocket before public deployment; unset
+  // means open access, which is only sensible on localhost.
+  const accessToken = process.env.WARDEN_ACCESS_TOKEN;
+  startWebServer(port, host, { session: opts, ...(accessToken ? { accessToken } : {}) })
     .then((server) => {
-      console.log(`— The Warden — web surface on http://${host === "0.0.0.0" ? "localhost" : host}:${server.port}`);
+      const where = host === "0.0.0.0" ? "localhost" : host;
+      console.log(`— The Warden — web surface on http://${where}:${server.port}${accessToken ? " (token required)" : ""}`);
     })
     .catch((err) => {
       console.error(err);

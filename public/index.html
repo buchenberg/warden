@@ -17,6 +17,14 @@
     <p id="picker-title">resume a campaign, or start a new one:</p>
     <div id="picker-list"></div>
     <button id="new-campaign" class="primary">start a new campaign</button>
+    <!-- Shown only when the server demands a table token. -->
+    <div id="auth" class="auth" hidden>
+      <div id="auth-msg" class="dim"></div>
+      <form id="auth-form">
+        <input id="auth-input" type="password" placeholder="table token" autocomplete="off" />
+        <button class="primary">unlock</button>
+      </form>
+    </div>
   </div>
 
   <!-- Table: narration log, status, input. -->
