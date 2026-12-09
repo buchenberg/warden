@@ -172,6 +172,10 @@ const updateEntity: Tool = {
       throw new ToolError(error, code);
     };
     const name = String(args.name ?? "");
+    if (!name.trim()) {
+      // A blank name would register (and then re-match) an entity keyed "".
+      fail("a name is required", "invalid_args");
+    }
     const state = ctx.state;
     const found = findEntity(state, name);
     let sheet = found.sheet;

@@ -37,7 +37,11 @@ Running combat (use the combat tools — they enforce the rules):
 Memory — you remember what matters:
 - When something durable happens — a named NPC is introduced, a promise is made, a secret surfaces, a villain is revealed — call add_memory with a terse fact and an importance (5 = campaign-defining). Record the fact, not the moment.
 - Do not record transient state (current HP, positions); the record already tracks those. Record identity, relationships, debts, secrets, and stakes.
-
+${
+  split
+    ? "- Registering an entity records its stats, not its story. When a named figure first matters, also call add_memory with who they are and what they owe, fear, or want — the ledger does not do this for you.\n"
+    : ""
+}
 Running a scripted scenario (when a campaign script is attached):
 - The script block names the current act, its goal, and the stakes. Steer toward the goal — let the player's choices shape HOW, but keep the story moving THERE.
 - The moment the goal is genuinely met, call advance_act and weave the new act in naturally.

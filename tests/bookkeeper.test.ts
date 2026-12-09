@@ -140,6 +140,24 @@ describe("register_entity (the split-mode DM's create-only tool)", () => {
     expect(state.character!.hp.current).toBe(before);
     expect(state.character!.gold).toBe(0);
   });
+
+  it("the store refuses a create with no name — no empty-keyed entities", async () => {
+    // A real bookkeeper run sent create without a name and registered an
+    // entity keyed "" (twice — the second matched the first). The guard is
+    // in update_entity, so both the DM and the bookkeeper are covered.
+    const state = splitReadyState();
+    const res = await dispatchTool(
+      buildTools(),
+      {
+        name: "update_entity",
+        args: JSON.stringify({ create: { kind: "place", description: "somewhere" } }),
+      },
+      { state },
+    );
+    expect(res.ok).toBe(false);
+    expect(JSON.stringify(res.json)).toMatch(/a name is required/);
+    expect(Object.keys(state.entities)).not.toContain("");
+  });
 });
 
 describe("extraction contract", () => {
@@ -156,8 +174,12 @@ describe("extraction contract", () => {
     expect(() => parseExtraction('{"calls":[{"tool":"x"}]}')).toThrow(/args/);
   });
 
-  it("ignores empty or 'unset' scene strings", () => {
+  it("ignores empty or 'unset' scene strings, and de-snake-cases identifier style", () => {
     expect(parseExtraction('{"scene":{"location":"  ","timeOfDay":"unset"}}').scene).toEqual({});
+    expect(parseExtraction('{"scene":{"location":"the_old_mill","timeOfDay":"daylight_through_the_hatch"}}').scene).toEqual({
+      location: "the old mill",
+      timeOfDay: "daylight through the hatch",
+    });
   });
 });
 
@@ -173,7 +195,7 @@ describe("damage authorization — the only numbers that may change HP", () => {
     expect(rolledTotals(log)).toEqual([7]);
   });
 
-  it("allows damage matching a rolled total and drops everything else", () => {
+  it("allows damage matching a rolled total and drops everything else", async () => {
     const log = [roll(7)];
     const calls = [
       { tool: "update_entity", args: { name: "Kael", hp_delta: -7 } }, // authorized
@@ -181,11 +203,51 @@ describe("damage authorization — the only numbers that may change HP", () => {
       { tool: "update_entity", args: { name: "Kael", hp_delta: 4 } }, // healing — allowed
       { tool: "roll_dice", args: { expression: "1d20" } }, // not the bookkeeper's tool — dropped
       { tool: "add_memory", args: { fact: "Marn is the miller", importance: 2 } }, // the DM's tool now — dropped
-      { tool: "update_entity", args: { name: "Kael", hp_delta: -5, gold_delta: 5 } }, // mixed: whole call dropped
+      { tool: "update_entity", args: { name: "Kael", hp_delta: -5, gold_delta: 5 } }, // mixed: only the unauthorized damage is dropped
     ];
-    expect(filterCalls(calls, log)).toEqual([
+    expect(await filterCalls(calls, log)).toEqual([
       { tool: "update_entity", args: { name: "Kael", hp_delta: -7 } },
       { tool: "update_entity", args: { name: "Kael", hp_delta: 4 } },
+      { tool: "update_entity", args: { name: "Kael", gold_delta: 5 } },
+    ]);
+  });
+
+  it("atomizes bundled calls so one invalid field cannot sink authorized damage", async () => {
+    const log = [roll(6)];
+    const calls = [
+      {
+        tool: "update_entity",
+        // a real run bundled exactly this: valid damage + invalid notes on
+        // the character — all-or-nothing rolled the damage back with it
+        args: { name: "Kael", hp_delta: -6, add_items: [{ name: "Lantern" }], set_notes: { mood: "shaken" } },
+      },
+      { tool: "update_entity", args: { name: "Kael", hp_delta: -2 } }, // unauthorized — dropped alone now
+    ];
+    expect(await filterCalls(calls, log)).toEqual([
+      { tool: "update_entity", args: { name: "Kael", hp_delta: -6 } },
+      { tool: "update_entity", args: { name: "Kael", add_items: [{ name: "Lantern" }] } },
+      { tool: "update_entity", args: { name: "Kael", set_notes: { mood: "shaken" } } }, // dispatched; the store rejects it alone
+    ]);
+  });
+
+  it("drops a bundled call with no name, and caps the total call count", async () => {
+    const log = [roll(6)];
+    expect(await filterCalls([{ tool: "update_entity", args: { create: { kind: "place", description: "x" } } }], log)).toEqual([]);
+    const many = Array.from({ length: 20 }, (_, i) => ({
+      tool: "update_entity",
+      args: { name: "Old Marn", set_notes: { ["k" + i]: "v" } },
+    }));
+    expect(await filterCalls(many, log)).toHaveLength(12);
+  });
+
+  it("allows only canonical SRD conditions — invented ones never enter the state", async () => {
+    const log = [roll(6)];
+    const calls = [
+      { tool: "update_entity", args: { name: "Kael", add_conditions: ["Blinded", "bleeding", "incapacitated_by_injury"] } },
+      { tool: "update_entity", args: { name: "Kael", add_conditions: ["dizzy"] } }, // non-canonical only — dropped
+    ];
+    expect(await filterCalls(calls, log)).toEqual([
+      { tool: "update_entity", args: { name: "Kael", add_conditions: ["Blinded"] } },
     ]);
   });
 });
@@ -330,6 +392,8 @@ describe("the split persona", () => {
     expect(SYSTEM_PROMPT_SPLIT).toContain("add_memory"); // durable facts stay the Warden's call
     expect(SYSTEM_PROMPT_SPLIT).toContain("register_entity");
     expect(SYSTEM_PROMPT_SPLIT).toContain("the record files them after the turn"); // the split's ledger instruction
+    // The nudge against leaning on entity registration alone:
+    expect(SYSTEM_PROMPT_SPLIT).toContain("the ledger does not do this for you");
   });
 });
 

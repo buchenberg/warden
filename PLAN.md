@@ -129,7 +129,13 @@ The no-invented-numbers invariant extends to the new writer: damage (negative `h
 applied only in amounts the turn's own `roll_dice` results produced (`rolledTotals` reads the
 turn tool log; combat damage is applied by `attack` and never re-applies). Healing needs no
 roll. Off-policy calls (wrong tool, unmatched damage, over the 12-call cap) are dropped, not
-retried. In split mode `update_entity` is hidden from the Warden — a call anyway
+retried. Extractions are atomized first — one change kind per call, damage first — so
+`update_entity`'s deliberate all-or-nothing semantics (a retried DM call must not double-apply
+part of itself) cannot roll authorized damage back with an invalid sibling field. Conditions
+are restricted to the canonical SRD set (`content/srd/conditions.json`): flash models kept
+inventing plausible ones from descriptions ("incapacitated_by_injury", "bleeding"). A blank
+entity name is refused outright — a real run registered an entity keyed `""` twice. In split
+mode `update_entity` is hidden from the Warden — a call anyway
 is refused with the reason — and the persona prompt uses the split variant
 (`SYSTEM_PROMPT_SPLIT`): narrate plainly, the record files it; `add_memory` keeps
 its unified instructions. Without a bookkeeper configured,

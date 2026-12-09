@@ -23,6 +23,19 @@ import type { ChatMessage, Llm, LlmReply } from "../llm.js";
 import { stateExcerpt } from "./context-assembly.js";
 import { dispatchTool, type Tool, type ToolContext } from "../../tools/index.js";
 import { BOOKKEEPER_TOOLS } from "../../tools/exposure.js";
+import { conditions } from "../../content/srd.js";
+
+/**
+ * The canonical SRD condition ids, loaded once and cached. The bookkeeper
+ * may only apply these: flash models keep inventing plausible-sounding
+ * conditions from descriptions ("incapacitated_by_injury" from a fall,
+ * "bleeding" from a cut), and conditions surface in the state excerpt the
+ * Warden narrates against — an invented one is a standing lie.
+ */
+let canonicalConditionsP: Promise<Set<string>> | undefined;
+function canonicalConditions(): Promise<Set<string>> {
+  return (canonicalConditionsP ??= conditions().then((cs) => new Set(cs.map((c) => c.id))));
+}
 
 /** A sanity cap: a runaway reply cannot flood the ledger. */
 const MAX_CALLS = 12;
@@ -130,7 +143,9 @@ export function parseExtraction(content: string): Extraction {
     const s = root.scene as { location?: unknown; timeOfDay?: unknown };
     for (const [k, v] of [["location", s.location], ["timeOfDay", s.timeOfDay]] as const) {
       if (typeof v !== "string") continue;
-      const trimmed = v.trim();
+      // Flash models drift into identifier style ("daylight_seeping_through_
+      // hatch"); the value is still meaningful, so underscores become spaces.
+      const trimmed = v.trim().replace(/_+/g, " ").trim();
       if (trimmed && trimmed.toLowerCase() !== "unset") scene[k] = trimmed;
     }
   }
@@ -138,21 +153,57 @@ export function parseExtraction(content: string): Extraction {
 }
 
 /**
- * Per-call policy: only the bookkeeper's own tools, and damage (a negative
- * hp_delta) only in amounts this turn's roll_dice actually produced. An
- * unauthorized or off-policy call is dropped, not retried — the state
- * simply goes without that change, and the next turn's state block
- * reconciles the narration with the record.
+ * Split a bundled update_entity call into atomic calls — one change kind
+ * each. update_entity is deliberately all-or-nothing (a retried DM call
+ * must not double-apply part of itself), but an extraction that bundles
+ * authorized damage with an invalid sibling field would sink the damage
+ * too — a real run did exactly that (hp_delta -6 + set_notes on the
+ * character rolled the damage back). Atomic calls let validation reject
+ * only the bad change. Damage goes first: it is the one that must land.
  */
-export function filterCalls(calls: BookkeeperCall[], toolLog: ToolCallRecord[]): BookkeeperCall[] {
+function atomize(call: BookkeeperCall): BookkeeperCall[] {
+  if (call.tool !== "update_entity") return [call];
+  const name = call.args.name;
+  if (typeof name !== "string" || !name.trim()) return [];
+  const a = call.args as Record<string, unknown>;
+  const single = (fields: Record<string, unknown>): BookkeeperCall => ({ tool: "update_entity", args: { name, ...fields } });
+  const atomics: BookkeeperCall[] = [];
+  if (a.hp_delta !== undefined) atomics.push(single({ hp_delta: a.hp_delta }));
+  if (a.create !== undefined) atomics.push(single({ create: a.create }));
+  if (a.add_items !== undefined) atomics.push(single({ add_items: a.add_items }));
+  if (a.remove_items !== undefined) atomics.push(single({ remove_items: a.remove_items }));
+  if (a.gold_delta !== undefined) atomics.push(single({ gold_delta: a.gold_delta }));
+  if (a.add_conditions !== undefined) atomics.push(single({ add_conditions: a.add_conditions }));
+  if (a.remove_conditions !== undefined) atomics.push(single({ remove_conditions: a.remove_conditions }));
+  if (a.set_notes !== undefined) atomics.push(single({ set_notes: a.set_notes }));
+  return atomics;
+}
+
+/**
+ * Per-call policy: only the bookkeeper's own tools, atomized; damage (a
+ * negative hp_delta) only in amounts this turn's roll_dice actually
+ * produced; conditions only from the canonical SRD set. An off-policy call
+ * is dropped, not retried — the state simply goes without that change,
+ * and the next turn's state block reconciles the narration with the
+ * record.
+ */
+export async function filterCalls(calls: BookkeeperCall[], toolLog: ToolCallRecord[]): Promise<BookkeeperCall[]> {
   const totals = rolledTotals(toolLog);
+  const canonical = await canonicalConditions();
   const allowed: BookkeeperCall[] = [];
-  for (const call of calls.slice(0, MAX_CALLS)) {
+  for (const call of calls) {
     if (!(BOOKKEEPER_TOOLS as readonly string[]).includes(call.tool)) continue;
-    const args = { ...call.args };
-    const hpDelta = args.hp_delta;
-    if (typeof hpDelta === "number" && hpDelta < 0 && !totals.includes(Math.abs(hpDelta))) continue;
-    allowed.push({ tool: call.tool, args });
+    for (const atomic of atomize(call)) {
+      const hpDelta = atomic.args.hp_delta;
+      if (typeof hpDelta === "number" && hpDelta < 0 && !totals.includes(Math.abs(hpDelta))) continue;
+      const conds = atomic.args.add_conditions;
+      if (Array.isArray(conds)) {
+        const kept = conds.filter((c) => typeof c === "string" && canonical.has(c.trim().toLowerCase()));
+        if (kept.length === 0) continue;
+        atomic.args.add_conditions = kept;
+      }
+      if (allowed.length < MAX_CALLS) allowed.push(atomic);
+    }
   }
   return allowed;
 }
@@ -177,11 +228,13 @@ ${specs}
 
 Rules — absolute:
 - The state block is authoritative. Never contradict it; when in doubt, emit {}.
-- Record only what THIS turn established: an NPC's disposition or what they learned (set_notes), items or gold gained or spent, conditions, and new named beings (create).
+- Record only what THIS turn established: an NPC's disposition or what they learned (set_notes), and new named beings (create).
+- Items or gold only when the narration says the character gained, was given, took, or spent them — seeing or finding something is not taking it. Injuries, wounds, and body states are never items: "a torn palm" is damage narration, not loot.
+- add_conditions: only these — blinded, charmed, deafened, frightened, grappled, incapacitated, invisible, paralyzed, petrified, poisoned, prone, restrained, stunned, unconscious — and only when the narration explicitly names one. Never infer a condition: darkness is not "blinded", a hard fall is not "incapacitated".
 - Never record durable campaign facts, story beats, promises, or secrets — the Warden files those itself; you only track state.
 - hp_delta: damage (negative) is allowed ONLY when its absolute value equals a total in this turn's tool log that roll_dice produced — the Warden narrated that exact number. Healing (positive) needs no roll. The attack tool already applied combat damage; never re-apply it.
 - Never invent names, numbers, or events. If the narration is ambiguous, emit {}.
-- scene: set location or timeOfDay only when the narration clearly moved the story there; short in-world phrases ("the Old Mill", "dusk").`,
+- scene: set location or timeOfDay only when the narration clearly moved the story there. In-world prose phrases with spaces — "the Old Mill", "dusk" — never snake_case or identifier-style text.`,
   };
 }
 
@@ -254,7 +307,7 @@ export function bookkeeper(llm: Llm, tools: Map<string, Tool>): TurnMiddleware {
         const extraction = await extract(llm, tools, ctx);
         if (!extraction) return;
 
-        const calls = filterCalls(extraction.calls, ctx.toolLog);
+        const calls = await filterCalls(extraction.calls, ctx.toolLog);
         const toolCtx: ToolContext = { state: ctx.state, events: ctx.events };
         for (const call of calls) {
           const args = JSON.stringify(call.args);
