@@ -1,8 +1,9 @@
 # 2026-12-09 — context-efficient long-horizon play: lazy tools, paged content, `skill_check`
 
-Follow-up to [the 64k report](2026-12-09-lfm2.5-1.2b.md). Three changes, then
-the same harness run on `liquid/lfm2.5-1.2b` and `google/gemma-4-e4b`, both
-loaded at 65,536. The short version:
+Follow-up to [the 64k report](2026-12-09-lfm2.5-1.2b.md). Three changes to make a
+long session cheap, then the same harness run on five models: two local at a
+65,536 window, one local that exposed a request-shape defect, and two hosted.
+The short version:
 
 - **Lazy tool loading removes ~19% of the fixed cost of an exploration turn**
   (3,936 → 3,204 tokens) and 503 tokens in combat, by not sending the schema
@@ -30,6 +31,15 @@ loaded at 65,536. The short version:
   search, implicit combat, explicit checks, memory, and the named-skill call;
   7/8 on apply-damage; A (setup + roll in one turn) is unstable at 2/8–6/8
   because it sometimes writes the character sheet in prose.
+
+- **Model choice (sections 7–8): `deepseek-flash` and `gemma-4-e4b` tie at
+  49/56** on the same seven mechanical scenarios; `bonsai-27b` scores 23/28
+  once a Warden defect is worked around; liquid is 24/56 and stays the fast
+  profile. deepseek-flash's only misses are one behaviour: it *adjudicates* a
+  declared outcome instead of applying it.
+- **One portability defect, found by bonsai:** Warden sends the persona and
+  the state block as two system messages; a template that allows one rejects
+  every exploration turn. Merge them at the request boundary — still pending.
 
 Everything below was produced by the scripts in `experiments/`; raw numbers
 are in `experiments/results/<date>-<script>-<model>.json`.
@@ -323,6 +333,17 @@ problem, not a verdict.
 5. If a session ever needs more than ~10k tokens of history, the next lever
    is retrieval from the state block (page facts and entities in) rather than
    a bigger window; nothing measured here needs one.
+6. Merge consecutive system messages at the request boundary. The persona
+   stays the stable prefix for prompt caching, and Warden becomes portable to
+   templates that allow a single system message (bonsai took zero exploration
+   turns without it).
+7. Decide the declared-outcome rule, then re-score E: must the Warden apply
+   what the player states ("5 damage, apply it") or adjudicate it? deepseek-flash
+   loses C and E entirely to adjudicating; E's pass criterion encodes "apply
+   exactly", so the rule and the test have to agree.
+8. Pick the default: `deepseek-flash` hosted, `gemma-4-e4b` local, liquid as
+   the fast profile. Bonsai is worth a second look once (6) lands, and a
+   long-context run (40 turns) on the hosted pair is the missing measurement.
 
 ## Appendix — recorded runs (all at a 65,536 loaded window)
 
