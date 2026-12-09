@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-09T20:39:44.329458758Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T20:39:44.329458758Z",
-  "labels": ["infra"]
+  "updated_at": "2026-12-09T20:39:45.725930765Z",
+  "labels": ["infra"],
+  "comments": [
+    {
+      "id": "7a8a6402-2439-4479-ab37-cf3ef950cfd0",
+      "author": "greg",
+      "text": "SQLite-over-Azure-Files produced 'no such table: memories_fts' in the cloud deploy. Postgres (Azure Flexible Server B1ms + pgvector + tsvector) becomes the cloud store behind the existing CampaignStore boundary; local SQLite stays the default. resolveStore() picks by DATABASE_URL; healthz delegates to store.probe() (dir check for SQLite, SELECT 1 for Postgres).",
+      "created_at": "2026-12-09T20:39:45.725930034Z"
+    }
+  ]
 }
