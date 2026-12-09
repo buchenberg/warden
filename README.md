@@ -121,8 +121,8 @@ optional; anything left out keeps its default:
 | Field | Type | Meaning |
 |---|---|---|
 | `warden` | endpoint object | the narration model — the Warden itself |
-| `bookkeeper` | endpoint object | the state-bookkeeping split; setting `model` turns it on |
-| `embedder` | endpoint object | a small embedding model for semantic fact recall; unset keeps keyword recall |
+| `bookkeeper` | endpoint object | the state-bookkeeping model |
+| `embedder` | endpoint object | the embedding model for semantic fact recall |
 | `savesDir` | non-empty string | where campaigns save (a leading `~` expands to your home) |
 | `scenariosDir` | non-empty string | where scenario YAML lives (`~` expanded) |
 | `contentDir` | non-empty string | where the SRD packs live (`~` expanded) |
@@ -146,12 +146,14 @@ of the secret while a literal key still works. A reference to an unset
 variable is an error naming it, not a silent empty key. (There is no `.env`
 file — set the variable in your shell.)
 
-`warden` is required; `bookkeeper` and `embedder` are optional, and a
-missing section means that role is off. A section that is present but
-incomplete is an error naming the missing fields, and nothing is inherited
-from another section — if the embedder runs on the same server as the Warden,
-it says so with its own three fields. Timeouts are built in (120 s for the
-Warden, 30 s bookkeeper, 20 s embedder) and are not configurable.
+All three sections are required — there is no "off" state and no substitute:
+a session without a bookkeeper would silently fall back to the Warden doing
+its own bookkeeping, which is exactly the drift the split exists to prevent.
+A section that is present but incomplete is an error naming the missing
+fields, and nothing is inherited from another section — if the embedder runs
+on the same server as the Warden, it says so with its own three fields.
+Timeouts are built in (120 s for the Warden, 30 s bookkeeper, 20 s embedder)
+and are not configurable.
 
 The file is validated when it loads, before any surface starts, so a broken
 or incomplete config exits with a message naming the section and field rather
@@ -179,7 +181,8 @@ whichever model you loaded:
 ### The bookkeeper split (optional)
 
 Mixing narration and bookkeeping in one context is where DM models drift.
-When a second, cheap model is configured, warden splits the workload: the
+A second, cheap model is required — the config file's `bookkeeper` section —
+and warden splits the workload: the
 Warden keeps the narrative and mechanical tools (dice, checks, combat,
 `query_entity`, `set_character`, `register_entity`, `add_memory`) and
 narrates outcomes plainly, while the bookkeeper — a structured-output
@@ -203,10 +206,9 @@ breaking the turn.
 ```
 
 The `bookkeeper` section takes exactly the same three required fields as
-`warden` — repeating the server and key when it uses the same one. Its
-timeout is built in at 30 s (it runs after the narration, holding the commit
-open). Without a bookkeeper section, warden behaves exactly as before — the
-Warden does its own bookkeeping through tools.
+`warden` — repeating the server and key when it uses the same one, as above
+with DeepSeek, or naming a different provider outright. Its timeout is built
+in at 30 s (it runs after the narration, holding the commit open).
 
 ### Offline / scripted runs
 

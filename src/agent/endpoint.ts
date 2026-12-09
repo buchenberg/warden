@@ -2,9 +2,9 @@
  * A secondary model endpoint — the bookkeeper or the embedder — resolved from
  * its section of the config file. The section has exactly the same shape as
  * the Warden's own (baseUrl, model, apiKey), every field required: nothing is
- * borrowed from the Warden and nothing comes from the environment. A role is
- * off when its section is absent, and a section that names a server but no
- * model is a config error rather than a silently disabled role.
+ * borrowed from the Warden's). The file must have the section — parseConfig
+ * requires all three roles, so a missing section here means there is no
+ * config file at all, which is an error rather than a silent fallback.
  */
 import { loadUserConfig } from "../config.js";
 
@@ -27,12 +27,14 @@ export const DEFAULT_ENDPOINT_TIMEOUT_MS: Record<EndpointRole, number> = {
   embedder: 20_000,
 };
 
-export function resolveEndpoint(role: EndpointRole, env: NodeJS.ProcessEnv = process.env): EndpointConfig | null {
+export function resolveEndpoint(role: EndpointRole, env: NodeJS.ProcessEnv = process.env): EndpointConfig {
   const file = loadUserConfig(env);
   const section = file[role];
-  // Absent means off; present means complete — parseConfig guarantees every
-  // field, so there is nothing to borrow and nothing to default but the timeout.
-  if (section === undefined) return null;
+  // parseConfig requires every role; absent here means there was no config
+  // file at all, which the caller must not paper over with a substitute.
+  if (section === undefined) {
+    throw new Error(`no "${role}" section — every role needs {baseUrl, model, apiKey} in ~/.warden/config.json`);
+  }
   return {
     baseUrl: section.baseUrl,
     apiKey: section.apiKey,

@@ -86,8 +86,9 @@ export async function bootstrapSession(opts: SessionOptions, store: CampaignStor
   const embedder = opts.mockScript ? null : resolveEmbedder();
   if (embedder) notices.push(`fact recall: semantic, via ${embedder.model}`);
 
-  // The bookkeeper split is opt-in: a second model configured for it, or a
-  // scripted one for --mock runs. Without either, the session stays unified.
+  // Every real session has the bookkeeper split — its section is required in
+  // the config file. A scripted --mock session may supply a scripted
+  // bookkeeper instead, because it must not reach a real endpoint.
   let bookkeeper: Llm | null = null;
   let bookkeeperModel: string | null = null;
   if (opts.mockScript) {
@@ -97,10 +98,8 @@ export async function bootstrapSession(opts: SessionOptions, store: CampaignStor
     }
   } else {
     const cfg = resolveEndpoint("bookkeeper");
-    if (cfg) {
-      bookkeeper = new HttpLlm(cfg);
-      bookkeeperModel = cfg.model;
-    }
+    bookkeeper = new HttpLlm(cfg);
+    bookkeeperModel = cfg.model;
   }
   if (bookkeeper) {
     notices.push(`bookkeeper split active (${bookkeeperModel}) — a second model keeps the campaign ledger`);

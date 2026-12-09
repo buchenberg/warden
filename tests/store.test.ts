@@ -212,7 +212,12 @@ describe("settings from the config file", () => {
 
   it("the saves dir comes from the file when the environment is silent, and the environment beats the file", async () => {
     const file = path.join(dir, "settings.json");
-    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "m", "apiKey": "" }, savesDir: "/tmp/cfg-saves" }));
+    await writeFile(file, JSON.stringify({
+        warden: { baseUrl: "https://api.test/v1", model: "m", apiKey: "" },
+        bookkeeper: { baseUrl: "https://api.test/v1", model: "bk", apiKey: "" },
+        embedder: { baseUrl: "http://localhost:1234/v1", model: "e", apiKey: "" },
+        savesDir: "/tmp/cfg-saves",
+      }));
     expect(saveDir({ WARDEN_CONFIG: file } as NodeJS.ProcessEnv)).toBe("/tmp/cfg-saves");
     expect(saveDir({ WARDEN_CONFIG: file, WARDEN_SAVES_DIR: "/tmp/env-saves" } as NodeJS.ProcessEnv)).toBe("/tmp/env-saves");
   });

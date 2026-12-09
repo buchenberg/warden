@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { spawn } from "node:child_process";
 import { mkdtemp } from "node:fs/promises";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -12,10 +13,26 @@ import path from "node:path";
 
 const TSX = path.resolve("node_modules/.bin/tsx");
 
+/**
+ * The config file is required even for a scripted run (it loads before any
+ * surface starts), so the test writes a complete dummy one and points
+ * WARDEN_CONFIG at it — the --mock path never calls any endpoint.
+ */
+const cfgDir = mkdtempSync(path.join(tmpdir(), "warden-repl-cfg-"));
+const cfgFile = path.join(cfgDir, "config.json");
+writeFileSync(
+  cfgFile,
+  JSON.stringify({
+    warden: { baseUrl: "https://api.test/v1", model: "m", apiKey: "" },
+    bookkeeper: { baseUrl: "https://api.test/v1", model: "bk", apiKey: "" },
+    embedder: { baseUrl: "http://localhost:1234/v1", model: "e", apiKey: "" },
+  }),
+);
+
 function runCli(args: string[], lines: string[], savesDir: string): Promise<{ out: string; code: number | null }> {
   return new Promise((resolve, reject) => {
     const child = spawn(TSX, ["src/main.ts", ...args], {
-      env: { ...process.env, WARDEN_SAVES_DIR: savesDir },
+      env: { ...process.env, WARDEN_SAVES_DIR: savesDir, WARDEN_CONFIG: cfgFile },
       stdio: ["pipe", "pipe", "pipe"],
     });
     let out = "";

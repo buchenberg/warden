@@ -29,7 +29,7 @@ export interface EndpointSection {
 export const ROLE_ENV = { warden: "WARDEN", bookkeeper: "BOOKKEEPER", embedder: "EMBEDDER" } as const;
 export type ConfigRole = keyof typeof ROLE_ENV;
 
-/** Everything the config file may set. All fields are optional. */
+/** Everything the config file may set. The three model sections are required. */
 export interface WardenConfig {
   /** The Warden itself: the model that narrates and calls the tools. */
   warden?: EndpointSection | undefined;
@@ -108,6 +108,25 @@ function expandHome(value: string, env: NodeJS.ProcessEnv): string {
   if (value === "~") return home;
   if (value.startsWith("~/")) return path.join(home, value.slice(2));
   return value;
+}
+
+/** Levenshtein distance, for a "did you mean" on a misspelled key. */
+function editDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const substituted = (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1);
+      row[j] = Math.min((prev[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, substituted);
+    }
+    prev = row;
+  }
+  return prev[b.length] ?? 0;
+}
+
+/** The nearest candidate within two edits — one typo ("bookeeper") still resolves. */
+function closeTo(value: string, candidates: readonly string[]): string | undefined {
+  return candidates.find((candidate) => Math.abs(candidate.length - value.length) <= 2 && editDistance(candidate, value) <= 2);
 }
 
 function nonEmptyString(value: unknown): value is string {
@@ -213,7 +232,10 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
       throw new ConfigError(`${file}: '${key}' is no longer a top-level setting — ${where}`);
     }
     if (!(KNOWN_KEYS as readonly string[]).includes(key)) {
-      throw new ConfigError(`${file}: unknown config key '${key}' — allowed keys: ${KNOWN_KEYS.join(", ")}`);
+      const hint = closeTo(key, KNOWN_KEYS);
+      throw new ConfigError(
+        `${file}: unknown config key '${key}'${hint ? ` — did you mean '${hint}'?` : ""} — allowed keys: ${KNOWN_KEYS.join(", ")}`,
+      );
     }
     switch (key) {
       case "warden":
@@ -249,10 +271,12 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
       }
     }
   }
-  if (cfg.warden === undefined) {
+  const missingSections = (["warden", "bookkeeper", "embedder"] as const).filter((role) => cfg[role] === undefined);
+  if (missingSections.length > 0) {
     throw new ConfigError(
-      `${file}: the config file needs a "warden" section — ` +
-        `{"warden": {"baseUrl": ..., "model": ..., "apiKey": ...}}`,
+      `${file}: the config file needs ${missingSections.length === 1 ? "a" : ""} ${missingSections.map((r) => `"${r}"`).join(", ")} ` +
+        `section${missingSections.length === 1 ? "" : "s"} — every role has {"baseUrl": ..., "model": ..., "apiKey": ...}; ` +
+        `there is no fallback and no role is optional`,
     );
   }
   return cfg;

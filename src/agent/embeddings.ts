@@ -64,10 +64,9 @@ export class HttpEmbedder implements Embedder {
   }
 }
 
-/** The configured embedder, or null to keep keyword recall. Throws EndpointConfigError on a broken setup. */
-export function resolveEmbedder(env: NodeJS.ProcessEnv = process.env): Embedder | null {
-  const cfg = resolveEndpoint("embedder", env);
-  return cfg ? new HttpEmbedder(cfg) : null;
+/** The configured embedder — the config file always names one, so this never returns null. */
+export function resolveEmbedder(env: NodeJS.ProcessEnv = process.env): Embedder {
+  return new HttpEmbedder(resolveEndpoint("embedder", env));
 }
 
 /** The served id may carry a snapshot suffix (`model:abc123`); a different name is a different model. */
