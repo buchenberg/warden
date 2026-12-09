@@ -59,6 +59,12 @@ function handle(msg) {
     for (const line of msg.lines) addEntry("system", line);
   } else if (msg.type === "saved") {
     addEntry("system", `saved ${msg.path}`);
+  } else if (msg.type === "closed") {
+    // The session is gone (idle eviction or shutdown): back to the picker.
+    addEntry("system", msg.reason + " — pick a campaign to continue");
+    $("table").hidden = true;
+    $("picker").hidden = false;
+    setBusy(false);
   } else if (msg.type === "error") {
     addEntry("error", `error: ${msg.message}`);
     setBusy(false);

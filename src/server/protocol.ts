@@ -22,6 +22,9 @@ export type ServerMessage =
   | { type: "info"; lines: string[] }
   /** The campaign was written to disk. */
   | { type: "saved"; path: string }
+  /** The session this socket was watching is gone (idle eviction, shutdown).
+   * The client returns to the campaign picker; reopening reloads from the store. */
+  | { type: "closed"; reason: string }
   /** Something failed; the session (if any) is still alive. */
   | { type: "error"; message: string };
 
