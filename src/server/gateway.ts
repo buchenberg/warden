@@ -118,7 +118,11 @@ export async function startWebServer(
     }
     try {
       const body = await readFile(path.join(publicDir, entry.file));
-      res.writeHead(200, { "content-type": entry.type }).end(body);
+      // The client files ship inside the image, so every deploy changes them
+      // with the same URL. no-cache makes the browser revalidate each load —
+      // a stale heuristically-cached client outliving its server is how
+      // "the picker is empty" happens.
+      res.writeHead(200, { "content-type": entry.type, "cache-control": "no-cache" }).end(body);
     } catch {
       res.writeHead(500).end("client files missing");
     }
