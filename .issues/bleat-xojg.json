@@ -6,7 +6,7 @@
   "issue_type": "task",
   "created_at": "2026-12-09T20:39:44.329458758Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T20:39:45.725930765Z",
+  "updated_at": "2026-12-09T21:41:03.501834638Z",
   "labels": ["infra"],
   "comments": [
     {
@@ -14,6 +14,12 @@
       "author": "greg",
       "text": "SQLite-over-Azure-Files produced 'no such table: memories_fts' in the cloud deploy. Postgres (Azure Flexible Server B1ms + pgvector + tsvector) becomes the cloud store behind the existing CampaignStore boundary; local SQLite stays the default. resolveStore() picks by DATABASE_URL; healthz delegates to store.probe() (dir check for SQLite, SELECT 1 for Postgres).",
       "created_at": "2026-12-09T20:39:45.725930034Z"
+    },
+    {
+      "id": "1c2e96e9-2c57-4c40-a7ea-8ee3c0b348e5",
+      "author": "greg",
+      "text": "Live and verified: the cloud app runs PostgresStore (warden-pg-c1edb0, B1ms westus, pgvector 0.8.7). /healthz now reports {ok:true, store:postgres} from store.probe(). E2E over WS: campaign pg-e2e created, 3 turns played, Warden-committed fact (importance 4) searchable via tsvector ('ferryman | coin' score 0.2) and semantically recallable — qwen3-embedding-8b 4096-dim vector stored via pgvector after the recall turn (fact 'Morgat the ferryman owes Vale a silver coin' recalled by 'Do I know anyone who owes me money?'). Test campaign deleted from the DB after verification. resolveStore() picks Postgres by DATABASE_URL; SQLite remains the local default. 327 tests pass, 6 Postgres tests pass against a local pgvector container and skip without one. Commit b730503.",
+      "created_at": "2026-12-09T21:41:03.501833942Z"
     }
   ]
 }
