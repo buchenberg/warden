@@ -306,8 +306,14 @@ created once with Contributor rights on the resource group:
 az ad sp create-for-rbac --name warden-deploy \
   --role Contributor \
   --scopes $(az group show --name rg-warden --query id -o tsv) \
-  > sp.json            # the file's full JSON is the secret's value
-gh secret set AZURE_CREDENTIALS < sp.json
+  > sp.json
+# azure/login expects clientId/clientSecret/tenantId, but az emits
+# appId/password/tenant — remap before setting the secret:
+node -e 'const s=require("fs").readFileSync("sp.json","utf8");
+  const {appId,password,tenant}=JSON.parse(s);
+  require("fs").writeFileSync("creds.json",JSON.stringify(
+    {clientId:appId,clientSecret:password,tenantId:tenant}))'
+gh secret set AZURE_CREDENTIALS < creds.json
 ```
 
 ## Develop
