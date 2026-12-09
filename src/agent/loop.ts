@@ -8,6 +8,7 @@
 import type { Llm, ChatMessage } from "./llm.js";
 import type { Tool, ToolContext } from "../tools/index.js";
 import { dispatchTool } from "../tools/index.js";
+import { unavailableReason, visibleTools } from "../tools/exposure.js";
 import { defaultPipeline } from "./middleware/index.js";
 import { runHook, runBeforeRound, runAfterToolCall, type TurnMiddleware, type TurnContext } from "./pipeline.js";
 
@@ -53,11 +54,15 @@ export async function runTurn(
   };
 
   await runHook(middlewares, "assemble", turn);
-  const schema = [...tools.values()].map((t) => t.spec);
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     await runBeforeRound(middlewares, turn, round);
     turn.rounds = round + 1;
+    // Lazy loading: the schema is rebuilt every round from the phase of
+    // play, so a tool that an earlier call made usable (begin_combat, say)
+    // is there for the very next round of this turn.
+    const visible = visibleTools(turn.tools, turn.state);
+    const schema = [...visible.values()].map((t) => t.spec);
     const reply = await llm.chat(turn.messages, schema);
     if (reply.toolCalls.length === 0) {
       turn.narration = reply.content?.trim() ?? "";
@@ -77,7 +82,15 @@ export async function runTurn(
     for (const call of reply.toolCalls) {
       // One place where tool failures become model-visible results: the
       // dispatcher owns the error contract (args-parse vs tool failure).
-      const dispatched = await dispatchTool(tools, call, ctx);
+      // A tool that exists but is not loaded this round is refused with the
+      // reason, judged against the live state; anything loaded dispatches
+      // against the full catalog, so a call made usable earlier in this same
+      // reply still runs.
+      const why = unavailableReason(turn.state, call.name);
+      const dispatched =
+        why === null
+          ? await dispatchTool(tools, call, ctx, visibleTools(turn.tools, turn.state))
+          : { ok: false, json: { error: `${call.name} is not available now: ${why}`, code: "unavailable" } };
       const record = { name: call.name, args: call.args, result: JSON.stringify(dispatched.json) };
       turn.toolLog.push(record);
       await runAfterToolCall(middlewares, turn, record);

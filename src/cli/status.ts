@@ -15,6 +15,7 @@ export function characterStatusParts(c: CharacterSheet): string[] {
   ];
   if (c.inventory.length) parts.push(c.inventory.map((i) => `${i.qty}× ${i.name}`).join(", "));
   if (c.conditions.length) parts.push(c.conditions.join(", "));
+  if (c.skills.length) parts.push(`proficient: ${c.skills.join(", ")}`);
   return parts;
 }
 

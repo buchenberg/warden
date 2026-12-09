@@ -3,6 +3,7 @@
  * only create/modify a sheet through tools that call into this module.
  */
 import type { CharacterSheet } from "../store/state.js";
+import { resolveCheckName, SKILLS } from "./skills.js";
 
 /** Hit die (max) per class, SRD 5.1. */
 export const CLASS_HIT_DICE: Record<string, number> = {
@@ -32,6 +33,25 @@ export const STANDARD_ARRAY: Readonly<Record<(typeof ABILITY_KEYS)[number], numb
   cha: 8,
 };
 
+/**
+ * Validate a list of skill proficiencies into canonical names: every
+ * entry must name a skill (not a bare ability), duplicates collapse.
+ */
+export function normalizeSkills(raw: readonly unknown[] | undefined): string[] {
+  const out: string[] = [];
+  for (const entry of raw ?? []) {
+    const name = typeof entry === "string" ? entry.trim() : "";
+    const check = name ? resolveCheckName(name) : undefined;
+    if (!check || check.kind !== "skill") {
+      throw new Error(
+        `unknown skill '${String(entry)}'; skills: ${Object.keys(SKILLS).join(", ")}`,
+      );
+    }
+    if (!out.includes(check.name)) out.push(check.name);
+  }
+  return out;
+}
+
 export function abilityModifier(score: number): number {
   return Math.floor((score - 10) / 2);
 }
@@ -44,9 +64,12 @@ export interface SheetInput {
   name: string;
   class: string;
   level?: number | undefined;
-  abilities: Record<string, number>;
+  /** Omitted or empty: the standard array. */
+  abilities?: Record<string, number> | undefined;
   hpMax?: number | undefined;
   ac?: number | undefined;
+  /** Skill proficiencies by name; validated and canonicalized. */
+  skills?: readonly unknown[] | undefined;
 }
 
 /** Validate input and build a level-1 sheet with derived stats filled in. */
@@ -61,9 +84,12 @@ export function createSheet(input: SheetInput): CharacterSheet {
   const level = input.level ?? 1;
   if (!Number.isInteger(level) || level < 1 || level > 20) throw new Error(`level must be 1..20, got ${level}`);
 
+  // No scores, or an empty object: the standard array. Some-but-not-all
+  // scores is still an error, key by key, below.
+  const given = input.abilities && Object.keys(input.abilities).length > 0 ? input.abilities : STANDARD_ARRAY;
   const abilities: CharacterSheet["abilities"] = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
   for (const key of ABILITY_KEYS) {
-    const score = input.abilities?.[key];
+    const score = given[key];
     if (typeof score !== "number" || !Number.isInteger(score) || score < 1 || score > 30) {
       throw new Error(`ability ${key} must be an integer 1..30, got ${score}`);
     }
@@ -84,6 +110,7 @@ export function createSheet(input: SheetInput): CharacterSheet {
     hp: { current: hpMax, max: hpMax },
     ac,
     proficiencyBonus: proficiencyBonus(level),
+    skills: normalizeSkills(input.skills),
     inventory: [],
     gold: 0,
     conditions: [],

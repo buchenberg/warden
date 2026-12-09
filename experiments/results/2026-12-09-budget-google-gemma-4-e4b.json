@@ -1,0 +1,267 @@
+{
+  "date": "2026-12-09T02:14:12.302Z",
+  "model": "google/gemma-4-e4b",
+  "baseUrl": "http://localhost:1234/v1",
+  "temperature": 0,
+  "server": {
+    "model": "google/gemma-4-e4b",
+    "maxContextLength": 131072,
+    "loadedContextLength": 65536,
+    "state": "loaded"
+  },
+  "data": {
+    "phases": [
+      {
+        "phase": "character creation",
+        "tools": [
+          "roll_dice",
+          "skill_check",
+          "set_character",
+          "query_entity",
+          "update_entity",
+          "begin_combat",
+          "attack",
+          "add_memory",
+          "rules_lookup"
+        ],
+        "hidden": [
+          "death_save",
+          "next_combatant",
+          "end_combat",
+          "advance_act"
+        ],
+        "schemaTokens": 2064,
+        "fixedTokens": 3356
+      },
+      {
+        "phase": "exploration",
+        "tools": [
+          "roll_dice",
+          "skill_check",
+          "query_entity",
+          "update_entity",
+          "begin_combat",
+          "attack",
+          "add_memory",
+          "rules_lookup"
+        ],
+        "hidden": [
+          "set_character",
+          "death_save",
+          "next_combatant",
+          "end_combat",
+          "advance_act"
+        ],
+        "schemaTokens": 1674,
+        "fixedTokens": 2966
+      },
+      {
+        "phase": "exploration, scenario attached",
+        "tools": [
+          "roll_dice",
+          "skill_check",
+          "query_entity",
+          "update_entity",
+          "begin_combat",
+          "attack",
+          "add_memory",
+          "advance_act",
+          "rules_lookup"
+        ],
+        "hidden": [
+          "set_character",
+          "death_save",
+          "next_combatant",
+          "end_combat"
+        ],
+        "schemaTokens": 1733,
+        "fixedTokens": 3025
+      },
+      {
+        "phase": "combat",
+        "tools": [
+          "roll_dice",
+          "skill_check",
+          "query_entity",
+          "update_entity",
+          "begin_combat",
+          "attack",
+          "death_save",
+          "next_combatant",
+          "end_combat",
+          "add_memory",
+          "rules_lookup"
+        ],
+        "hidden": [
+          "set_character",
+          "advance_act"
+        ],
+        "schemaTokens": 1856,
+        "fixedTokens": 3148
+      },
+      {
+        "phase": "everything loaded (before lazy loading)",
+        "tools": [
+          "roll_dice",
+          "skill_check",
+          "set_character",
+          "query_entity",
+          "update_entity",
+          "begin_combat",
+          "attack",
+          "death_save",
+          "next_combatant",
+          "end_combat",
+          "add_memory",
+          "advance_act",
+          "rules_lookup"
+        ],
+        "hidden": [],
+        "schemaTokens": 2305,
+        "fixedTokens": 3597
+      }
+    ],
+    "full": {
+      "toolCount": 13,
+      "schemaTokens": 2305,
+      "schemaChars": 8352,
+      "personaTokens": 1292,
+      "personaChars": 5591,
+      "fixedTokens": 3597,
+      "perTool": [
+        {
+          "name": "roll_dice",
+          "jsonChars": 532,
+          "descriptionChars": 264,
+          "paramsChars": 217
+        },
+        {
+          "name": "skill_check",
+          "jsonChars": 698,
+          "descriptionChars": 383,
+          "paramsChars": 262
+        },
+        {
+          "name": "set_character",
+          "jsonChars": 1200,
+          "descriptionChars": 210,
+          "paramsChars": 935
+        },
+        {
+          "name": "query_entity",
+          "jsonChars": 317,
+          "descriptionChars": 186,
+          "paramsChars": 77
+        },
+        {
+          "name": "update_entity",
+          "jsonChars": 1629,
+          "descriptionChars": 326,
+          "paramsChars": 1248
+        },
+        {
+          "name": "begin_combat",
+          "jsonChars": 578,
+          "descriptionChars": 190,
+          "paramsChars": 334
+        },
+        {
+          "name": "attack",
+          "jsonChars": 1150,
+          "descriptionChars": 540,
+          "paramsChars": 562
+        },
+        {
+          "name": "death_save",
+          "jsonChars": 351,
+          "descriptionChars": 222,
+          "paramsChars": 77
+        },
+        {
+          "name": "next_combatant",
+          "jsonChars": 222,
+          "descriptionChars": 133,
+          "paramsChars": 33
+        },
+        {
+          "name": "end_combat",
+          "jsonChars": 140,
+          "descriptionChars": 55,
+          "paramsChars": 33
+        },
+        {
+          "name": "add_memory",
+          "jsonChars": 643,
+          "descriptionChars": 281,
+          "paramsChars": 310
+        },
+        {
+          "name": "advance_act",
+          "jsonChars": 242,
+          "descriptionChars": 156,
+          "paramsChars": 33
+        },
+        {
+          "name": "rules_lookup",
+          "jsonChars": 636,
+          "descriptionChars": 338,
+          "paramsChars": 244
+        }
+      ],
+      "perToolTokens": [
+        {
+          "name": "roll_dice",
+          "tokens": 167
+        },
+        {
+          "name": "skill_check",
+          "tokens": 177
+        },
+        {
+          "name": "set_character",
+          "tokens": 390
+        },
+        {
+          "name": "query_entity",
+          "tokens": 78
+        },
+        {
+          "name": "update_entity",
+          "tokens": 466
+        },
+        {
+          "name": "begin_combat",
+          "tokens": 138
+        },
+        {
+          "name": "attack",
+          "tokens": 312
+        },
+        {
+          "name": "death_save",
+          "tokens": 93
+        },
+        {
+          "name": "next_combatant",
+          "tokens": 54
+        },
+        {
+          "name": "end_combat",
+          "tokens": 35
+        },
+        {
+          "name": "add_memory",
+          "tokens": 167
+        },
+        {
+          "name": "advance_act",
+          "tokens": 59
+        },
+        {
+          "name": "rules_lookup",
+          "tokens": 169
+        }
+      ]
+    }
+  }
+}

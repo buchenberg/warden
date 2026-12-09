@@ -60,7 +60,9 @@ describe("advance_act tool", () => {
       { content: "hm", toolCalls: [] },
     ]);
     await runTurn(llm, buildTools(), { state: plain }, "go");
-    expect(JSON.parse(plain.transcript[0]?.toolCalls[0]?.result ?? "{}").error).toMatch(/no scenario/);
+    // With no scenario attached the tool is not even loaded (exposure.ts);
+    // the loop refuses it with the reason before the tool's own check runs.
+    expect(JSON.parse(plain.transcript[0]?.toolCalls[0]?.result ?? "{}").error).toMatch(/not available now: it loads only when a scenario is attached/);
 
     const state = newState("test");
     state.scenarioId = "hollow-bounty";

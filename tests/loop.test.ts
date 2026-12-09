@@ -35,7 +35,9 @@ describe("agent loop", () => {
     const state = newState("test");
     const outcome = await runTurn(llm, buildTools(), { state }, "go");
     expect(JSON.parse(outcome.toolCalls[0]!.result)).toEqual({
-      error: "unknown tool: no_such_tool. available: roll_dice, set_character, query_entity, update_entity, begin_combat, attack, death_save, next_combatant, end_combat, add_memory, advance_act, rules_lookup",
+      // Only loaded tools are listed: no encounter, so no death_save, next_combatant or end_combat; no scenario, so no advance_act.
+      error:
+        "unknown tool: no_such_tool. available: roll_dice, skill_check, set_character, query_entity, update_entity, begin_combat, attack, add_memory, rules_lookup",
     });
   });
 

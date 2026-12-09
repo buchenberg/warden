@@ -22,6 +22,8 @@ export interface CharacterSheet {
   inventory: Item[];
   gold: number;
   conditions: string[];
+  /** Skill proficiencies, canonical lowercase names (see engine/skills.ts). */
+  skills: string[];
 }
 
 /** A tracked non-player entity: NPC, creature, object, or place. */
@@ -163,6 +165,7 @@ export function migrate(state: LegacySave): CampaignState {
     state.character.inventory ??= [];
     state.character.gold ??= 0;
     state.character.conditions ??= [];
+    state.character.skills ??= []; // saves predate skill proficiencies
   }
   // Pre-id combatants (encounter.order stored display names only): the
   // player's identity is the character name; an entity's is its slug id.

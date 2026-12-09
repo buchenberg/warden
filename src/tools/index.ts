@@ -8,6 +8,7 @@
  * argument-parse failures, which are the caller's fault, not the tool's.
  */
 import { rollExpression, type Rng, type RollBreakdown } from "../engine/dice.js";
+import { resolveCheckName } from "../engine/skills.js";
 import type { CampaignState, DiceLogEntry } from "../store/state.js";
 import type { EventBus } from "../events/bus.js";
 import { ToolError } from "./errors.js";
@@ -47,15 +48,39 @@ export interface ToolDispatchResult {
 }
 
 /**
+ * A serialized result larger than this comes back as one page: the head,
+ * the full size, and a note to narrow the call. Tools that can be large
+ * should page themselves (rules_lookup returns an index and a detail
+ * entry); this is the backstop for anything else.
+ */
+export const MAX_RESULT_CHARS = 4_000;
+
+function page(json: unknown): unknown {
+  const text = JSON.stringify(json);
+  if (text.length <= MAX_RESULT_CHARS) return json;
+  return {
+    truncated: true,
+    chars: text.length,
+    note: `result too large for one page (${text.length} chars; limit ${MAX_RESULT_CHARS}) — narrow the call (a more specific name or query) to get a whole entry`,
+    head: text.slice(0, MAX_RESULT_CHARS),
+  };
+}
+
+/**
  * Execute one tool call for the agent loop: parse the arguments, run the
  * tool, and reduce every failure to a single wire shape
  * `{ ok: false, error, code }`. Argument-parse failures are attributed to
  * the call, not the tool.
+ *
+ * `tools` is what may run; `announce` (default: the same map) is what an
+ * unknown-tool error lists as available — the loop passes the tools loaded
+ * for the current phase, so the model is never pointed at an unloaded tool.
  */
 export async function dispatchTool(
   tools: Map<string, Tool>,
   call: { name: string; args: string },
   ctx: ToolContext,
+  announce: Map<string, Tool> = tools,
 ): Promise<ToolDispatchResult> {
   const tool = tools.get(call.name);
   if (!tool) {
@@ -63,24 +88,24 @@ export async function dispatchTool(
     // in one round instead of guessing again.
     return {
       ok: false,
-      json: { error: `unknown tool: ${call.name}. available: ${[...tools.keys()].join(", ")}` },
+      json: { error: `unknown tool: ${call.name}. available: ${[...announce.keys()].join(", ")}` },
     };
   }
   let args: Record<string, unknown>;
-  try {
-    args = JSON.parse(call.args || "{}");
-  } catch (err) {
-    return {
-      ok: false,
-      json: {
-        error: `invalid arguments for ${call.name}: not valid JSON (${(err as Error).message})`,
-        code: "invalid_args",
-      },
-    };
-  }
+    try {
+      args = JSON.parse(call.args || "{}");
+    } catch (err) {
+      return {
+        ok: false,
+        json: {
+          error: `invalid arguments for ${call.name}: not valid JSON (${(err as Error).message})`,
+          code: "invalid_args",
+        },
+      };
+    }
   try {
     const result = await tool.run(args, ctx);
-    return { ok: true, json: result.json };
+    return { ok: true, json: page(result.json) };
   } catch (err) {
     if (err instanceof ToolError) {
       return { ok: false, json: { error: err.message, code: err.code } };
@@ -147,6 +172,15 @@ export const rollDice: Tool = {
     try {
       roll = rollExpression(expression, ctx.rng);
     } catch (err) {
+      // A model that puts the skill's name where the dice go is pointed at
+      // the tool that wants exactly that.
+      const named = resolveCheckName(expression);
+      if (named) {
+        throw new ToolError(
+          `'${expression}' is a ${named.kind} name, not a dice expression — call skill_check with {"skill":"${named.name}"} instead`,
+          "invalid_args",
+        );
+      }
       throw new ToolError(`invalid dice expression '${expression}': ${(err as Error).message}`, "invalid_args");
     }
     logDice(ctx, roll.expression, reason, roll.dice, roll.total);

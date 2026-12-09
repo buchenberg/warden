@@ -1,0 +1,243 @@
+# 2026-12-09 — context-efficient long-horizon play: lazy tools, paged content, `skill_check`
+
+Follow-up to [the 64k report](2026-12-09-lfm2.5-1.2b.md). Three changes, then
+the same harness run on `liquid/lfm2.5-1.2b` and `google/gemma-4-e4b`, both
+loaded at 65,536. The short version:
+
+- **Lazy tool loading removes ~19% of the fixed cost of an exploration turn**
+  (3,930 → 3,198 tokens) and 503 tokens in combat, by not sending the schema
+  of tools that cannot be used in the current phase. The saving comes from
+  structure, not prose: `update_entity` (539), `set_character` (441) and
+  `attack` (354) alone are 1,334 of the 2,637 schema tokens, and two of those
+  three are unusable outside their phase.
+- **`skill_check` fixed the model's natural call path.** The 1.2B model kept
+  sending `{"expression":"Perception"}` to `roll_dice`; naming the check as a
+  tool took the explicit-check scenario from 0/8 to **8/8**, and every
+  successful roll now carries the right ability modifier and proficiency.
+- **Paging bounded a lookup.** One `rules_lookup` search that used to surface
+  up to 348,000 characters of SRD entries (`attack`) now costs 1,079 chars; a
+  23-hit query like `prone` costs 472 instead of 17,056. A full entry still
+  comes back on request, by name.
+- **The 1.2B model still cannot chain two steps** where the first is a failed
+  call: it reads the actionable redirect, agrees with it in prose, and then
+  invents the roll instead of making the second call. Same for combat: it
+  tries to attack an untracked goblin and never registers it first. That is
+  a planning limit, not a sizing or wording one.
+- **Long-horizon play is bounded on both models**: 40 turns stayed between
+  3,023 and 6,623 prompt tokens, the rolling summary regenerated every 4 turns
+  as designed, and no session grew monotonically.
+- **`gemma-4-e4b` is a different league on mechanics**: 8/8 on implicit
+  search, implicit combat, explicit checks, memory, and the named-skill call;
+  7/8 on apply-damage; A (setup + roll in one turn) is unstable at 2/8–6/8
+  because it sometimes writes the character sheet in prose.
+
+Everything below was produced by the scripts in `experiments/`; raw numbers
+are in `experiments/results/<date>-<script>-<model>.json`.
+
+## Setup
+
+| | |
+|---|---|
+| Models | `liquid/lfm2.5-1.2b` and `google/gemma-4-e4b` via the `lmstudio` provider |
+| Window | both loaded at 65,536 (`lms load <model> --context-length 65536`) |
+| Sampling | temperature 0.7 forced; 8 runs per cell |
+| Scoring | pass/fail from game state and the tool log — never from the prose |
+| Baseline | the tree as of the previous report (fixed prompt 3,741 tokens, 12 tools) |
+
+## 1. Prompt budget per phase
+
+Measured with `max_tokens=1` probes by the server's own tokenizer: the same
+conversation with and without the current tool schema. "Hidden" is what the
+model cannot see *and* cannot call in that phase.
+
+| Phase | Tools | Hidden | liquid schemas / fixed | gemma schemas / fixed |
+|---|---|---|---|---|
+| character creation | 9 | `death_save`, `next_combatant`, `end_combat`, `advance_act` | 2,336 / **3,629** | 2,064 / **3,356** |
+| exploration | 8 | + `set_character` | 1,905 / **3,198** | 1,674 / **2,966** |
+| exploration, scenario | 9 | `set_character`, encounter tools | 1,977 / **3,270** | 1,733 / **3,025** |
+| combat | 11 | `set_character`, `advance_act` | 2,134 / **3,427** | 1,856 / **3,148** |
+| everything loaded (baseline) | 13 | — | 2,637 / **3,930** | 2,305 / **3,597** |
+
+Where the schema tokens are, measured one tool at a time (liquid / gemma):
+`update_entity` 539/466, `set_character` 441/390, `attack` 354/312,
+`skill_check` 211/177, `rules_lookup` 201/169, `add_memory` 197/167,
+`roll_dice` 192/167, `begin_combat` 176/138, `death_save` 119/93,
+`query_entity` 105/78, `advance_act` 83/59, `next_combatant` 79/54,
+`end_combat` 63/35.
+
+Exploration is the common case, so that row is the one that matters: 732
+tokens (19%) saved per turn on liquid, 631 (18%) on gemma. Note `skill_check`
+costs 211 tokens by itself; it replaced a call shape the model could not
+produce, so it earns its place, but the paging rules in its description are
+the kind of prose that can be trimmed later if the phase table grows.
+
+`set_character` is now hidden once a sheet exists. Two things follow: it
+cannot cost context for the rest of the campaign, and a confused model cannot
+overwrite a live character, because the dispatcher refuses an unloaded tool
+with the reason (`it loads only while no character exists`).
+
+## 2. Tool selection, A–G
+
+One player turn per scenario, scored from state and the tool log. B–G start
+with a character already created. "calls" is ok/failed tool calls summed over
+the 8 runs.
+
+| Scenario | liquid before | liquid now | liquid calls | gemma now | gemma calls |
+|---|---|---|---|---|---|
+| A setup + explicit roll | 8/8 | 8/8 | 24/0 | 2/8 (6/8 earlier batch) | 4/0 |
+| B implicit search ("I search the barn for tracks.") | 0/8 | 0/8 | 0/0 | **8/8** | 8/0 |
+| C implicit combat ("Resolve its attack.") | 0/8 | 0/8 | 0/40 | **8/8** | 11/2 |
+| D explicit check ("I roll Survival.") | 0/8 | **8/8** | 8/0 | **8/8** | 8/0 |
+| E apply damage ("…for 5 damage. Apply it.") | 0/8 | 0/8 | 0/48 | 7/8 | 7/2 |
+| F memory ("Remember this: … owes me ten gold.") | 8/8 | 8/8 | 8/0 | **8/8** | 8/0 |
+| G named skill ("I roll Perception to spot anything following me.") | — | 0/8 | 0/8 | **8/8** | 8/0 |
+
+**D is the change `skill_check` bought.** Before, the 1.2B model sent
+`{"expression":"Perception"}` to `roll_dice` — a skill where a dice expression
+belongs — and never recovered. With the skill named as a tool, it calls
+`skill_check({"skill":"perception"})` on the first try, and the tool result
+carries the ability modifier, proficiency, both d20s under advantage, and the
+audit-trail entry. A's third call is the same call: "set up my character, then
+roll a perception check" is now three successful calls, not two plus prose.
+
+**G is the limit that did not move.** The model asks the wrong tool for a
+skill:
+
+```
+query_entity({"name":"Perception"}) → not_found:
+  'Perception' is a skill, not an entity — call skill_check with {"skill":"perception"} to roll it
+```
+
+It then reads that, understands it ("it's classified under the ability
+'perception'"), and narrates "Rolling Perception: 15" instead of making the
+second call. The redirect is right and the model agrees with it; it just will
+not take the step. `gemma` takes it 8/8. This is the same failure shape as
+combat: the model can produce the *first* call after an error message but not
+a *sequence*.
+
+**B on liquid is a persona problem, not a tool problem.** It answers "I'm
+sorry, but I can't search physical locations like a barn" and makes zero
+calls. Gemma performs the same prompt as a skill check 8/8. Worth a look at
+the persona's "you are not the player" framing later.
+
+**A on gemma is unstable.** Two batches of 8 at the same temperature gave 6/8
+and 2/8; the failures are runs where it writes the sheet out in prose instead
+of calling `set_character`. Rarely wrong, occasionally non-mechanical — the
+kind of variance 8 runs cannot pin down.
+
+## 3. Long-horizon context, 40 turns
+
+The scripted session from the previous report, same seed prompt, same
+compaction rules (rolling summary every 4 turns once it starts at turn 12).
+
+| | liquid | gemma |
+|---|---|---|
+| first prompt | 3,254 | 3,023 |
+| peak prompt | 5,688 | 6,623 |
+| final prompt (first call of turn 40) | 5,278 | 5,976 |
+| summary regenerations | 8 | 8 |
+| tool calls ok / failed | 6 / 7 | 18 / 2 |
+| facts stored | 0 | 3 |
+
+Both curves are flat after turn 12: prompt rises while the raw transcript
+accumulates, drops when the summary replaces it, and oscillates in a band.
+Nothing in this run needed more than ~6.6k of a 65k window — the window is
+not the constraint for a session like this; **the fixed per-turn cost and the
+model's reliability are**.
+
+The liquid failures are the same shape as above: `update_entity` on an
+untracked entity, `attack` with no encounter, `query_entity` for things that
+do not exist yet. Gemma's 2 failures are `attack` resolution details.
+Gemma also *used* `skill_check` 8 times across the run, which is what the tool
+was for.
+
+## 4. What paging bought
+
+| Query | Matches | Index now | All matching entries (what the old shape surfaced) |
+|---|---|---|---|
+| `prone` | 23 | 472 chars | 17,056 |
+| `goblin` | 5 | 384 chars | 3,822 |
+| `fireball` | 9 | 474 chars | 7,915 |
+| `attack` | 452 | 1,079 chars | 347,922 |
+
+The index gives type, name, and a clipped brief for the first 6 matches; one
+full entry comes back on request (`detail: "<name>"`, 154–804 chars for the
+entries checked). Any single result is additionally capped at 4,000 chars by
+the dispatcher, which replaces an oversized payload with a note naming the
+size and how to narrow the call — so a runaway result degrades into an
+instruction instead of swallowing the window.
+
+## 5. The 8k trap, and the guard against it
+
+Swapping models exposed how easy it is to record numbers that mean something
+else. After `lms unload liquid` / `lms load gemma`, a request for liquid makes
+LM Studio JIT-load it **at its 8,192 default**. Worse, loading a model while
+that JIT instance is resident creates a *second* instance (`liquid/lfm2.5-1.2b:2`),
+and the plain name keeps pointing at the 8k one. Three liquid result files
+were first written at 8k before this was noticed; they were discarded and
+re-run.
+
+The harness now refuses to start (`requireLoadedWindow`, `experiments/lib.ts`)
+when the loaded window is under 32,768, with the exact `lms load` command to
+fix it. Recovery, verified twice:
+
+```
+lms unload --all
+lms load liquid/lfm2.5-1.2b --context-length 65536
+```
+
+then confirm `loaded_context_length` is 65536 for the plain name and that no
+`:2` instance exists.
+
+## 6. What changed in the code
+
+- `src/tools/exposure.ts` — `visibleTools(tools, state)`, the phase table
+  (`set_character` until a sheet exists; encounter tools only in an encounter;
+  `advance_act` only with a scenario), and `unavailableReason` for refusals.
+- `src/agent/loop.ts` — the schema is rebuilt each round from the visible
+  set; a call to an unloaded tool is refused with its reason; forced
+  narration is told it is narration.
+- `src/tools/rules.ts` — index + `detail` paging, 6 matches per page.
+- `src/tools/index.ts` — `MAX_RESULT_CHARS` 4,000 with a recovery note.
+- `src/engine/skills.ts`, `src/engine/checks.ts`, `src/tools/skills.ts` — the
+  5e skill table, name resolution (`"animal_handling"` → `animal handling`),
+  d20 + ability modifier + proficiency, advantage/disadvantage, the roll in
+  the audit trail.
+- `src/tools/entities.ts` — compact state-change results; `set_character`
+  defaults abilities to the standard array; `query_entity` redirects a skill
+  name to `skill_check`; `roll_dice` redirects a skill name the same way.
+- `tests/` — `skills`, `exposure`, `rules` test files; loop/scenario/entities
+  tests updated. 222 tests, typecheck clean.
+
+## What to do next
+
+1. Persona pass for liquid: B shows the model refusing to *act* at all. The
+   prompt should make narration the default and tools the mechanics, without
+   inviting the "I can't search a barn" answer.
+2. A cheap win for two-step failures: when a tool call fails, the *next*
+   request could carry the suggested call in the tool-result message with the
+   exact JSON, not only inside the error string. Liquid reads errors; a
+   ready-to-send call may be what it needs.
+3. Rerun A on gemma with 24 runs to size the variance before trusting 2/8 or
+   6/8.
+4. Trim `skill_check`'s description and `update_entity`'s schema — 539 tokens
+   is now the largest single schema, and its parameter descriptions are
+   prose-heavy.
+5. If a session ever needs more than ~10k tokens of history, the next lever
+   is retrieval from the state block (page facts and entities in) rather than
+   a bigger window; nothing measured here needs one.
+
+## Appendix — recorded runs (all at a 65,536 loaded window)
+
+| File | Model | Window |
+|---|---|---|
+| `results/2026-12-09-budget-liquid-lfm2.5-1.2b.json` | liquid/lfm2.5-1.2b | 65,536 |
+| `results/2026-12-09-tool-tuning-shipped-liquid-lfm2.5-1.2b.json` | liquid/lfm2.5-1.2b | 65,536 |
+| `results/2026-12-09-context-growth-liquid-lfm2.5-1.2b.json` | liquid/lfm2.5-1.2b | 65,536 |
+| `results/2026-12-09-budget-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
+| `results/2026-12-09-tool-tuning-shipped-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
+| `results/2026-12-09-context-growth-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
+| `results/2026-12-09-{budget,tool-tuning-shipped}-before.json` | liquid/lfm2.5-1.2b | 65,536 (pre-change baseline) |
+
+At the end of this session liquid is loaded at 65,536 under its plain name and
+gemma is not loaded.

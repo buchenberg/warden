@@ -13,6 +13,8 @@ import { findEntity, slugify } from "../store/lookup.js";
 import { buildMemoryTools } from "./memory.js";
 import { buildScenarioTools } from "./scenario.js";
 import { buildRulesTools } from "./rules.js";
+import { skillCheck } from "./skills.js";
+import { resolveCheckName } from "../engine/skills.js";
 
 // Canonical identity rules live in store/lookup.ts — one implementation
 // shared by every tool and the agent layer.
@@ -53,18 +55,21 @@ const setCharacter: Tool = {
         },
         hpMax: { type: "integer", description: "optional override of max HP" },
         ac: { type: "integer", description: "optional override of AC" },
+        skills: {
+          type: "array",
+          items: { type: "string" },
+          description: "optional skill proficiencies, e.g. ['perception', 'survival']",
+        },
       },
       required: ["name", "class"],
     },
   },
   run(args, ctx) {
-    // No scores at all: the standard array, so a model that knows only the
-    // name and class can still create the sheet. Some-but-not-all scores is
-    // an error: filling the gaps silently would hand the player a spread
-    // they never chose.
+    // Some-but-not-all scores is an error the model can act on: filling the
+    // gaps silently would hand the player a spread they never chose. No
+    // scores at all is left to createSheet, which applies the standard array.
     const given = args.abilities as Record<string, unknown> | null | undefined;
-    const hasAny = !!given && Object.keys(given).length > 0;
-    if (hasAny) {
+    if (given && Object.keys(given).length > 0) {
       const missing = ABILITY_KEYS.filter((k) => typeof score(given[k]) !== "number");
       if (missing.length > 0) {
         throw new ToolError(
@@ -79,12 +84,13 @@ const setCharacter: Tool = {
         name: String(args.name ?? ""),
         class: String(args.class ?? ""),
         level: num(args, "level"),
-        // All six were checked above, and createSheet validates each again.
-        abilities: hasAny
-          ? (Object.fromEntries(ABILITY_KEYS.map((k) => [k, score(given![k])])) as Record<string, number>)
-          : { ...STANDARD_ARRAY },
+        // All six were checked above (or there are none); createSheet validates each again.
+        abilities: given && Object.keys(given).length > 0
+          ? (Object.fromEntries(ABILITY_KEYS.map((k) => [k, score(given[k])])) as Record<string, number>)
+          : {},
         hpMax: num(args, "hpMax"),
         ac: num(args, "ac"),
+        skills: Array.isArray(args.skills) ? (args.skills as unknown[]) : [],
       });
     } catch (err) {
       throw new ToolError((err as Error).message, "invalid_args");
@@ -111,6 +117,14 @@ const queryEntity: Tool = {
     const found = findEntity(ctx.state, name);
     if (found.sheet) return { json: { type: "character", sheet: found.sheet } };
     if (found.entity) return { json: { type: "entity", entity: found.entity } };
+    // 'Perception' is not an entity; do not send the Warden hunting for it.
+    const skill = resolveCheckName(name);
+    if (skill) {
+      throw new ToolError(
+        `'${name}' is a skill, not an entity — call skill_check with {"skill":"${skill.name}"} to roll it`,
+        "not_found",
+      );
+    }
     throw new ToolError(`no tracked character or entity named '${name}'`, "not_found");
   },
 };
@@ -262,6 +276,7 @@ const updateEntity: Tool = {
     }
 
     // ---------- apply: no failures past this point ----------
+    const itemsChanged = addItems.length > 0 || removeItems.length > 0;
     if (pendingCreate) {
       state.entities[pendingCreate.id] = pendingCreate;
       changes.push(`registered ${pendingCreate.kind}: ${pendingCreate.name}`);
@@ -325,16 +340,32 @@ const updateEntity: Tool = {
       }
     }
 
+    // Compact view: the numbers the narration must match, not the whole
+    // sheet. Inventory comes along only when this call changed it.
+    const characterView = sheet
+      ? {
+          hp: sheet.hp,
+          ac: sheet.ac,
+          conditions: sheet.conditions,
+          gold: sheet.gold,
+          ...(itemsChanged ? { inventory: sheet.inventory } : {}),
+        }
+      : undefined;
     return {
-      json: { name: sheet?.name ?? entity?.name, changes, character: sheet, entity },
+      json: {
+        name: sheet?.name ?? entity?.name,
+        changes,
+        ...(characterView ? { character: characterView } : {}),
+        ...(entity ? { entity } : {}),
+      },
     };
   },
 };
 
-/** Full milestone-4 toolset: dice, entities, combat, rules data, memory. */
+/** The full toolset: dice, checks, entities, combat, rules data, memory. Tools load by phase; see exposure.ts. */
 export function buildTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
-  for (const tool of [rollDice, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
+  for (const tool of [rollDice, skillCheck, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
   for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
   for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
   for (const [name, tool] of buildScenarioTools()) tools.set(name, tool);

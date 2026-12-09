@@ -25,7 +25,7 @@ import {
   resolveConfig,
   runTurn,
   saveResults,
-  serverInfo,
+  serverInfo, requireLoadedWindow,
   STANDARD_ARRAY,
   sum,
   traceOf,
@@ -106,6 +106,7 @@ const turns = Math.min(Number(args.turns), SCRIPT.length);
 const cfg = resolveConfig();
 const llm = new HttpLlm(cfg);
 const info = await serverInfo(cfg);
+requireLoadedWindow(info);
 const tools: Map<string, Tool> = buildTools();
 
 const state = newState("context-growth");

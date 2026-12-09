@@ -253,3 +253,26 @@ describe("set_character", () => {
     expect(state.character).toBeNull();
   });
 });
+
+describe("update_entity results are compact", () => {
+  const updateEntity = () => buildTools().get("update_entity")!;
+
+  it("return the numbers narration must match, with inventory only when it changed", async () => {
+    const state = newState("test");
+    state.character = createSheet({ name: "Kael", class: "fighter" });
+
+    const added = await updateEntity().run({ name: "Kael", add_items: [{ name: "torch" }, { name: "rope", qty: 2 }] }, { state });
+    expect((added.json as { character: { inventory: unknown } }).character.inventory).toEqual([
+      { name: "torch", qty: 1 },
+      { name: "rope", qty: 2 },
+    ]);
+
+    const hurt = await updateEntity().run({ name: "Kael", hp_delta: -4 }, { state });
+    const view = (hurt.json as { character: Record<string, unknown> }).character;
+    expect(view.hp).toEqual({ current: 7, max: 11 });
+    expect(view.ac).toBe(12);
+    expect(view).not.toHaveProperty("inventory");
+    expect(view).not.toHaveProperty("abilities");
+    expect(hurt.json).toMatchObject({ changes: ["hp -4 → 7/11"] });
+  });
+});

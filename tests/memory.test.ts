@@ -111,7 +111,7 @@ describe("mid-combat reload", () => {
         name: "Kael", class: "fighter", level: 1,
         abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
         hp: { current: 0, max: 11 }, ac: 11, proficiencyBonus: 2,
-        inventory: [], gold: 0, conditions: ["unconscious", "dying"],
+        inventory: [], gold: 0, conditions: ["unconscious", "dying"], skills: [],
       };
       state.encounter = {
         round: 2,

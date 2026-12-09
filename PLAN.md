@@ -16,7 +16,7 @@ sessions viable instead of drifting into hallucination.
 
 ## Status (as of be8ff65)
 
-Built and wired end to end: rules engine, 12-tool catalog, tiered memory, per-turn
+Built and wired end to end: rules engine, 13-tool catalog, exposed lazily by phase, tiered memory, per-turn
 persistence, a scripted scenario, three frontends over one engine. Roughly 3,900 lines of
 TypeScript under `src/`, 2,400 lines of tests (141 test cases in 18 files); all 120 commits
 land on 2026-12-08. TypeScript runs directly through tsx — no build step. Node >= 22 is
@@ -57,7 +57,7 @@ flowchart TB
     LOOP["Agent loop (turn-based): MAX_TOOL_ROUNDS = 10 model rounds"]
     PIPE["Middleware pipeline: context-assembly · debug-log · transcript-recorder · turn-persister · events · rolling-summary"]
     LLM["LLM client (OpenAI-compatible chat endpoint)"]
-    TOOLS["Tool dispatcher — 12 tools"]
+    TOOLS["Tool dispatcher — 13 tools, phase-gated"]
     ENGINE["Rules engine: dice · character · combat"]
     STORE["Campaign store: SQLite (default) / JSON · CampaignState v1"]
     EVENTS["Event bus: turn:started · dice:rolled · tool:result · narration · turn:committed · summary:updated"]
@@ -273,7 +273,7 @@ Deliberately left out (add as scenarios demand):
 | 11 | `death_save` writes `hp.current` directly instead of `applyHpDelta` (values in range; consistency only) | `src/tools/combat.ts` |
 | 12 | `--port` is `Number()`-coerced and unvalidated; non-numeric input reaches `listen` as NaN | `src/main.ts` |
 | 13 | Test blind spots: `--resume` wiring (the "resume" test drives `--campaign`), `main.ts` parsing, end-of-input auto-save, browser client, debug log | `tests/` |
-| 14 | `rules_lookup` has no ranking and silently cuts to 6 results | `src/tools/rules.ts` |
+| 14 | `rules_lookup` has no ranking; it pages 6 index hits and returns one full entry on request | `src/tools/rules.ts` |
 | 15 | Conditions are free text, never checked against `content/srd/conditions.json` | `src/tools/entities.ts` |
 | 16 | Scenario npc and ending fields are unvalidated; a missing name renders "undefined" in the injected block | `src/content/scenario.ts` |
 | 17 | Context-assembly imports presentation code — `characterStatusParts` from `src/cli/status.ts` — so agent middleware depends on a frontend package | `src/agent/middleware/context-assembly.ts` |
@@ -345,7 +345,7 @@ warden/
     server/         # web gateway + websocket protocol
     store/          # CampaignStore interface + resolveStore (campaign-store.ts); state,
                     # sqlite/json stores, persist, paths, errors, lookup
-    tools/          # 12 tools + dispatcher + error contract; buildTools in entities.ts
+    tools/          # 13 tools + dispatcher + error contract; buildTools in entities.ts
     tui/            # Ink app
   content/
     srd/            # 5 data packs + NOTICE.md (CC-BY-4.0 attribution)

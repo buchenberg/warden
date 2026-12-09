@@ -8,9 +8,9 @@ log — never from the prose. Token counts are the server's own `usage` numbers.
 
 | Script | Measures | Results |
 |---|---|---|
-| `budget.ts` | The fixed cost of every turn: tool-schema and persona tokens, with each tool's schema measured on its own | `results/<date>-budget.json` |
-| `tool-tuning.ts` | Whether the model gets six mechanical scenarios right — setup, an implicit skill check, implicit combat, an explicit check, applying damage, remembering a fact — across tool and persona variants | `results/<date>-tool-tuning-<variant>.json` |
-| `context-growth.ts` | Prompt size over one scripted 40-turn session: growth per turn, when the rolling summary starts, where the prompt settles | `results/<date>-context-growth.json` |
+| `budget.ts` | The fixed cost of every turn **per phase of play** (creation, exploration, scenario, combat) plus the fully loaded baseline, with each tool's schema measured on its own | `results/<date>-budget-<model>.json` |
+| `tool-tuning.ts` | Whether the model gets seven mechanical scenarios right — setup + roll, implicit search, implicit combat, an explicit check, applying damage, remembering a fact, a named-skill call — across tool and persona variants | `results/<date>-tool-tuning-<variant>-<model>.json` |
+| `context-growth.ts` | Prompt size over one scripted 40-turn session: growth per turn, when the rolling summary starts, where the prompt settles | `results/<date>-context-growth-<model>.json` |
 
 `lib.ts` is the shared harness: usage capture, scenario scoring, the budget
 probe, and the markdown tables the scripts print.
@@ -19,7 +19,7 @@ probe, and the markdown tables the scripts print.
 
 ```
 pnpm exec tsx experiments/budget.ts
-pnpm exec tsx experiments/tool-tuning.ts --variant=shipped,shortprompt,lean5 --task=A,B,C --runs=8 --temp=0.7
+pnpm exec tsx experiments/tool-tuning.ts --variant=shipped,shortprompt,core --task=A,B,C --runs=8 --temp=0.7
 pnpm exec tsx experiments/context-growth.ts --turns=40
 ```
 
@@ -33,12 +33,20 @@ what a session actually has:
 lms load <model-key> --context-length 65536
 ```
 
+The scripts refuse to start (`requireLoadedWindow`) when the server reports a
+window under 32k, because LM Studio JIT-loads an unloaded model at its 8,192
+default. Loading a model while such an instance is resident creates a second
+instance (`model:2`) and leaves the plain name pointing at the 8k one; clear
+it with `lms unload --all` before loading. Results are written per model, so a
+comparison never overwrites the other side's raw data.
+
 Tool-tuning variants combine with `+`:
 
 - `shipped` — the tree's tool set and persona, unchanged
 - `shortprompt` — the persona replaced by a six-rule prompt about an eighth its size
-- `lean5` — only `set_character`, `roll_dice`, `query_entity`, `update_entity`, `add_memory`
+- `core` — only `set_character`, `roll_dice`, `skill_check`, `query_entity`, `update_entity`, `add_memory`
 
 ## Reports
 
 - [2026-12-09 — liquid/lfm2.5-1.2b at a 64k window: tool fixes, prompt budget, context growth](reports/2026-12-09-lfm2.5-1.2b.md)
+- [2026-12-09 — context-efficient long-horizon play: lazy tools, paged content, `skill_check` (liquid vs gemma-4-e4b)](reports/2026-12-09-context-efficiency.md)

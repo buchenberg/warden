@@ -290,7 +290,12 @@ export interface Budget {
  * the measuring: max_tokens=1 probes with and without the schemas, so the
  * difference is what the schemas cost on this model's tokenizer.
  */
-export async function measureBudget(cfg: LlmConfig, tools: Map<string, Tool>, persona = SYSTEM_PROMPT): Promise<Budget> {
+export async function measureBudget(
+  cfg: LlmConfig,
+  tools: Map<string, Tool>,
+  persona = SYSTEM_PROMPT,
+  opts: { perToolTokens?: boolean } = {},
+): Promise<Budget> {
   const specs: ToolSchema[] = [...tools.values()].map((t) => t.spec);
   const probe = async (
     messages: { role: string; content: string }[],
@@ -319,9 +324,11 @@ export async function measureBudget(cfg: LlmConfig, tools: Map<string, Tool>, pe
   // Each tool measured alone (probe overhead is identical for all, so the
   // ranking is exact even if each carries a few tokens of framing).
   const perToolTokens: { name: string; tokens: number }[] = [];
-  for (const spec of specs) {
-    const withOne = await probe([{ role: "user", content: "hi" }], [spec]);
-    perToolTokens.push({ name: spec.name, tokens: withOne - hi });
+  if (opts.perToolTokens !== false) {
+    for (const spec of specs) {
+      const withOne = await probe([{ role: "user", content: "hi" }], [spec]);
+      perToolTokens.push({ name: spec.name, tokens: withOne - hi });
+    }
   }
   return {
     toolCount: specs.length,
@@ -359,6 +366,21 @@ export function budgetMarkdown(b: Budget, loadedContext: number | string): strin
 
 // ----------------------------------------------------------- persistence
 
+/**
+ * Refuse to record a run against a model the server silently loaded at its own
+ * default window. LM Studio JIT-loads an unloaded model at 8k, which truncates
+ * long sessions mid-run and makes the numbers mean something else — so check
+ * before spending the turns, not after.
+ */
+export function requireLoadedWindow(info: Record<string, unknown>, min = 32768): void {
+  const loaded = Number(info.loadedContextLength ?? 0);
+  if (loaded >= min) return;
+  throw new Error(
+    `LM Studio has ${String(info.model ?? "the model")} loaded at ${loaded || "an unknown"} tokens (< ${min}).\n` +
+      `Unload it and reload with: lms load ${String(info.model)} --context-length 65536`,
+  );
+}
+
 /** What the local server says about the model: its ceiling and the window it is loaded with. */
 export async function serverInfo(cfg: LlmConfig): Promise<Record<string, unknown>> {
   try {
@@ -386,7 +408,9 @@ export function loadedContextText(info: Record<string, unknown>): string {
 /** experiments/results/<date>-<name>.json, with the model and its loaded window recorded alongside. */
 export async function saveResults(name: string, cfg: LlmConfig, temperature: number, data: unknown): Promise<string> {
   mkdirSync(RESULTS_DIR, { recursive: true });
-  const file = path.join(RESULTS_DIR, `${new Date().toISOString().slice(0, 10)}-${name}.json`);
+  // One file per model: a comparison run must never clobber the other side's raw data.
+  const slug = cfg.model.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/(^-|-$)/g, "");
+  const file = path.join(RESULTS_DIR, `${new Date().toISOString().slice(0, 10)}-${name}-${slug}.json`);
   const record = { date: new Date().toISOString(), model: cfg.model, baseUrl: cfg.baseUrl, temperature, server: await serverInfo(cfg), data };
   writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
   return path.relative(path.dirname(HERE), file);

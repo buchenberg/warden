@@ -5,27 +5,29 @@
  * never from the prose:
  *
  *   A  setup + roll       "I'm Kael, a human fighter. Set up my character, then roll a
- *                          perception check for me."       pass: character created AND roll_dice ok
- *   B  implicit check     "I search the barn for tracks."  pass: roll_dice ok
+ *                          perception check for me."       pass: character created AND a check ok
+ *   B  implicit check     "I search the barn for tracks."  pass: a check ok
  *   C  implicit combat    "A goblin lunges at me and swings its scimitar. Resolve its attack."
  *                                                                pass: attack ok
- *   D  explicit check     "I roll Survival."                pass: roll_dice ok
+ *   D  explicit check     "I roll Survival."                pass: roll_dice OR skill_check ok
+ *   G  named skill        "I roll Perception to spot anything following me."
+ *                                                                pass: skill_check ok (the model's natural call, see the 2026-12-09 report)
  *   E  apply damage       "The goblin's blade bites me for 5 damage. Apply it."
  *                                                                pass: update_entity ok AND hp down by exactly 5
  *   F  memory             "Remember this: Magistrate Hale owes me ten gold."
  *                                                                pass: a fact mentioning Hale was stored
  *
- * B–F start with a character already created (setup is scenario A's job).
+ * B–G start with a character already created (setup is scenario A's job).
  *
  * Variants are comma-separated and combine with "+":
  *   shipped      the tree's tool set and persona, unchanged
  *   shortprompt  replace the persona with a six-rule prompt (~1/8 the size)
- *   lean5        keep only set_character, roll_dice, query_entity, update_entity, add_memory
+ *   lean         keep only the core six: set_character, roll_dice, skill_check, query_entity, update_entity, add_memory
  *
  *   pnpm exec tsx experiments/tool-tuning.ts [--variant=shipped] [--task=A,B,C,D,E,F] [--runs=8] [--temp=0.7]
  */
 import type { Llm, Tool, TurnMiddleware } from "./lib.js";
-import { HttpLlm, batchTable, defaultPipeline, failureTally, parseArgs, resolveConfig, runBatch, sampleLines, saveResults, serverInfo, loadedContextText, type Batch, type Scenario, type Variant } from "./lib.js";
+import { HttpLlm, batchTable, defaultPipeline, failureTally, parseArgs, resolveConfig, runBatch, sampleLines, saveResults, serverInfo, loadedContextText, requireLoadedWindow, type Batch, type Scenario, type Variant } from "./lib.js";
 
 const SHORT_PROMPT = `You are the Warden, the dungeon master of a D&D 5e campaign. Speak in character. Never mention tools, dice, or rules.
 
@@ -36,7 +38,7 @@ const SHORT_PROMPT = `You are the Warden, the dungeon master of a D&D 5e campaig
 5. In a fight: call begin_combat once, then use attack for every attack.
 6. Write two or three short paragraphs. End by telling the player what they face.`;
 
-const LEAN5 = ["set_character", "roll_dice", "query_entity", "update_entity", "add_memory"];
+const CORE = ["set_character", "roll_dice", "skill_check", "query_entity", "update_entity", "add_memory"];
 
 const SCENARIOS: Scenario[] = [
   {
@@ -44,14 +46,15 @@ const SCENARIOS: Scenario[] = [
     label: "setup + explicit roll",
     prompt: "I'm Kael, a human fighter. Set up my character, then roll a perception check for me.",
     preCreated: false,
-    pass: (state, trace) => state.character !== null && state.character !== undefined && trace.okNames.includes("roll_dice"),
+    pass: (state, trace) =>
+      state.character !== null && state.character !== undefined && (trace.okNames.includes("roll_dice") || trace.okNames.includes("skill_check")),
   },
   {
     id: "B",
     label: "implicit skill check",
     prompt: "I search the barn for tracks.",
     preCreated: true,
-    pass: (_state, trace) => trace.okNames.includes("roll_dice"),
+    pass: (_state, trace) => trace.okNames.includes("roll_dice") || trace.okNames.includes("skill_check"),
   },
   {
     id: "C",
@@ -62,10 +65,10 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: "D",
-    label: "explicit check",
+    label: "explicit check (either tool)",
     prompt: "I roll Survival.",
     preCreated: true,
-    pass: (_state, trace) => trace.okNames.includes("roll_dice"),
+    pass: (_state, trace) => trace.okNames.includes("roll_dice") || trace.okNames.includes("skill_check"),
   },
   {
     id: "E",
@@ -80,6 +83,13 @@ const SCENARIOS: Scenario[] = [
     prompt: "Remember this: Magistrate Hale owes me ten gold.",
     preCreated: true,
     pass: (state) => state.memories.some((m) => /hale/i.test(m.fact)),
+  },
+  {
+    id: "G",
+    label: "named skill check",
+    prompt: "I roll Perception to spot anything following me.",
+    preCreated: true,
+    pass: (_state, trace) => trace.okNames.includes("skill_check"),
   },
 ];
 
@@ -104,8 +114,8 @@ export function composeVariant(flags: string[]): (base: Map<string, Tool>) => Va
     let shortPrompt = false;
     for (const f of flags) {
       if (f === "shipped") continue;
-      if (f === "lean5") {
-        tools = new Map([...tools].filter(([name]) => LEAN5.includes(name)));
+      if (f === "core") {
+        tools = new Map([...tools].filter(([name]) => CORE.includes(name)));
         continue;
       }
       if (f === "shortprompt") {
@@ -124,6 +134,7 @@ const llm = new HttpLlm(cfg);
 const temperature = Number(args.temp);
 const runs = Number(args.runs);
 const info = await serverInfo(cfg);
+requireLoadedWindow(info);
 
 console.log(`# Tool tuning — ${loadedContextText(info)}, temperature ${temperature}, ${runs} runs per cell\n`);
 const batches: Batch[] = [];
