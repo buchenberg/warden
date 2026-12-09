@@ -173,10 +173,13 @@ whichever model you loaded:
 Mixing narration and bookkeeping in one context is where DM models drift.
 When a second, cheap model is configured, warden splits the workload: the
 Warden keeps the narrative and mechanical tools (dice, checks, combat,
-`query_entity`, `set_character`, `register_entity`) and narrates outcomes
-plainly, while the bookkeeper — a structured-output call — owns the ledger:
-HP changes, inventory, NPC disposition, durable facts, scene location.
-After each turn it reads the finished narration and applies its extraction
+`query_entity`, `set_character`, `register_entity`, `add_memory`) and
+narrates outcomes plainly, while the bookkeeper — a structured-output
+call — owns the state ledger: HP changes, inventory, NPC disposition,
+scene location. Durable facts stay with the Warden: "is this
+campaign-defining or transient color?" is narrative judgment, and a
+misfiled fact pollutes every future context. After each turn the
+bookkeeper reads the finished narration and applies its extraction
 through the same validated tool path the Warden uses. Damage is applied
 only in amounts that turn's dice actually rolled, so no number is ever
 invented; a failed extraction skips that turn's bookkeeping without

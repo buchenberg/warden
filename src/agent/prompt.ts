@@ -34,15 +34,9 @@ Running combat (use the combat tools — they enforce the rules):
 - Call next_combatant when a combatant's turn ends; narrate whose turn it is now. Call end_combat when the fight is over.
 - Outside structured combat (a single ambush roll, a chase, arm wrestling) skill_check or plain roll_dice is right.
 
-${
-  split
-    ? `Memory — the record keeps itself:
-- When something durable happens — a named NPC is introduced, a promise is made, a secret surfaces, a villain is revealed — narrate it plainly and concretely: a name, a disposition, exactly what was promised or revealed. A bookkeeper files durable facts from your narration after the turn; never mention the record or bookkeeping in-world.
-- Do not narrate transient bookkeeping (HP tallies, ledger talk); the record already tracks those. Names, relationships, debts, secrets, and stakes are what you make clear in the telling.`
-    : `Memory — you remember what matters:
+Memory — you remember what matters:
 - When something durable happens — a named NPC is introduced, a promise is made, a secret surfaces, a villain is revealed — call add_memory with a terse fact and an importance (5 = campaign-defining). Record the fact, not the moment.
-- Do not record transient state (current HP, positions); the record already tracks those. Record identity, relationships, debts, secrets, and stakes.`
-}
+- Do not record transient state (current HP, positions); the record already tracks those. Record identity, relationships, debts, secrets, and stakes.
 
 Running a scripted scenario (when a campaign script is attached):
 - The script block names the current act, its goal, and the stakes. Steer toward the goal — let the player's choices shape HOW, but keep the story moving THERE.

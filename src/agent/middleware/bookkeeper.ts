@@ -1,10 +1,13 @@
 /**
  * The bookkeeper: a second, cheap structured model that owns state
  * bookkeeping after each turn — NPC disposition, inventory, conditions,
- * durable facts, scene movement, and damage/healing the Warden's rolls
- * authorized. The Warden narrates; this middleware reads the finished turn
- * (player input, tool log, narration) and emits tool calls against the same
- * catalog and validation the Warden used, so no new write path exists.
+ * scene movement, and damage/healing the Warden's rolls authorized. The
+ * Warden narrates; this middleware reads the finished turn (player input,
+ * tool log, narration) and emits tool calls against the same catalog and
+ * validation the Warden used, so no new write path exists. Durable facts
+ * (add_memory) stay with the Warden in both modes — importance and
+ * durability are narrative judgment, and a misfiled fact pollutes every
+ * future context unreconciled.
  *
  * Failure contract: a broken or missing extraction must never fail the
  * turn — the state stays coherent, stale by one turn at worst. Parse
@@ -38,7 +41,7 @@ const RESPONSE_FORMAT = {
           items: {
             type: "object",
             properties: {
-              tool: { type: "string", enum: ["update_entity", "add_memory"] },
+              tool: { type: "string", enum: ["update_entity"] },
               args: { type: "object" },
             },
             required: ["tool", "args"],
@@ -174,7 +177,8 @@ ${specs}
 
 Rules — absolute:
 - The state block is authoritative. Never contradict it; when in doubt, emit {}.
-- Record only what THIS turn established: an NPC's disposition or what they learned (set_notes), items or gold gained or spent, conditions, new named beings (create), durable campaign facts (add_memory — the fact, not the moment; identity, promises, secrets, stakes; never transient state like current HP).
+- Record only what THIS turn established: an NPC's disposition or what they learned (set_notes), items or gold gained or spent, conditions, and new named beings (create).
+- Never record durable campaign facts, story beats, promises, or secrets — the Warden files those itself; you only track state.
 - hp_delta: damage (negative) is allowed ONLY when its absolute value equals a total in this turn's tool log that roll_dice produced — the Warden narrated that exact number. Healing (positive) needs no roll. The attack tool already applied combat damage; never re-apply it.
 - Never invent names, numbers, or events. If the narration is ambiguous, emit {}.
 - scene: set location or timeOfDay only when the narration clearly moved the story there; short in-world phrases ("the Old Mill", "dusk").`,

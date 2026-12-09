@@ -46,12 +46,16 @@ export const EXPOSURE_RULES: readonly ExposureRule[] = [
 ];
 
 /**
- * Split-mode tool ownership. When a bookkeeper model is configured, these
- * ledger tools are hidden from the Warden (the bookkeeper emits them after
- * the turn), and register_entity — the one ledger-adjacent tool combat
- * needs mid-turn — takes update_entity's place in the Warden's hands.
+ * Split-mode tool ownership. When a bookkeeper model is configured, the
+ * ledger tool is hidden from the Warden (the bookkeeper emits it after the
+ * turn), and register_entity — the one ledger-adjacent tool combat needs
+ * mid-turn — takes update_entity's place in the Warden's hands.
+ * add_memory stays with the Warden in both modes: durable facts are a
+ * narrative judgment (durable vs transient, importance 1–5), not
+ * extraction — a flash model reading one turn cold misfiles them, and a
+ * bad fact pollutes every future context, unreconciled.
  */
-export const BOOKKEEPER_TOOLS = ["update_entity", "add_memory"] as const;
+export const BOOKKEEPER_TOOLS = ["update_entity"] as const;
 
 /**
  * Why `name` is not loaded in this state, or null when it is loaded (or does not exist).

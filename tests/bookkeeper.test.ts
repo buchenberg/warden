@@ -65,18 +65,18 @@ describe("split tool gating", () => {
     expect(names).not.toContain("register_entity");
   });
 
-  it("split mode hides the ledger tools and loads register_entity instead", () => {
+  it("split mode hides the ledger tool and loads register_entity instead; memory stays with the DM", () => {
     const names = [...visibleTools(buildTools(), newState("t"), { splitBookkeeping: true }).keys()];
     expect(names).not.toContain("update_entity");
-    expect(names).not.toContain("add_memory");
+    expect(names).toContain("add_memory"); // durable facts are narrative judgment — the DM's
     expect(names).toContain("register_entity");
-    expect(BOOKKEEPER_TOOLS).toEqual(["update_entity", "add_memory"]);
+    expect(BOOKKEEPER_TOOLS).toEqual(["update_entity"]);
   });
 
   it("explains the split in the refusal reason", () => {
     const state = newState("t");
     expect(unavailableReason(state, "update_entity", true)).toMatch(/bookkeeper/);
-    expect(unavailableReason(state, "add_memory", true)).toMatch(/bookkeeper/);
+    expect(unavailableReason(state, "add_memory", true)).toBeNull(); // the DM keeps it
     expect(unavailableReason(state, "update_entity", false)).toBeNull();
     expect(unavailableReason(state, "register_entity", false)).toMatch(/bookkeeper/);
     expect(unavailableReason(state, "register_entity", true)).toBeNull();
@@ -144,8 +144,8 @@ describe("register_entity (the split-mode DM's create-only tool)", () => {
 
 describe("extraction contract", () => {
   it("parses calls and scene, stripping code fences", () => {
-    const x = parseExtraction('```json\n{"calls":[{"tool":"add_memory","args":{"fact":"Marn is the miller","importance":2}}],"scene":{"location":"the Old Mill"}}\n```');
-    expect(x.calls).toEqual([{ tool: "add_memory", args: { fact: "Marn is the miller", importance: 2 } }]);
+    const x = parseExtraction('```json\n{"calls":[{"tool":"update_entity","args":{"name":"Old Marn","set_notes":{"mood":"wary"}}}],"scene":{"location":"the Old Mill"}}\n```');
+    expect(x.calls).toEqual([{ tool: "update_entity", args: { name: "Old Marn", set_notes: { mood: "wary" } } }]);
     expect(x.scene.location).toBe("the Old Mill");
   });
 
@@ -180,6 +180,7 @@ describe("damage authorization — the only numbers that may change HP", () => {
       { tool: "update_entity", args: { name: "Kael", hp_delta: -5 } }, // invented — dropped
       { tool: "update_entity", args: { name: "Kael", hp_delta: 4 } }, // healing — allowed
       { tool: "roll_dice", args: { expression: "1d20" } }, // not the bookkeeper's tool — dropped
+      { tool: "add_memory", args: { fact: "Marn is the miller", importance: 2 } }, // the DM's tool now — dropped
       { tool: "update_entity", args: { name: "Kael", hp_delta: -5, gold_delta: 5 } }, // mixed: whole call dropped
     ];
     expect(filterCalls(calls, log)).toEqual([
@@ -239,14 +240,13 @@ describe("bookkeeper middleware over a full turn", () => {
 
   it("retries a bad reply once with the error quoted, then applies the valid one", async () => {
     const state = splitReadyState();
-    const dm = new MockLlm([{ content: "She promises you the deed.", toolCalls: [] }]);
+    const dm = new MockLlm([{ content: "She tells you where the wolves den.", toolCalls: [] }]);
     const bk = new MockLlm([
       { content: "Sure, I will update things!", toolCalls: [] }, // not JSON
-      { content: '{"calls":[{"tool":"add_memory","args":{"fact":"Marn promised the deed","importance":3}}]}', toolCalls: [] },
+      { content: '{"calls":[{"tool":"update_entity","args":{"name":"Old Marn","set_notes":{"mood":"grieving","denLocation":"the north ridge"}}}]}', toolCalls: [] },
     ]);
     await runTurn(dm, buildTools(), { state, splitBookkeeping: true }, "talk", pipeline(bk));
-    expect(state.memories).toHaveLength(1);
-    expect(state.memories[0]!.fact).toBe("Marn promised the deed");
+    expect(state.entities["old-marn"]!.notes).toMatchObject({ mood: "grieving", denLocation: "the north ridge" });
   });
 
   it("gives up after the retry without failing the turn — the state is merely stale", async () => {
@@ -325,11 +325,11 @@ describe("the split persona", () => {
     expect(SYSTEM_PROMPT).toContain("call add_memory");
   });
 
-  it("the split persona hands the ledger to the bookkeeper and registers with register_entity", () => {
+  it("the split persona keeps memory with the DM and hands the ledger to the record", () => {
     expect(SYSTEM_PROMPT_SPLIT).not.toContain("update_entity");
-    expect(SYSTEM_PROMPT_SPLIT).not.toContain("add_memory");
+    expect(SYSTEM_PROMPT_SPLIT).toContain("add_memory"); // durable facts stay the Warden's call
     expect(SYSTEM_PROMPT_SPLIT).toContain("register_entity");
-    expect(SYSTEM_PROMPT_SPLIT).toContain("bookkeeper");
+    expect(SYSTEM_PROMPT_SPLIT).toContain("the record files them after the turn"); // the split's ledger instruction
   });
 });
 

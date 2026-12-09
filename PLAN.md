@@ -112,8 +112,12 @@ throws when they run out.
 
 Configuring a second model (`bookkeeper.model` in the config file, or `WARDEN_BOOKKEEPER_MODEL`)
 splits the workload: the Warden keeps narrative and mechanical tools (dice, checks, combat,
-`query_entity`, `set_character`, `register_entity`), while a cheap structured model owns the
-ledger — `update_entity` and `add_memory` — plus scene location/time. After each turn's
+`query_entity`, `set_character`, `register_entity`, and `add_memory`), while a cheap structured
+model owns the state ledger — `update_entity` plus scene location/time. `add_memory` stays with
+the Warden in both modes: durable-vs-transient and importance are narrative judgment, and a
+misfiled fact is injected into every future context with nothing to reconcile it (a real
+qwen3.7-flash run filed scene state and inference as importance-5 facts — the numbers were
+perfect, the fact selection was not). After each turn's
 narration the bookkeeper middleware (`src/agent/middleware/bookkeeper.ts`, runs before the
 transcript recorder and persister) reads the finished turn and emits tool calls through the same
 dispatcher and validation, so no new write path exists; its calls land in the turn's recorded
@@ -125,9 +129,10 @@ The no-invented-numbers invariant extends to the new writer: damage (negative `h
 applied only in amounts the turn's own `roll_dice` results produced (`rolledTotals` reads the
 turn tool log; combat damage is applied by `attack` and never re-applies). Healing needs no
 roll. Off-policy calls (wrong tool, unmatched damage, over the 12-call cap) are dropped, not
-retried. In split mode `update_entity`/`add_memory` are hidden from the Warden — a call anyway
+retried. In split mode `update_entity` is hidden from the Warden — a call anyway
 is refused with the reason — and the persona prompt uses the split variant
-(`SYSTEM_PROMPT_SPLIT`): narrate plainly, the record files it. Without a bookkeeper configured,
+(`SYSTEM_PROMPT_SPLIT`): narrate plainly, the record files it; `add_memory` keeps
+its unified instructions. Without a bookkeeper configured,
 nothing changes: unified mode is byte-identical behavior. `--mock-bookkeeper` scripts the
 bookkeeper for offline runs.
 
@@ -342,9 +347,9 @@ Beyond the original plan: open5e ingestion and the srd-5e skill; auto-continue o
 the middleware pipeline; the SQLite store; the resume picker; the typed event bus; typed load
 errors and the `ToolError` contract; stable combatant ids; the combat audit trail; the engine
 purity pass; then the web gateway, browser client, and Docker image; and the bookkeeper split —
-a second, cheap structured model owning state bookkeeping (`update_entity`, `add_memory`, scene)
+a second, cheap structured model owning state bookkeeping (`update_entity`, scene)
 after each turn, damage roll-authorized, with a create-only `register_entity` for the Warden's
-mid-turn combat needs. The SQLite store
+mid-turn combat needs; durable facts (`add_memory`) stayed with the Warden. The SQLite store
 (744c06c) landed after Milestone 5 (a94ab82), in this later work. The original per-step
 acceptance criteria are in the plan as first committed (675f005).
 
