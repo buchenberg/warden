@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-09T21:47:37.878722498Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T21:47:37.878722498Z",
-  "labels": ["feature"]
+  "updated_at": "2026-12-09T21:47:42.439882594Z",
+  "labels": ["feature"],
+  "comments": [
+    {
+      "id": "39b4a7c6-8c36-4a08-98d7-6affa14b22c7",
+      "author": "greg",
+      "text": "hello lists scenarios (listScenarios, title-sorted, malformed skipped); open carries an optional scenario into bootstrapSession — same path as --scenario on the CLI. Picker UI: a select beside 'start a new campaign' (freeform default). Tests: gateway offers+attaches a scenario end-to-end over WS (state.scenarioId saved), scenario listing skips broken files. 329 tests green, tsc clean. Commit 5d3320d.",
+      "created_at": "2026-12-09T21:47:42.439881955Z"
+    }
+  ]
 }
