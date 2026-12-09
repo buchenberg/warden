@@ -7,3 +7,6 @@ build/
 .DS_Store
 saves/
 coverage/
+
+# Throwaway probe and measurement scripts; anything worth keeping goes in experiments/.
+.scratch/
