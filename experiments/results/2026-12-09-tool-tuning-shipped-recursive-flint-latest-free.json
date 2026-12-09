@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-09T03:03:35.575Z",
+  "model": "~recursive/flint-latest:free",
+  "baseUrl": "https://openrouter.ai/api/v1",
+  "temperature": 0.7,
+  "server": {
+    "model": "~recursive/flint-latest:free",
+    "maxContextLength": 262144,
+    "loadedContextLength": null,
+    "state": "hosted"
+  },
+  "data": [
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "D",
+        "label": "explicit check (either tool)",
+        "prompt": "I roll Survival.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "You set aside your search for the source of the distant howl and go still, scanning the terrain. Survival check — the roll comes back **11**.\n\nWith no particular goal in mind, the bare result only tells you that the wilderness around you is indifferent to your presence: no sign of a trail, no fresh tracks, no water in sight. The road ahead forks into two paths — one climbing toward the ridge, the other dipping into a dark wood.\n\nWhat are you trying to accomplish? Are you looking for food, water, a way to lose the pursuers, or something else?",
+          "promptTokens": 9409,
+          "completionTokens": 1854,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

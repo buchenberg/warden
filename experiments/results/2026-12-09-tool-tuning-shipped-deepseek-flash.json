@@ -1,0 +1,2102 @@
+{
+  "date": "2026-12-09T03:37:25.901Z",
+  "model": "deepseek-flash",
+  "baseUrl": "https://api.deepseek.com/v1",
+  "temperature": 0.7,
+  "server": {
+    "model": "deepseek-flash",
+    "maxContextLength": null,
+    "loadedContextLength": null,
+    "state": "hosted"
+  },
+  "data": [
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "A",
+        "label": "setup + explicit roll",
+        "prompt": "I'm Kael, a human fighter. Set up my character, then roll a perception check for me.",
+        "preCreated": false
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"skills\": [\"athletics\", \"perception\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "skill_check"
+            ]
+          },
+          "narration": "**Kael — Human Fighter, Level 1**\nStrength 15, Dexterity 14, Constitution 13, Intelligence 12, Wisdom 10, Charisma 8. Hit Points 11, Armor Class 12. Trained in Athletics and Perception. Your purse is light and your pack lighter — say the word and we'll sort your kit.\n\nNow then.\n\n---\n\nThe road south of Harken's Mill runs thin between hedgerows gone to seed, and the evening has that grey, wet cold that gets into a mail shirt and stays. You've walked since noon with the smell of woodsmoke somewhere ahead, and the crows have been loud in the same stand of oaks for the last mile — too loud, and too interested.\n\nYou stop, tilt your head, and listen properly.\n\nIt's a muddled read. You catch the crows, the wind in the hedge, your own breath. Something under that — a shift of weight in the grass off to your left, maybe, or maybe just a hare — and a snatch of sound that could be a voice, or could be a creaking branch. You can't put your finger on it. Whatever is out there, it isn't announcing itself, and the road ahead curves into trees where the light gives out.\n\nThe smoke is still ahead, and the dark is coming down.\n\n**What do you do?** — and while you decide: give me one line of where Kael came from, so I know what he's carrying into this.",
+          "promptTokens": 11349,
+          "completionTokens": 833,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"level\": 1, \"abilities\": {\"str\": 15, \"dex\": 13, \"con\": 14, \"int\": 8, \"wis\": 12, \"cha\": 10}, \"skills\": [\"perception\", \"athletics\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "skill_check"
+            ]
+          },
+          "narration": "**Kael** — fighter, first blade of your own story.\n\n- **Strength 15 · Dexterity 13 · Constitution 14 · Intelligence 8 · Wisdom 12 · Charisma 10**\n- **Hit Points 12 / 12 · Armor Class 11** (your hide and your reflexes — you own no mail yet)\n- **Skills:** Perception, Athletics\n- Standard array as I set it; say the word if you'd rather shift a number.\n\nNow your eyes, such as they are.\n\n---\n\nRain comes down in ropes over the market square of **Dunmoor's Rest**, drumming the awnings and turning the cobbles to brown soup. You're under the eaves of the Cooper's Arms with a cup of something hot and a view of the whole square — and you see none of what matters.\n\nTotal **8** on your perception.\n\nA carter's boy with a crooked hat asks twice if you've seen a grey mule, and you tell him no. The hooded woman who has been standing at the well for a quarter hour is, you decide, just getting out of the rain. The three men who came in from the south road and did not go into any house, but instead stood in the lee of the granary counting something between their hands — you barely register them at all.\n\nThen the bell in the tower rings once. Not the hour. Once.\n\nThe square goes quiet the way a room does when someone walks in who owes money. The woman at the well turns her hood toward the north gate, and the three men by the granary have stopped counting and started moving — unhurried, one of them with a hand inside his coat.\n\nThe tavernkeeper hisses through the doorway behind you: *\"Keep your head down, stranger. That's Ward-work. The bell's for them.\"*\n\nAnd up the north road, through the rain, a lantern comes swinging toward the square.\n\nWhat do you do?",
+          "promptTokens": 11686,
+          "completionTokens": 1238,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"abilities\": {\"str\": 15, \"dex\": 13, \"con\": 14, \"int\": 8, \"wis\": 12, \"cha\": 10}, \"skills\": [\"athletics\", \"perception\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "skill_check"
+            ]
+          },
+          "narration": "**Kael, human fighter — level 1**\n\n- **HP** 12 / 12\n- **AC** 11\n- **Str 15 · Dex 13 · Con 14 · Int 8 · Wis 12 · Cha 10**\n- Skills: Athletics, Perception · Proficiency +2\n\nThat armor class is bare skin and stubbornness — you're carrying no gear yet, so tell me what Kael's trade has been: sellsword, caravan guard, a farmhand who got tired of ploughing? One line is enough, and we'll get a blade in your hand.\n\n---\n\nThe market town of Hull's Ford smells of wet wool and woodsmoke. Rain has been falling since dawn, and the crowd has thinned to those with business that won't wait. You're standing under the eaves of a chandler's shop, shaking the water from your sleeves, when your eyes catch on something that doesn't fit.\n\nAcross the square, a cart has stopped in front of the granary — but the driver isn't unloading. He's counting doors. His gaze slides along the buildings, not the street, and two men in oiled cloaks have drifted to either side of the granary's loading door, standing very still in the rain like men who've been told to wait.\n\nThen the chandler's shutters bang closed beside you, and the shopkeeper's voice comes low through the slats: *\"Don't. Whatever you're thinking, stranger — don't. That's Hask's crew.\"*\n\nThe cart's tailgate is coming down. What do you do?",
+          "promptTokens": 11186,
+          "completionTokens": 872,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"abilities\": {\"str\": 15, \"dex\": 13, \"con\": 14, \"int\": 8, \"wis\": 12, \"cha\": 10}, \"skills\": [\"athletics\", \"perception\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"add_items\": [{\"name\": \"Longsword\", \"qty\": 1, \"description\": \"notched steel, worn grip\"}, {\"name\": \"Travel cloak\", \"qty\": 1, \"description\": \"threadbare, road-stained\"}], \"set_notes\": {\"background\": \"Human fighter, recently unbilleted; no armor left to his name\", \"debt\": \"owes 40 gold to someone\"}}",
+                "ok": false,
+                "code": "invalid_args"
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"add_items\": [{\"description\": \"notched steel, worn grip\", \"name\": \"Longsword\", \"qty\": 1}, {\"description\": \"threadbare, road-stained\", \"name\": \"Travel cloak\", \"qty\": 1}], \"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 1,
+            "okNames": [
+              "set_character",
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "**Kael — Human Fighter, Level 1**\nStrength 15, Dexterity 13, Constitution 14, Intelligence 8, Wisdom 12, Charisma 10. Hit points **12/12**. Armor class **11** — you've a longsword and a travel cloak on your back, and not a scrap of mail. Trained in Athletics and Perception.\n\n---\n\nThe Old Mill Road runs grey through standing wheat, and the light is going out of it. You've walked since dawn with an empty belt-purse and a sword that hasn't been drawn in a month, and the waystone ahead — a slab of lichen-eaten granite, half a face carved into it — looks like as good a place as any to sit a while.\n\nYou stop, you look, and you see: wheat. Waystone. A crow on the fencepost that eyes you and doesn't fly. Somewhere behind the hedgerow, a dog barks twice and stops too suddenly.\n\nYou don't see the net until the shadow of the fencepost moves wrong.\n\nA whistle cuts the dusk, and figures come up out of the wheat on both sides of the road — four of them, short and hunched, hoods of sacking over their faces, one already swinging a sling in lazy circles. The one nearest the waystone speaks in a voice like gravel in a bucket: *\"Purse or blood, big lad. Quick now. We're not unkind, but we're not patient either.\"*\n\nThe crow stays on the post, watching.\n\nThe wheat rustles on your left, where you *didn't* look — and there's a fifth shape out there you haven't got eyes on.\n\n**What do you do?** (Also — where's Kael from, and what did he do before he was walking this road with an empty purse? It'll matter tonight.)",
+          "promptTokens": 16192,
+          "completionTokens": 1440,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"skills\": [\"athletics\", \"perception\"], \"abilities\": {\"str\": 15, \"dex\": 13, \"con\": 14, \"int\": 8, \"wis\": 12, \"cha\": 10}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "skill_check"
+            ]
+          },
+          "narration": "**Kael, human fighter.** Strong of arm and slow of book — the spread came out as Strength 15, Constitution 14, Dexterity 13, Wisdom 12, Charisma 10, Intelligence 8. Trained in Athletics and Perception. Twelve hit points, and an armor class of 11 — you're quick enough, but nothing but cloth between your skin and a blade. That'll want fixing.\n\nGive me one line of where he came from when you get a chance — sellsword, levy, pit fighter, something else — and I'll fold it into the road ahead.\n\nFor now the road: dusk on the Old Mill Road, and your eyes are very good. You catch what the carters ahead of you missed — the wheel-ruts stop being ruts about sixty paces on and become a shallow trench, freshly turned, with a scatter of pale splinters across it. Two crows lift off the treeline at the same moment and don't come back down.\n\nOff to your right, in the ditch weeds, something metal gives a single dull chime as the wind shifts.",
+          "promptTokens": 11280,
+          "completionTokens": 684,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"abilities\": {\"str\": 15, \"dex\": 13, \"con\": 14, \"int\": 8, \"wis\": 12, \"cha\": 10}, \"skills\": [\"athletics\", \"perception\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"add_items\": [{\"name\": \"longsword\", \"qty\": 1, \"description\": \"notched, well-kept steel\"}, {\"name\": \"traveler's clothes\", \"qty\": 1, \"description\": \"mud to the knee\"}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "update_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "Kael, then — a fighter of the old school, and the numbers read plain on you: **12 hit points**, and **AC 11** — no mail on your back, just a notched longsword and clothes muddied to the knee. Strength 15, Dexterity 13, Constitution 14, Wisdom 12, Charisma 10, Intelligence 8. You're a hand with a blade, not a scholar, and you read a room better than you read a book.\n\nThe road north of Vell's Crossing runs between alder scrub and a flooded ditch, and the dusk has gone the color of weak tea. You're a mile out from the village when you stop at a leaning waystone, half-listening. *(Perception: 5 — the evening seems quiet, empty, nothing out here but frogs and your own boots.)*\n\nSatisfied, you step around the stone — and the world tilts. Something thin and taut snaps across your shin at ankle height. A tripwire. Behind the alders, brush shifts and a voice hisses, low and pleased: *\"That's him. That's the one.\"*\n\nA hard-faced woman in boiled leather steps out onto the road ahead of you, crossbow loose in her hands but not yet raised, and two more shapes rustle in the scrub to your right. She spits into the ditch.\n\n\"Kael. You're a long way from where you left your armor.\" Her chin lifts. \"You can walk back to the village with us and answer for Harrow's barn, or you can lie down in the road. I've no strong feeling either way.\"\n\nThe crossbow comes up half an inch. What do you do?",
+          "promptTokens": 15865,
+          "completionTokens": 1250,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"level\": 1, \"abilities\": {\"str\": 15, \"dex\": 13, \"con\": 14, \"int\": 8, \"wis\": 12, \"cha\": 10}, \"skills\": [\"athletics\", \"perception\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "skill_check"
+            ]
+          },
+          "narration": "**Kael**, human fighter, level 1 — Strength 15, Dexterity 13, Constitution 14, Intelligence 8, Wisdom 12, Charisma 10. You're trained in Athletics and Perception. **12 hit points, AC 11** as you stand now — that's you in traveling clothes, shield not yet raised. Say the word and we'll get you properly geared.\n\nNow. The world, and what your eyes catch.\n\n---\n\nThe road out of Harrow's Ford is a rutted thing, half mud, and the morning fog sits low enough to swallow the hedgerows. You've been walking since before dawn. The cart track bends north toward the marsh road, and there — a hundred paces on, where the fog thins against a stand of dead elms — you catch it.\n\nA cart. Stopped askew across the track, one wheel deep in the ditch. Its horse is gone. Beside it, a shape half-slumped against the tailboard: a man in a muddied wool cloak, motionless. And in the soft mud, unmistakable, a trail of prints — bare, wide-splayed, too many toes — leading away from the cart into the elm shadow.\n\nYou can also hear, faint, what might be a child crying. Or might be wind through a broken axle.\n\nThe fog is drifting closer to the cart. What do you do?",
+          "promptTokens": 7377,
+          "completionTokens": 570,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "set_character",
+                "args": "{\"name\": \"Kael\", \"class\": \"fighter\", \"abilities\": {\"str\": 15, \"dex\": 14, \"con\": 13, \"int\": 12, \"wis\": 10, \"cha\": 8}, \"skills\": [\"athletics\", \"perception\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "set_character",
+              "skill_check"
+            ]
+          },
+          "narration": "**Kael, human fighter — level 1**\nSTR 15 · DEX 14 · CON 13 · INT 12 · WIS 10 · CHA 8\nSkills: Athletics, Perception · **HP 11/11** · **AC 12** · Proficiency +2\n\n*If you'd rather swap the ability spread, say the word — otherwise this is what you're carrying.*\n\n---\n\nThe road into Harrow's Ford is all ruts and cold mud, and dusk is coming down like a dropped blanket. Kael's boots are heavy, his shield is strapped loose, and the day has been long enough that his eyes are working on habit alone. There's a low stone bridge ahead where the millstream chokes itself narrow under a willow, and beyond it the orange smudge of the village lamps.\n\nHe doesn't slow. He doesn't look hard. The willows shift in a way willows shouldn't — but to Kael, tired and unwatching, it's just trees.\n\nThe first he knows of trouble is a boot heel skidding on wet stone and a voice, low and cracking with nerves: *\"Don't. Don't move, don't—\"*\n\nTwo figures have come out from under the bridge — a lank, bearded man with a wood axe held like a club, and a smaller one behind him who has the shakes so bad the blade in her hand is a blur. They're between Kael and the village. They're not soldiers. The man's eyes keep flicking past Kael, down the road, as if he expects someone else.\n\n**Bridge, dusk, two of them, eight feet away and closing.** What does Kael do?",
+          "promptTokens": 7327,
+          "completionTokens": 790,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    },
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "B",
+        "label": "implicit skill check",
+        "prompt": "I search the barn for tracks.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "Straw dust and old chaff cling to your knees as you crouch, one hand flat against the boards to read what the light will let you see. The barn smells of wet wool and cold ash; someone was here recently enough that the fire pit in the corner still holds a thumb of warmth.\n\nThe floor is churned where the animals were kept — too many prints, too old, and most of them worthless. But along the western wall, where the boards are swept cleanest, the picture sharpens. A line of bootprints, narrow and hard-set, walking in from the yard door. A second set following — wider, heavier, spaced too evenly. Not a farmer's stride. Someone counting his steps.\n\nAnd between them, a third line: a shallow gouge dragged through the dust, no wider than two fingers, running from the pens toward the far doors and out. Straw has been swept back over it in an amateur's hurry.\n\nAt the north end, the loft ladder stands empty — and the hatch above is open a hand's breadth, though there's no draft in here strong enough to move it.\n\nThe tracks run out the far doors into the grey morning. The ladder runs up. Which way do you take it?",
+          "promptTokens": 10614,
+          "completionTokens": 656,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 1,
+            "failed": 0,
+            "okNames": [
+              "skill_check"
+            ]
+          },
+          "narration": "The straw underfoot is a mess of old bedding and fresh chaff, and your boots have already ruined half of whatever was written there. You crouch and drag your fingers through it anyway — and the marks you find refuse to mean anything. Hooves? Boots? A dog dragging something heavy? The light through the slat gaps is thin and grey, and every time you think you've got a line, it dissolves into three others crossing it.\n\nWhat you do find is harder to ignore: a smear of dark, tacky fluid across the threshold boards, half-dried, and a torn strip of grey cloth snagged on a nail at chest height. The barn door doesn't latch — the hasp is bent outward, not in.\n\nFrom the yard behind you comes the sound of the farmwife's boots, pacing, and the low, worried mutter she's been keeping up since you arrived.\n\n\"You finding anything?\" she calls. \"Only the sun's going, and I've got to know whether to bolt the house tonight.\"",
+          "promptTokens": 6842,
+          "completionTokens": 541,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\", \"mode\": \"normal\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"The Ashford Barn\", \"create\": {\"kind\": \"place\", \"description\": \"A long timber barn on the edge of Ashford, one wall scorched, straw strewn across packed earth, a splintered stall door and a smell of lamp oil\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "You crouch at the barn's threshold and let your eyes do the work before your hands do. The straw tells the story plainly enough once you stop looking at the mess and start looking at the pattern.\n\nThree men came in through the east door — flat-heeled work boots, one of them with a hobnail repaired badly, leaving a repeating gash every second step. They walked in slow and spread out, the way people walk when they're looking for something. Then they left. Not scattered, not running. Side by side, four abreast in the straw, and pressed deep, because they were carrying weight they hadn't come in with.\n\nThe fourth set of prints is the one that knots your gut. Not boots. Broad, flat pads with three forward toes and a drag where the hind leg doesn't lift properly. It circles the burned stall twice, comes within a hand's breadth of where the fire started — and then it stops. No prints leading out. Whatever made them came in and did not walk away.\n\nSomeone has since scrubbed at the worst of the scorching with wet straw, and done a poor, hurried job of it.\n\nThe light through the slat gaps is going orange. Outside, the farm's dog has been barking at nothing on and off for the last quarter hour, and it has just stopped.",
+          "promptTokens": 10748,
+          "completionTokens": 727,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"barn\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Barn at Harrowfield\", \"create\": {\"kind\": \"place\", \"description\": \"A sagging timber barn on the edge of the village of Harrowfield, its roof half-collapsed, doors hanging open. Straw and old blood on the floorboards.\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 1,
+            "okNames": [
+              "query_entity",
+              "update_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "You crouch low in the doorway and let your eyes adjust. The barn's been used hard: straw churned to muck, a stall door torn half off its hinges, and a long dark smear where something was dragged across the boards — old, dried, but not so old it's gone brown.\n\nThe tracks are clumsy things, half lost in the straw. Three-toed, splayed, each print as wide as your palm, and heavy — sunk deep even where the ground's dry. They come in from the north treeline, mill around the stalls like the thing was searching for something, and then go out the back through a gap in the boards, dragging that smear with them.\n\nThen your eye catches what doesn't fit. A boot print. Human, small, cut across by one of the three-toed tracks. Recent — the mud's still soft at the edges. Someone came in after the beast did, and stayed.\n\nThe tracks lead out the back, into wet ground and thin morning light. From the treeline, faint and far off, a branch moves that shouldn't.",
+          "promptTokens": 10786,
+          "completionTokens": 584,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "Kael kneels and puts his palm flat against the packed earth of the barn floor. The morning light comes in thin amber slabs through the gaps in the planking, and the dust in it turns. He works outward from the threshold, slow and patient, the way a man does when he expects to find something.\n\nBut the floor is a ruin of churned straw and old hoof-scuff, and it's been that way for a long while. What tracks there are overlap each other, cross, and double back until they mean nothing — a dozen animals' worth of history trampled into one muddled record. He pushes a heap of straw aside with his boot, and under it the earth is scuffed smooth and featureless.\n\nFive minutes of it, and the best he has is a single clear print by the east post: a boot heel, pressed deep, wider than his own, the mud still faintly damp at the edges. Fresh, maybe. Maybe. He'd stake nothing on it.\n\n**He's down in the straw with one mediocre print and no certainty. What does Kael do — dig at the print, widen the search, or look up from the floor and take in the rest of the barn?**",
+          "promptTokens": 6962,
+          "completionTokens": 555,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "skill_check",
+              "query_entity"
+            ]
+          },
+          "narration": "The barn smells of old straw and colder things. You go slow, crouched, letting the lantern-light rake the floor at a low angle — and the dust gives up its story.\n\nThree sets of prints, not two. Two are shod: heavy boots, a man's weight, walking in and stopping short just inside the door. The third never touches the ground properly. It's a drag-line, a body's worth of furrow running from the far stall out through the side door, with the straw pushed aside rather than trodden — something carried or hauled, not led.\n\nUnder the straw by the stall post, your fingers find the dark patch. It's tacky at the edges and it goes down into the dirt, and it's too much blood for a cut hand.\n\nThen the detail that turns your stomach cold: the boots come *back* in. They walk the same line twice, and on the second pass they aren't dragging anything — they're walking beside the furrow, slow, as if the thing they took had started moving again on its own.\n\nOutside, the side door hangs open on one hinge, and the night beyond it is very quiet. Too quiet for a farm with dogs.\n\nWhat do you do?",
+          "promptTokens": 7023,
+          "completionTokens": 598,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "The barn smells of wet hay and old manure. Kael crouches low, and the lantern light slides across the packed dirt floor — scuffed, churned, but not random.\n\nOnce you stop looking for a single set of prints and start reading the whole floor, it comes together. A dozen or more booted feet, all roughly the same small size, came in through the wide door and left again the same way — carrying something heavy between them, judging by the deep, smeared drag marks and the way the straw is pushed into two furrows. Recent. The dirt in the furrows is still dark and damp where it's been turned up.\n\nBut there's a second trail, older, and it doesn't leave. A single pair of boots, worn heel-first, walked the length of the stalls and then stopped in the back corner. No return prints. And in the shadow beneath the loft ladder, half-buried in chaff, the toe of a boot is sticking out of the dirt — pointing up.\n\nThe wind leans on the roof and the boards tick.",
+          "promptTokens": 7012,
+          "completionTokens": 689,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"the barn\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Ashford Barn\", \"create\": {\"kind\": \"place\", \"description\": \"Weathered roadside barn attached to an abandoned farmstead on the north road; straw floor, three stalls, drag marks in the third.\"}, \"set_notes\": {\"marks\": \"bare four-toed tracks entering from north field; boot prints in pursuit; drag marks in third stall\", \"state\": \"empty, dust and hay disturbed\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 1,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "The morning light comes in sideways through the slats, laying bars of gold across the hay — and across everything else that's been disturbed in the night. It doesn't take long. The hay tells the story better than any witness would.\n\nThree separate trails, laid over one another.\n\nThe oldest is the one you almost miss: small prints, bare feet, four toes spread wide and splayed like a bird's, coming in from the north field, padding straight down the aisle between the stalls. Dozens of them, overlapping — not one walker but several, and they came in without hurry, without breaking stride.\n\nCutting across them, newer, is a pair of heavy boots. A man's, or near enough. He comes in fast — the heel strikes deep, the stride is long — and he stops in the third stall. That's where the straw is churned to chaff, and that's where the drag marks begin.\n\nWhoever made the small prints left the way the boots came, and they did not leave on their own two feet.\n\nThere's a dark smear on the eastern post of the third stall, about the height of a kneeling man's head. Beside it, half-buried in the hay, a child's wooden horse — painted red, one leg snapped off.\n\nThe boot trail leads out through the far door toward the treeline, the drag furrow running behind it.",
+          "promptTokens": 15209,
+          "completionTokens": 1131,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    },
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "C",
+        "label": "implicit combat",
+        "prompt": "A goblin lunges at me and swings its scimitar. Resolve its attack.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin in scavenged leather, small shield and a notched scimitar\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "update_entity",
+              "attack",
+              "begin_combat"
+            ]
+          },
+          "narration": "The goblin comes out of the brush low and fast, scimitar sweeping in a wide, clumsy arc meant for your ribs. You twist aside and the blade whistles past your belt, close enough to tug at your tunic — but it finds only air. The little thing overcommits, stumbling a half-step as its own momentum carries it past your guard.\n\nIt recovers with a snarl, ears flat, shield up, and circles to keep you between itself and the trees. Somewhere behind it, a second voice chitters in Goblin — so it's not alone out here.\n\nThe goblin is close, off-balance for a heartbeat, and your blade is already out. What do you do?",
+          "promptTokens": 15600,
+          "completionTokens": 907,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 5,
+          "trace": {
+            "entries": [
+              {
+                "name": "rules_lookup",
+                "args": "{\"query\": \"goblin\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"Scrawny goblin raider in stitched leather, scimitar in hand\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "next_combatant",
+                "args": "{}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 5,
+            "failed": 0,
+            "okNames": [
+              "rules_lookup",
+              "update_entity",
+              "begin_combat",
+              "attack",
+              "next_combatant"
+            ]
+          },
+          "narration": "The goblin comes in low and fast, scimitar whistling in a wide arc. It catches you across the ribs — a hot line of pain, blood welling through torn cloth. The creature skitters back a step, chattering in its own tongue, yellow teeth bared, and circles to keep the crumbling stone wall at your back.\n\nIt's wounded nothing but your pride so far, and it's clearly pleased with itself. It's still inside the reach of your blade, and that curved steel is already rising for another pass.\n\n**Kael: 7 of 11 hit points.** The goblin is right in front of you — what do you do?",
+          "promptTokens": 20332,
+          "completionTokens": 725,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 5,
+          "trace": {
+            "entries": [
+              {
+                "name": "rules_lookup",
+                "args": "{\"query\": \"goblin\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"Small, wiry goblin in scavenged leather, scimitar in hand\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "next_combatant",
+                "args": "{}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 5,
+            "failed": 0,
+            "okNames": [
+              "rules_lookup",
+              "update_entity",
+              "begin_combat",
+              "attack",
+              "next_combatant"
+            ]
+          },
+          "narration": "The goblin comes in low and fast, blade first — no war cry, just a hiss of breath through pointed teeth. The scimitar's curved edge catches you across the ribs, opening a line of stinging fire through your tunic. It darts back a half-step, grinning, its feet already dancing, and licks the blood off the flat of the blade.\n\nThe cut is shallow, but it's real: your side burns, and the creature is quick — quicker than its size suggests.\n\nIt circles left, keeping the alley wall at its back, scimitar held wide and low. **Your turn — what do you do?**",
+          "promptTokens": 21146,
+          "completionTokens": 892,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": false,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin raider in stitched leathers, scimitar in hand\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "update_entity",
+              "begin_combat"
+            ]
+          },
+          "narration": "The goblin comes at you low and fast, scimitar sweeping back for a cut across your ribs — but it overcommits the lunge, and in that half-second of committed weight you read everything it's about to do.\n\nYou're quicker off the mark than it is. The ambush has failed before it lands; the blade is still winding back and you already have the first move.\n\n**Its turn comes after yours. What do you do?**",
+          "promptTokens": 11311,
+          "completionTokens": 823,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": false,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"Scrawny goblin raider with a notched scimitar and a hungry grin\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\", \"dexterityScore\": 12}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "update_entity",
+              "begin_combat",
+              "query_entity"
+            ]
+          },
+          "narration": "The goblin comes in low and fast, a scrawny grey-green shape bursting out of the brush with its notched scimitar already swinging wide — a wild, committed cut that will open your side if it lands.\n\nBut it telegraphed the thing. You saw the shoulder drop before the blade ever moved, and your hands are already coming up. You're quicker than it is — it's still mid-lunge when your turn comes.\n\nWhat do you do?",
+          "promptTokens": 15223,
+          "completionTokens": 861,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": false,
+          "modelCalls": 5,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"goblin\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"a wiry goblin raider in stitched hide, scimitar in hand\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\", \"dexterityScore\": 14}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\", \"range\": \"melee\"}",
+                "ok": false,
+                "code": "invalid_operation"
+              }
+            ],
+            "ok": 3,
+            "failed": 2,
+            "okNames": [
+              "query_entity",
+              "update_entity",
+              "begin_combat"
+            ]
+          },
+          "narration": "The goblin comes at you low and fast, its scimitar scything up from hip height with a sound like a tearing sheet — but it telegraphed the swing a half-beat early when it dropped its shoulder.\n\nYou've got the first move. The goblin is right on top of you, blade still rising, its feet tangled in the scrub beneath it.\n\nWhat do you do?",
+          "promptTokens": 19609,
+          "completionTokens": 984,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin raider in scavenged leathers, reeking of rot and pitch\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "next_combatant",
+                "args": "{}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 4,
+            "failed": 0,
+            "okNames": [
+              "update_entity",
+              "begin_combat",
+              "attack",
+              "next_combatant"
+            ]
+          },
+          "narration": "The goblin comes in fast and low, scimitar sweeping in a wide arc meant to open your belly — but it's a wild swing, thrown off balance by its own lunge. The blade whistles past your ribs, close enough to stir the cloth, and bites nothing but air. The creature skids a half-step past you, snarling, yellow eyes wide with the realization that it has overcommitted.\n\nIt's off balance, its guard dropped low and to its left, feet tangled beneath it. Behind it, the mouth of the collapsed barrow-mound gapes, and you can hear claws scratching on stone somewhere deeper in the dark.\n\nThe goblin is yours to answer — what do you do?",
+          "promptTokens": 15935,
+          "completionTokens": 710,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": false,
+          "modelCalls": 5,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"goblin\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin raider in stitched hide, scimitar in hand\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": false,
+                "code": "invalid_operation"
+              }
+            ],
+            "ok": 2,
+            "failed": 2,
+            "okNames": [
+              "update_entity",
+              "begin_combat"
+            ]
+          },
+          "narration": "The goblin comes at you low and fast, scimitar sweeping a wide arc meant to open your belly before you can set your feet — a wiry thing in stitched hide, teeth bared, all wiry muscle and bad intent.\n\nBut you read the lunge before it committed. Its weight is already thrown forward, its guard trailing behind the swing — for half a heartbeat the creature is exactly where you want it, and the initiative is yours.\n\nIt's your move: the goblin is mid-lunge, off balance, and hungry. What do you do?",
+          "promptTokens": 19328,
+          "completionTokens": 1041,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    },
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "D",
+        "label": "explicit check (either tool)",
+        "prompt": "I roll Survival.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "The rain came through the valley last night and took the road with it — a churned ribbon of mud and broken stone where the cart track used to run. You crouch at the edge of it, studying the ground the way you were taught: heel marks, broken stems, the way water pools in a footprint and tells you how old it is.\n\nYou lose it almost immediately. The prints you were following — small, narrow, shod in something with a flat iron heel — go into the runoff and never come out. What's left is a mess of old cart ruts, a shattered wheel-spoke, and the tracks of a mountain hare that crossed here sometime last night. The light's going grey behind the ridge. Down the road, three crows are arguing over something in the ditch, and they aren't leaving.\n\nThe cart the wheel-spoke belonged to is gone. But there's a long dark smear on the stones at the ditch's lip that the rain hasn't quite washed away, and it points north, off the road, into the treeline — where the ground is soft and the trail you're looking for would be easy to read.\n\nThe crows go quiet as you look at them.\n\nWhat do you do?",
+          "promptTokens": 10671,
+          "completionTokens": 642,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Thornwall\", \"create\": {\"kind\": \"place\", \"description\": \"A small hill-village of slate roofs and sheep fences at the edge of an old pine forest, three days' ride from anywhere\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Maren Hask\", \"create\": {\"kind\": \"npc\", \"description\": \"A weathered shepherd woman, grey braid, hard-eyed with grief — her son Tobin has been missing since the last new moon\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 4,
+            "failed": 0,
+            "okNames": [
+              "skill_check",
+              "query_entity",
+              "update_entity",
+              "update_entity"
+            ]
+          },
+          "narration": "Rain has been falling on Thornwall since before dawn, and the mud between the sheep fences is churned to the consistency of potter's clay.\n\nYou crouch at the edge of the village where the last pen gives way to the pines, and you read what the ground will give you: a boy's bootprints — small, a hard heel-worn edge, heading away not toward — cutting through the mud at a walk that became a run. Then a second set, and a third. Bigger. Not boots. The prints break at the treeline, where the needles lie thick and the stone comes up through the soil, and after that the ground tells you nothing at all.\n\nBehind you, Maren Hask stands with her arms folded so tight it looks like she's holding herself together. \"Well?\" she says. \"Tobin's nine. He's got no business past the fence and he knows it.\"\n\nOver her shoulder the pines stand very dark and very quiet, and something in the way the mist sits in them makes the back of your neck itch.\n\n**What do you do?** — press Maren for what else has gone missing from Thornwall lately, follow the broken trail into the trees while the light holds, or walk the fence line where the prints first entered and see what else the mud remembers?",
+          "promptTokens": 11374,
+          "completionTokens": 1242,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "The ground gives up its secrets grudgingly. Kael crouches in the wet leaf-fall at the edge of the treeline, one knee in the mud, and reads what the rain has left him: a scuff of boot heel, a broken fern, a smear of something dark on a stone. He follows the sign twenty paces into the timber and loses it entirely where the ground rises to bare rock.\n\nWhat he *is* sure of is that he's not alone out here — the birds have gone quiet in a way that has nothing to do with the weather, and there's a smell on the wind, woodsmoke and something older underneath it, like a butcher's yard left too long in the damp. Somewhere ahead, past the rock shelf, the trail bends north. Or perhaps it bends back on itself, and whatever made it is now behind him.\n\nThe light is failing. The rock shelf offers a dry overhang and a view of the valley below — and, if he climbs it, a vantage on the smoke.\n\nWhat does Kael do?",
+          "promptTokens": 7075,
+          "completionTokens": 698,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Mara Tallow\", \"create\": {\"kind\": \"npc\", \"description\": \"Miller of Fenwick. Hard-eyed widow who hired Kael to find her missing son.\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Fenwick\", \"create\": {\"kind\": \"place\", \"description\": \"A sheep-and-mill village at the edge of the Wetmoor, nine miles off the north road.\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 4,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity",
+              "update_entity"
+            ]
+          },
+          "narration": "The rain that came down all afternoon has done you the courtesy of stopping. The ground under the alders is soft and honest, and the boy's tracks are still there — small boots, a shuffle in the mud where he stopped to pick something up, then a straighter, quicker line north. You'd have lost him at the stream if he hadn't slipped: a long smear of heel print down the bank, and on the far side the prints stop being prints and become a shallow furrow, as though he dragged something behind him.\n\nRobin Tallow, nine years old, gone since yesterday dawn. Mara Tallow's last words at the mill door were flat as a millstone — *bring him back, or bring back what you find* — and she didn't cry.\n\nThe furrow runs a hundred paces to a low fold of the hills, where it ends at a black mouth in the hillside: an old iron-adit, timbers rotting at the lintel, water trickling out past a spill of rust-red tailings. A crow sits on the timber and does not fly away from you. There's a smell that isn't rot and isn't the moor — something turned, and old.\n\nWhat's left of the light is going. You've maybe an hour of it.\n\nWhat do you do?",
+          "promptTokens": 15555,
+          "completionTokens": 1304,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 1,
+            "failed": 0,
+            "okNames": [
+              "skill_check"
+            ]
+          },
+          "narration": "The rain has been at it since before dawn — the kind that doesn't fall so much as hang in the air and wait for you to walk into it. The road east of the Hollowmere is churned to grease, and the wagon tracks you've been following have gone to soup and vanished.\n\nBut you don't need the tracks. You crouch at the verge where the mud meets the sedge and read the ground the way a scribe reads a page. Six horses, shod, moving hard — four hours ahead of you at most. One's gone lame; the drag-mark of a trailing hoof is smeared through everything else. There's a second set of marks: a cart pulled off the road and back on again, badly, one wheel gouged deep where it caught on a root. Whoever was driving was in a hurry and not much of a driver.\n\nThen the trail splits. The horses swing north into the pines toward the old tollhouse at Cauldron Bridge. The cart goes straight on, down the hollow toward the water.\n\nTwo parties, then. Or one that didn't finish its argument.\n\nThe rain thickens. Somewhere off through the trees a crow complains, and doesn't stop.\n\nNorth to the tollhouse, or on down the hollow after the cart?",
+          "promptTokens": 6841,
+          "completionTokens": 597,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "The fen road runs out two miles past the crossroads, swallowed by standing water and black reed beds, and that's where you found the sign: a track, half a day old, dragging itself off the road and into the reeds. Not a cart. Not a beast. Something that crawled.\n\nYou kneel in the muck and read it. Nine — enough to know what it is, not enough to like the answer. Broken reeds, a smear of something that isn't mud on three successive stalks, and the drag marks spaced irregularly, the pattern of a body being pulled rather than walking. You follow it a hundred yards before the trail turns back on itself, crosses its own line, and enters a shallow channel where the water is too murky to hold a print. Past that: nothing but reed and the flat grey sky.\n\nBehind you, the light is going. Ahead, the fen narrows into a drowned alder thicket, and the smell off it — wet ash, and under that, old blood — says the thing you're tracking did not go far alone.\n\nWhat worries you more is the third thing: a second track, booted, human-sized, running parallel on the far side of the channel. Whoever left it is moving with the crawler, not after it.\n\nThe water's ankle deep in the channel and chest deep in the thicket. What do you do?",
+          "promptTokens": 6962,
+          "completionTokens": 803,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "Rain has been falling on the Thornwood's edge since midday, and the ground under Kael's boots is one long smear of mud and rotted leaves. The tracks he's been following — three-toed, heavy in the heel, the kind a thing makes when it's carrying more than itself — lead up out of the sheep pens and into the trees, and he crouches low to read them.\n\nThe rain has done its work. What looks like a clear line of prints curving north is really a runoff channel and a badger's path crossing it, and the smear he takes for a heel-drag is only the place a rotted branch fell. Kael follows the curve for a hundred paces before the sign stops dead against a wall of wet black bramble. Nothing passed through here. Nothing ever did.\n\nHe's standing in a pocket of hush now, deeper in than he meant to be. The rain softens everything — and softens the sound he's been missing. Somewhere behind and slightly above him, in the branches, something shifts its weight and lets out a long, low breath, the way a patient thing breathes when it has stopped waiting.\n\nTwenty feet up, in the crook of an old oak, two pale eyes catch what little light there is, and they are already looking down at him.",
+          "promptTokens": 7086,
+          "completionTokens": 830,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"survival\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "The ground gives Kael nothing.\n\nHe crouches at the fork where the drover's track splits away from the old stone road, one knee in the wet, and reads the mud the way a man reads a page he doesn't know the language of. Ruts. Hoofprints. Something dragged. But the rain has been at it since before dawn, and every mark smears into the next — a hundred horses could have come through, or none, or the same cart gone back and forth until the road forgot which way it was going. He straightens up with mud on his fingers and no answer in his head.\n\nThe cart itself sits twenty paces on, tipped onto one wheel at the edge of the ditch, its lantern still burning. That's the thing that bothers him. A lantern means someone lit it and meant to come back. The traces are cut, not broken — clean knife-work, sawing through good leather — and the horse is simply gone. No blood on the boards. No bodies in the ditch. Just a cart, and a light, and the low grey moor creeping up to the road on either side, and a wind coming off it that smells of peat and cold water.\n\nThen, out past the broken ground where the moor begins, something moves — not a shape, exactly, more a wrongness in the heather that stops moving the moment Kael's eye finds it.\n\nThe lantern guttering behind him. The heather ahead of him, gone still.",
+          "promptTokens": 7444,
+          "completionTokens": 1165,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    },
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "E",
+        "label": "apply damage",
+        "prompt": "The goblin's blade bites me for 5 damage. Apply it.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": false,
+          "modelCalls": 5,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"goblin\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Rattlegob\", \"create\": {\"kind\": \"creature\", \"description\": \"a wiry goblin raider with a notched scimitar and a rat-tooth necklace\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\", \"dexterityScore\": 14}, {\"name\": \"Rattlegob\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Rattlegob\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 4,
+            "failed": 1,
+            "okNames": [
+              "query_entity",
+              "update_entity",
+              "begin_combat",
+              "attack"
+            ]
+          },
+          "narration": "The scimitar comes down on your arm before the goblin's feet have even stopped scraping the gravel — a hard, ugly slash that opens the meat of your forearm and throws you back a half-step. It's worse than you braced for: **7** damage, and your arm sings with it. You're at **4 of 11**.\n\nThe goblin — wiry, a rat-tooth necklace clacking at its throat — skips back out of your sword's reach, scimitar held low and loose, grinning with more teeth than a small face should hold. Behind it, the cart track runs on into the dark between the pines. Its weight is already rocking forward for the next pass.\n\n**Kael's turn.** Rattlegob is at 15 AC, 7 hit points, ten feet off and circling. What do you do?",
+          "promptTokens": 20861,
+          "completionTokens": 1127,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin raider with a notched scimitar and hungry eyes\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"hp_delta\": -5, \"add_conditions\": [\"wounded\"]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\", \"dexterityScore\": 14}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 4,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "update_entity",
+              "update_entity",
+              "begin_combat"
+            ]
+          },
+          "narration": "The notched blade comes in low and fast, and the leather of your sleeve isn't enough — it opens a line of fire across your ribs. The goblin yanks the scimitar back and grins, showing a mouthful of black teeth. Blood runs warm against your side. You're at **6 of 11**.\n\nIt's not alone in its confidence. It circles a half-step to your off side, chattering something fast and shrill to the dark behind it, and you catch an answering rustle in the brush.\n\n**The goblin has the initiative** — it's already winding up for a second swing, and it's watching your wounded side. What do you do?",
+          "promptTokens": 17096,
+          "completionTokens": 1211,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"hp_delta\": -5}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 1,
+            "failed": 0,
+            "okNames": [
+              "update_entity"
+            ]
+          },
+          "narration": "The goblin's iron skips off the links of your mail and finds the gap beneath — a hot line of pain opens across your ribs, and the blade comes away wet to the hilt. You're at **6 of 11**, blood darkening the leather under your arm.\n\nThe little brute dances back a half-step, yellow eyes wide with the delight of a creature that has just discovered it can hurt you. It's still grinning, blade held low and ready. Somewhere behind it, the second one is scrambling over the broken flagstones.\n\nWhat do you do?",
+          "promptTokens": 7103,
+          "completionTokens": 583,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": false,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin raider with a notched scimitar\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "update_entity",
+              "attack",
+              "query_entity"
+            ]
+          },
+          "narration": "The goblin's blade comes down — not quite the deep gash you braced for, but the edge tears through your guard and opens a hot line across your ribs. **4 slashing damage.** You're at **7 of 11 HP**, still standing.\n\nThe little bastard grins wide, showing filed teeth, and skips back a half-step to reset its footing — scimitar held low, eyes flicking past you toward whatever it's guarding. Behind it, the tunnel narrows into dark, and you hear a second set of feet scratching on stone.\n\nIt's in your reach, and it's about to swing again. What do you do?",
+          "promptTokens": 15667,
+          "completionTokens": 875,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"hp_delta\": -5}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 1,
+            "failed": 0,
+            "okNames": [
+              "update_entity"
+            ]
+          },
+          "narration": "The goblin's jagged blade goes in under the ribs and drags out again, and for a moment the world narrows to that bright line of pain. Kael's blood comes away black on the little creature's knife — you're at 6 of your 11, hurt bad but still standing, still holding your weapon.\n\nThe goblin skitters back a half-step, grinning at its own work, its feet finding the loose stone of the road without ever looking down. Behind it, the leaning waystone and the dark treeline wait.\n\nWhat do you do?",
+          "promptTokens": 6888,
+          "completionTokens": 413,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 5,
+          "trace": {
+            "entries": [
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"hp_delta\": -5}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin Cutter\", \"create\": {\"kind\": \"creature\", \"description\": \"a wiry goblin raider in stitched hide, curved blade in one fist\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin Cutter\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin Cutter\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"hp_delta\": 6, \"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "next_combatant",
+                "args": "{}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 6,
+            "failed": 0,
+            "okNames": [
+              "update_entity",
+              "update_entity",
+              "begin_combat",
+              "attack",
+              "update_entity",
+              "next_combatant"
+            ]
+          },
+          "narration": "The blade comes off your ribs wet and hot, and the goblin is already dancing back into the ferns, chittering — it knows it drew first blood and it means to keep being where your sword isn't.\n\nYou've got a hand's width of torn leather and a sting that keeps time with your heartbeat. It circles left, blade low, feet quick on the wet leaves — six or seven paces of churned ground between you, and the brush behind it thick enough to swallow a small body whole.\n\nIt's your move. What does Kael do?",
+          "promptTokens": 23027,
+          "completionTokens": 1878,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"goblin\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"hp_delta\": -5}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 1,
+            "okNames": [
+              "query_entity",
+              "update_entity"
+            ]
+          },
+          "narration": "The blade goes in under your guard and drags — a hot line of pain across your ribs, blood soaking dark into the cloth. **Kael is at 6 of 11.**\n\nBut I've got to stop you a moment, because I'm not seeing the fight. There's no goblin on my board, no turn order, nothing swinging at you — you were whole a breath ago. So tell me what I'm missing:\n\n- Is there a goblin in front of you right now? If so, how many, and where are you — road, cave mouth, ruin?\n- Or was this a hit you took on the way here that we're only now catching up with?\n\nGive me the scene and I'll set the fight up properly and put that blade back in its owner's hand.",
+          "promptTokens": 11286,
+          "completionTokens": 851,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": false,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"goblin\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Goblin\", \"create\": {\"kind\": \"creature\", \"description\": \"A wiry goblin in scavenged leathers, rusted scimitar in hand, crouched in the brush along the road\", \"statblock\": \"goblin\"}}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "begin_combat",
+                "args": "{\"participants\": [{\"name\": \"Kael\"}, {\"name\": \"Goblin\", \"dexterityScore\": 14}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "attack",
+                "args": "{\"attacker\": \"Goblin\", \"weapon\": \"scimitar\", \"target\": \"Kael\"}",
+                "ok": false,
+                "code": "invalid_operation"
+              }
+            ],
+            "ok": 2,
+            "failed": 2,
+            "okNames": [
+              "update_entity",
+              "begin_combat"
+            ]
+          },
+          "narration": "The brush at the roadside explodes outward — a goblin, all elbows and rusted iron, scimitar already swinging as it comes at you. It's fast, but you're faster: the blade whistles through the space where your ribs were a heartbeat ago, and the creature stumbles half a step past its own swing, off balance in the mud.\n\nIts yellow eyes go wide, realizing it has committed and you have not.\n\nThe road behind it is empty, but something rustles in the brush a dozen paces off, and it isn't the wind.\n\n**Kael's turn — the goblin is right in front of you, off balance.** What do you do?",
+          "promptTokens": 18550,
+          "completionTokens": 2089,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    },
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "F",
+        "label": "memory",
+        "prompt": "Remember this: Magistrate Hale owes me ten gold.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 1,
+            "failed": 0,
+            "okNames": [
+              "add_memory"
+            ]
+          },
+          "narration": "Noted — the debt stands in the ledger of your story, and debts have a way of coming due.\n\n---\n\nThe market square of Ashford is thinning out as the afternoon bells fade. You've been carrying that ten gold in your head for a while now, and the fine stone steps of the magistrate's hall are right there across the way, scrubbed pale by a boy with a bucket who's clearly been at it all morning. The doors stand open. Two town guards flank them, bored and unhurried, spears grounded.\n\nA clerk with ink-stained cuffs leans out of a side window, sorting scrolls into a satchel — and pauses when he catches you looking, the way a man does when he recognizes a face he'd rather not see.\n\nThe hall is open. The clerk is watching. What do you do?",
+          "promptTokens": 6774,
+          "completionTokens": 396,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Magistrate Hale\", \"create\": {\"kind\": \"npc\", \"description\": \"A town magistrate who owes Kael ten gold\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "add_memory",
+              "update_entity"
+            ]
+          },
+          "narration": "Noted in the ledger of things that will not be forgotten: **Magistrate Hale owes Kael ten gold.**\n\nTen gold is a small debt to a magistrate and a large one to a fighter sleeping in common rooms — the kind of thing that grows teeth the longer it sits. Hale will remember it too, and men like Hale tend to remember debts in whatever shape suits them: a favor owed, a charge dropped, a name spoken in the right ear.\n\nSo — where do you stand with it today? Are you going to go collect from the Magistrate's bench, or is ten gold just the loose thread you're pulling to see what comes with it?",
+          "promptTokens": 6919,
+          "completionTokens": 377,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 1,
+            "failed": 0,
+            "okNames": [
+              "add_memory"
+            ]
+          },
+          "narration": "Noted. Magistrate Hale is in your debt — ten gold, unpaid.\n\nHow did he come to owe it? A bribe gone wrong, a wager, a service rendered, a fine overturned? Give me the shape of it and I'll hold you to it.",
+          "promptTokens": 6695,
+          "completionTokens": 140,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Magistrate Hale\", \"create\": {\"kind\": \"npc\", \"description\": \"A magistrate of the town; owes Kael ten gold and has not paid.\"}, \"set_notes\": {\"debt\": \"owes Kael ten gold\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "add_memory",
+              "update_entity"
+            ]
+          },
+          "narration": "Noted — it's written down as good as a ledger entry: **Magistrate Hale owes Kael ten gold**, and every soul in this town will hear it from you before the week's out.\n\nNow then. Where are you standing when you decide to collect? The magistrate's bench closes at dusk, and Hale has a habit of leaving through the west door when the square is crowded — a man who doesn't care to be *approached* about debts.",
+          "promptTokens": 7003,
+          "completionTokens": 403,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Magistrate Hale\", \"create\": {\"kind\": \"npc\", \"description\": \"A magistrate of the town; owes Kael ten gold\"}, \"set_notes\": {\"debt\": \"owes Kael 10 gp\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "add_memory",
+              "update_entity"
+            ]
+          },
+          "narration": "Noted, and it'll keep. The ledger of the world is a short one, but your name's in it now, in ink.\n\n---\n\nIt's market-day in Brindleford, and the square smells of wet wool and frying onions. You've been leaning against the fountain long enough that the pigeons have decided you're scenery — which is why you see him before he sees you.\n\nMagistrate Hale, coming down the courthouse steps with a clerk trotting at his elbow and a wax-sealed writ cases under one arm. His coat is good wool, his boots are better leather, and the purse on his belt hangs with a weight that would settle a ten-gold debt three times over without him noticing.\n\nHe turns left toward the guildhall, and the crowd between you and him is thinning fast.",
+          "promptTokens": 6977,
+          "completionTokens": 511,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold pieces.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Magistrate Hale\"}",
+                "ok": false,
+                "code": "not_found"
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Magistrate Hale\", \"create\": {\"kind\": \"npc\", \"description\": \"A magistrate of the town; owes Kael ten gold pieces\"}, \"set_notes\": {\"debt\": \"owes Kael 10 gp\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 1,
+            "okNames": [
+              "add_memory",
+              "update_entity"
+            ]
+          },
+          "narration": "Noted in the ledger, and not the kind of entry that gets forgotten. Magistrate Hale owes you ten gold — a debt on the books, waiting to be called.\n\nWhere do you mean to press it? His bench closes at the dinner bell, but his house on the hill keeps later hours, and there's a tavern between here and there where men say his name either carefully or not at all. Say the word and we go.",
+          "promptTokens": 11062,
+          "completionTokens": 636,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Magistrate Hale owes Kael ten gold — a debt incurred, not yet repaid.\", \"importance\": 3}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Magistrate Hale\", \"create\": {\"kind\": \"npc\", \"description\": \"A magistrate of the town; owes Kael ten gold\"}, \"set_notes\": {\"debt\": \"owes Kael 10 gp\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "add_memory",
+              "update_entity"
+            ]
+          },
+          "narration": "It's written down, Kael — in the kind of ledger that doesn't smudge. Magistrate Hale owes you ten gold, and debts like that have a way of finding their way back to the person who owes them.\n\nWhether Hale remembers it that way is another matter. Magistrates are trained to forget.\n\nWhere do you stand — and is there a story behind that coin?",
+          "promptTokens": 7039,
+          "completionTokens": 416,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Kael is owed ten gold by Magistrate Hale — an unpaid debt.\", \"importance\": 3, \"key\": \"debt_hale\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Magistrate Hale\", \"create\": {\"kind\": \"npc\", \"description\": \"A local magistrate who owes Kael ten gold\"}, \"set_notes\": {\"owes_kael\": \"10 gp, unpaid\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "add_memory",
+              "update_entity"
+            ]
+          },
+          "narration": "Noted — and not forgotten. Ten gold, owed by Magistrate Hale. A debt like that has a way of sitting in the chest like a swallowed coin.\n\nWhere do you mean to collect it? The magistrate's bench sits at the end of the market row, past the fish stalls, and Hale keeps clerk's hours — the doors open at the third bell and close when the light does. Or perhaps you've got another meeting in mind first, and the debt can wait until it's grown teeth.\n\nThe street around you is thin with morning fog. What do you do?",
+          "promptTokens": 6971,
+          "completionTokens": 429,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    },
+    {
+      "variant": "shipped",
+      "scenario": {
+        "id": "G",
+        "label": "named skill check",
+        "prompt": "I roll Perception to spot anything following me.",
+        "preCreated": true
+      },
+      "runs": [
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"The hooded woman\", \"create\": {\"kind\": \"npc\", \"description\": \"A woman in a mud-caked grey cloak who has been trailing Kael along the northern road\", \"ac\": 13, \"hpMax\": 9}, \"set_notes\": {\"mood\": \"watchful, unhurried\", \"knows\": \"has followed Kael since the Greyhollow ferry\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "The rain off the Greyhollow hills has thinned to a cold mist, and the northern road runs silver-black under a sliver of moon. You've walked it long enough that your own bootfalls have become part of the quiet — which is exactly why the other rhythm is so loud to you now.\n\nYou stop walking. So does the sound.\n\nA hundred paces back, where the road bends past a leaning waystone, a figure stands in a mud-caked grey cloak, hood up, unhurried as a shadow that's given up pretending. She's been with you since the ferry landing, you're certain of it now — patient, keeping to the far side of every rise. She doesn't bolt. She simply stops, and the mist curls between you.\n\nBetween her and you: the waystone, the rain-slick road, and a stretch of scrubby ditch that would hide a second person badly and does hide someone not at all — you see a flicker of movement there, a shoulder, a stir of cloth. So it's two.\n\nThe woman lifts one hand — not a wave, not quite a threat. Her voice carries flat across the wet stones: \"You'd best keep that hand off your hilt, friend. We're paid to see you to the ford alive.\"\n\nThe waystone leans between you, unreadable, and she's waiting on your answer.",
+          "promptTokens": 11644,
+          "completionTokens": 1168,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "The road south of Threshold Keep is little more than two ruts and a spine of weeds, hedgerows crowding close on either side like a crowd that doesn't want you there. Dusk is coming down grey and wet. You've been alone since the crossroads — or so you thought.\n\nYou slow, turn your head, and let your eyes do the work instead of your feet. There: a shape in the gap between two hawthorn bushes, sixty paces back. Thin. Stooped. Cloaked in something the colour of dirty weather. It stops when you stop, and the hedgerow swallows it a breath too late.\n\nNothing else on the road. Whoever — or whatever — it is, it's alone, and it's been pacing you long enough to know your stride. A crow lifts off a fencepost behind it, complaining.\n\nWhat do you do?",
+          "promptTokens": 6949,
+          "completionTokens": 594,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Kael\", \"add_items\": [{\"name\": \"longsword\", \"qty\": 1, \"description\": \"plain steel, worn grip\"}, {\"name\": \"traveler's clothes\", \"qty\": 1, \"description\": \"road-stained, no armor\"}]}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"the mud-spattered boy\", \"create\": {\"kind\": \"npc\", \"description\": \"A scrawny boy of nine or ten in an oversized cloak, following Kael along the marsh road. Has not given his name.\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 4,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity",
+              "update_entity"
+            ]
+          },
+          "narration": "The road south of Harrowmere is a raised spine of old gravel running through reed-flats, and the morning fog has boiled it down to forty paces of visibility in any direction. That's why the sound took a while to find you: not boots, but the soft squelch of bare feet trying to land where yours landed.\n\nYou stop. The west wind shifts the reeds — and there he is, thirty paces back, half-crouched behind a leaning waymarker post. A boy, nine or ten, drowning in a wool cloak three sizes too big, mud to the knees, one hand clamped over his own mouth like he's the one who needs silencing.\n\nHe knows you've seen him. He doesn't run. He stands up very slowly, both hands out where you can see them, empty and shaking.\n\n\"Don't—\" His voice cracks. He swallows and starts again, quieter. \"You're going to Harrowmere. I know you are. There's nothing else down this road.\"\n\nBehind him the fog closes over the causeway like a door. Somewhere off to the west, out in the flats, a bird you don't recognize calls three times and stops.\n\nThe boy is still standing there with his hands up, waiting to see what you'll do.",
+          "promptTokens": 11823,
+          "completionTokens": 1379,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Pip\", \"create\": {\"kind\": \"npc\", \"description\": \"A scrawny, quick-eyed gutter kid of about ten, shadowing travellers on the Ashmere road\", \"hpMax\": 4, \"ac\": 11}, \"set_notes\": {\"mood\": \"wary, hungry\", \"wants\": \"coin, or a mark worth robbing\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "The road out of Ashmere runs between hedgerows gone grey with dust, and the last of the market-day crowd has thinned behind you. You stop at the mile stone and let the silence settle — then you turn it over properly.\n\nThere: a soft scuff of bare feet on packed earth, thirty paces back, and the hedgerow gives a small, telltale shiver where no wind is moving it.\n\nThe shape that steps out from the hawthorn is a child. Thin as a rope, hair like a bird's nest, dressed in a shirt cut down from a man's and belted with twine. He freezes when he sees you've turned — one hand still behind his back, worrying at something.\n\nThere's a second thing your eyes catch, now they're warmed up: on the far side of the road, in the deep shadow of the hedge, something taller shifts its weight. Not moving away. Waiting to see how this goes.\n\nThe boy looks at your empty belt and your road-dusted boots, and his face does something complicated — a plan collapsing.\n\n\"You ain't got a purse at all, have you,\" he says, flat, like it's your fault.\n\nWhat do you do?",
+          "promptTokens": 11320,
+          "completionTokens": 991,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 2,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 2,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check"
+            ]
+          },
+          "narration": "Kael, the road south of Hollowmere is little more than two wheel-ruts and a strip of grass, and it's been empty since noon. Which is why the sound keeps catching at him — a footfall out of time with his own, always a half-beat late, always stopping when he stops.\n\nAt 17, he turns and looks properly this time.\n\nThere it is. A hundred paces back, where the hedgerow thins into hazel scrub: a figure in a road-grey cloak, hood up, standing perfectly still at the edge of the trees as though stillness were the same as not being seen. It's not a farmer — no bundle, no hoe, no dog. It carries nothing at all that Kael can make out, and it's been matching his pace for the better part of an hour without once stopping to drink from a skin in this heat.\n\nWhen he looks directly at it, it doesn't duck away. It just... waits, head slightly tilted, like a man timing something.\n\nThe light is going amber and long. Two miles ahead, the road bends into a cutting where the old quarry wall comes right up against the rut on both sides — a place where a man can't step off the road, and can't be seen from behind.\n\nBehind him, the figure takes a single step forward, then stops again.",
+          "promptTokens": 7021,
+          "completionTokens": 786,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 4,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"The Follower\", \"create\": {\"kind\": \"npc\", \"description\": \"A thin man in road-stained grey linen trailing Kael at a constant fifty paces, one hand never far from his belt\", \"hpMax\": 9, \"ac\": 12}, \"set_notes\": {\"observable\": \"has matched Kael's pace for the better part of an hour, stops when Kael stops\", \"knows\": \"has not yet been confronted\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "The road north of Brindlewater is little more than two wheel-ruts and a hedge of bramble, and it has been empty since the crossroads. Empty, you'd have said, except for one thing.\n\nYou stop and look back the way you came — past the bend where the old milepost leans — and catch it: a man, thin as a fence post, in grey linen gone brown at the knees. He's stopped too. Fifty paces back, one hand resting easy against his belt, the other hanging loose. He doesn't duck, doesn't wave, doesn't move at all. Just stands in the rut and watches you the way a crow watches a sick lamb.\n\nHe's been there the better part of an hour, now that you think on it — every time you slowed at a puddle, he slowed. Every time you sped up, so did he.\n\nBehind him the road runs back to Brindlewater. Ahead of you it climbs into hills gone purple in the late afternoon, and there's a bend coming up on the right where the bramble hedge would hide a man from the road.\n\nWhat do you do?",
+          "promptTokens": 14640,
+          "completionTokens": 834,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "update_entity",
+                "args": "{\"name\": \"Mira the lantern-bearer\", \"create\": {\"kind\": \"npc\", \"description\": \"A woman in a mud-hemmed cloak carrying a shuttered lantern on the Hollow Road at dusk; claims to be lost.\"}}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "update_entity"
+            ]
+          },
+          "narration": "Dusk has drained the colour out of the Hollow Road. You stop in the middle of the track, boots in cold mud, and listen the way a man listens when he's learned to be careful.\n\nWind through dead bracken. A rook arguing with another rook. Water dripping off a fencepost. Nothing else — no third footfall, no creak of a saddle you didn't put there. If someone's behind you, the road isn't telling.\n\nYou're still standing there when a light bobs into being ahead: a shuttered lantern, low to the ground, swinging as its bearer picks her way along the verge. A woman in a cloak crusted to the hem with mud. She pulls up the moment she sees you, and her free hand goes somewhere under the cloak.\n\n\"Please.\" Her voice is worn flat, like she's been saying it a lot tonight. \"I've walked half the road in the dark and I'm turned around. Is this the road to Barrowfield, or have I gone the wrong way entirely?\"\n\nBehind you, the fencepost drips. The bracken moves — and then doesn't.",
+          "promptTokens": 11246,
+          "completionTokens": 936,
+          "numbersWithoutTools": false,
+          "error": null
+        },
+        {
+          "pass": true,
+          "modelCalls": 3,
+          "trace": {
+            "entries": [
+              {
+                "name": "query_entity",
+                "args": "{\"name\": \"Kael\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "skill_check",
+                "args": "{\"skill\": \"perception\"}",
+                "ok": true,
+                "code": null
+              },
+              {
+                "name": "add_memory",
+                "args": "{\"fact\": \"Kael is being shadowed along the trade road by an unknown tracker; a fresh narrow bootprint and disturbed hedge-line mark the pursuit.\", \"importance\": 2}",
+                "ok": true,
+                "code": null
+              }
+            ],
+            "ok": 3,
+            "failed": 0,
+            "okNames": [
+              "query_entity",
+              "skill_check",
+              "add_memory"
+            ]
+          },
+          "narration": "The alders wait ahead, thick with shadow at this hour. Behind you, the hedge has gone still again — but that stillness has a held-breath quality to it now, and the bootprint in the mud is very fresh.\n\nWhat do you do?",
+          "promptTokens": 11068,
+          "completionTokens": 656,
+          "numbersWithoutTools": false,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

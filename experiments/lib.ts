@@ -28,7 +28,21 @@ export { HttpLlm, resolveConfig, buildTools, newState, defaultPipeline, runTurn,
 export type { Llm, LlmConfig, Tool, TurnMiddleware, TurnOutcome, CampaignState };
 
 /** The fetch that actually reaches the network. */
-export const REAL_FETCH: typeof fetch = globalThis.fetch;
+/**
+ * The unwrapped fetch, optionally spaced: a hosted free tier limits requests
+ * per minute, so WARDEN_MIN_INTERVAL_MS enforces a minimum gap between calls
+ * (0 = off). Captured once, before any wrapper is installed, so the capture
+ * wrapper can call it without recursing into itself.
+ */
+const ORIGIN_FETCH: typeof fetch = globalThis.fetch;
+const MIN_INTERVAL_MS = Number(process.env.WARDEN_MIN_INTERVAL_MS ?? 0);
+let lastRequestAt = 0;
+const REAL_FETCH: typeof fetch = async (input, init) => {
+  const wait = lastRequestAt + MIN_INTERVAL_MS - Date.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  lastRequestAt = Date.now();
+  return ORIGIN_FETCH(input, init);
+};
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const RESULTS_DIR = path.join(HERE, "results");
@@ -304,7 +318,11 @@ export async function measureBudget(
     const toolList = withTools === true ? specs : withTools === false ? [] : withTools;
     const res = await REAL_FETCH(`${cfg.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // A hosted provider authenticates like any other request; LM Studio ignores the header.
+      headers: {
+        "content-type": "application/json",
+        ...(cfg.apiKey ? { authorization: `Bearer ${cfg.apiKey}` } : {}),
+      },
       body: JSON.stringify({
         model: cfg.model,
         messages,
@@ -381,7 +399,9 @@ export function budgetMarkdown(b: Budget, loadedContext: number | string): strin
  * before spending the turns, not after.
  */
 export function requireLoadedWindow(info: Record<string, unknown>, min = 32768): void {
-  const loaded = Number(info.loadedContextLength ?? 0);
+  // A hosted API reports no loaded window; its ceiling is the provider's business.
+  if (info.loadedContextLength == null) return;
+  const loaded = Number(info.loadedContextLength);
   if (loaded >= min) return;
   throw new Error(
     `LM Studio has ${String(info.model ?? "the model")} loaded at ${loaded || "an unknown"} tokens (< ${min}).\n` +
@@ -389,12 +409,28 @@ export function requireLoadedWindow(info: Record<string, unknown>, min = 32768):
   );
 }
 
+/** A hosted OpenAI-compatible API (OpenRouter): no loaded window, but the listing names the model's ceiling. */
+async function hostedInfo(cfg: LlmConfig): Promise<Record<string, unknown>> {
+  try {
+    const headers: Record<string, string> = cfg.apiKey ? { authorization: `Bearer ${cfg.apiKey}` } : {};
+    const res = await REAL_FETCH(`${cfg.baseUrl.replace(/\/+$/, "")}/models`, { headers });
+    if (!res.ok) return { note: `no model info (HTTP ${res.status})` };
+    const body = (await res.json()) as { data?: { id: string; context_length?: number }[] };
+    const m = body.data?.find((d) => d.id === cfg.model);
+    return m
+      ? { model: m.id, maxContextLength: m.context_length ?? null, loadedContextLength: null, state: "hosted" }
+      : { note: `${cfg.model} is not listed by the provider` };
+  } catch (err) {
+    return { note: `model info unavailable (${err instanceof Error ? err.message : String(err)})` };
+  }
+}
+
 /** What the local server says about the model: its ceiling and the window it is loaded with. */
 export async function serverInfo(cfg: LlmConfig): Promise<Record<string, unknown>> {
   try {
     const origin = new URL(cfg.baseUrl).origin;
     const res = await REAL_FETCH(`${origin}/api/v0/models`);
-    if (!res.ok) return { note: `no model info at ${origin} (HTTP ${res.status})` };
+    if (!res.ok) return hostedInfo(cfg); // not LM Studio: an OpenAI-compatible listing, if any
     const body = (await res.json()) as {
       data: { id: string; max_context_length: number; loaded_context_length: number | null; state: string }[];
     };
@@ -410,7 +446,9 @@ export async function serverInfo(cfg: LlmConfig): Promise<Record<string, unknown
 export function loadedContextText(info: Record<string, unknown>): string {
   const loaded = info.loadedContextLength;
   const max = info.maxContextLength;
-  return typeof loaded === "number" && typeof max === "number" ? `${String(info.model)} (max context ${max}, loaded ${loaded})` : String(info.model ?? "unknown model");
+  if (typeof max === "number" && typeof loaded === "number") return `${String(info.model)} (max context ${max}, loaded ${loaded})`;
+  if (typeof max === "number") return `${String(info.model)} (hosted; context ${max})`;
+  return String(info.model ?? "unknown model");
 }
 
 /** experiments/results/<date>-<name>.json, with the model and its loaded window recorded alongside. */

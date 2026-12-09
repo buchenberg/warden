@@ -46,6 +46,14 @@ Tool-tuning variants combine with `+`:
 - `shortprompt` — the persona replaced by a six-rule prompt about an eighth its size
 - `core` — only `set_character`, `roll_dice`, `skill_check`, `query_entity`, `update_entity`, `add_memory`
 
+## Hosted providers
+
+The same scripts run against any OpenAI-compatible provider Warden has a
+preset for — `WARDEN_PROVIDER=deepseek` or `openrouter`, `WARDEN_MODEL=<id>`,
+key from `DEEPSEEK_API_KEY` / `OPENROUTER_API_KEY`. Results carry the model's
+listed context when the provider reports one, and `WARDEN_MIN_INTERVAL_MS=3200`
+spaces requests for a per-minute free tier.
+
 ## Reports
 
 - [2026-12-09 — liquid/lfm2.5-1.2b at a 64k window: tool fixes, prompt budget, context growth](reports/2026-12-09-lfm2.5-1.2b.md)

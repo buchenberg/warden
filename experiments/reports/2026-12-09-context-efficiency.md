@@ -250,11 +250,61 @@ the persona as the stable prefix for prompt caching. Not yet in the tree.
 | F memory | **4/4** | 6 / 0 | `add_memory` |
 | G named skill | **4/4** | 5 / 0 | `skill_check` |
 
-19/24 on a first attempt, in gemma's class on mechanics and ahead of it in one
+23/28 on a first attempt (an earlier draft miscounted this as 19/24), in gemma's class on
+mechanics and ahead of it in one
 respect: C shows it **registering the goblin before attacking it** — the
 two-step chain liquid never manages. A is unstable for the same reason as on
 gemma. Not judged here: prose quality at this quantization, which the harness
 deliberately does not score, and the reasoning-token cost per turn.
+
+## 8. Addendum — hosted models: `deepseek-flash`, and a cancelled flint run
+
+Warden's `deepseek` and `openrouter` presets needed no config change:
+`WARDEN_PROVIDER=deepseek WARDEN_MODEL=deepseek-flash`, key from
+`DEEPSEEK_API_KEY` (never the config file). The harness needed three small
+changes to run against a hosted API: the budget probe now sends
+`Authorization` (it had only ever talked to LM Studio, which needs none); the
+loaded-window guard stands down when the server reports no window and the
+listed context is recorded instead (OpenRouter: 262,144); and
+`WARDEN_MIN_INTERVAL_MS` spaces requests for a per-minute free tier.
+
+### All five models, same harness, same scoring
+
+| Model (runs per cell) | A | B | C | D | E | F | G | total |
+|---|---|---|---|---|---|---|---|---|
+| liquid/lfm2.5-1.2b (8) | 8 | 0 | 0 | 8 | 0 | 8 | 0 | 24/56 |
+| google/gemma-4-e4b (8) | 2 | 8 | 8 | 8 | 7 | 8 | 8 | 49/56 |
+| prism-ml/bonsai-27b (4, system messages merged) | 2 | 4 | 3 | 4 | 2 | 4 | 4 | 23/28 |
+| deepseek-flash (8) | 8 | 8 | 4 | 8 | 5 | 8 | 8 | 49/56 |
+| ~recursive/flint-latest:free (3, cancelled after 12) | 0 | 2 | 3 | 3 | — | — | — | 8/12 |
+
+gemma's row is its recorded second batch (the first gave A 6/8, E 6/8 —
+51/56); A is its unstable cell.
+
+### `deepseek-flash`
+
+Level with gemma on totals, with a different failure profile: it never misses
+setup, search, an explicit check, memory, or the named skill, and it runs in
+0.4–1.1 s per turn. C (4/8) and E (5/8) fail for one specific reason — it
+**plays the fiction out instead of applying the stated outcome**. Asked to
+"apply 5 damage", it calls `begin_combat` → `attack` → rolls fresh damage, so
+HP lands somewhere other than max − 5; C's `attack:invalid_operation` is the
+same instinct, attacking before an encounter exists. That is a Warden-design
+question (must the Warden honour a declared outcome, or adjudicate it?) more
+than a tool-selection one, and E's pass criterion encodes "apply exactly".
+
+Budget on DeepSeek's tokenizer: creation 3,637 / exploration **3,241** /
+scenario 3,304 / combat 3,442 / everything loaded 3,901 — lazy loading saves
+660 (17%) in exploration. Per-tool-alone figures carry the same ~180 tokens of
+tool-call wrapper framing as bonsai's; use them for ranking only. DeepSeek's
+listing does not report a context length, so the record carries none.
+
+### `~recursive/flint-latest:free`
+
+Listed at 262,144 with tool support; the smoke run (D) passed 1/1. The 3-run
+batch was cancelled by choice after 12 runs: ~2 minutes per turn on the free
+endpoint and one client-side timeout. A 0/3, B 2/3, C 3/3, D 3/3 is a pace
+problem, not a verdict.
 
 ## What to do next
 
@@ -285,6 +335,8 @@ deliberately does not score, and the reasoning-token cost per turn.
 | `results/2026-12-09-tool-tuning-shipped-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-context-growth-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-budget-prism-ml-bonsai-27b.json` | prism-ml/bonsai-27b | 65,536 |
+| `results/2026-12-09-{budget,tool-tuning-shipped}-deepseek-flash.json` | deepseek-flash (hosted) | not reported by the provider |
+| `results/2026-12-09-tool-tuning-shipped-recursive-flint-latest-free.json` | ~recursive/flint-latest:free (hosted) | smoke run only (D, 1/1) |
 | `results/2026-12-09-{budget,tool-tuning-shipped}-before.json` | liquid/lfm2.5-1.2b | 65,536 (pre-change baseline; recorded before the persona probe carried a user turn) |
 
 At the end of this session liquid is loaded at 65,536 under its plain name and
