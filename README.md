@@ -244,23 +244,33 @@ pnpm start --web --campaign <name>    # the browser auto-opens this campaign
 pnpm start --web --host 0.0.0.0       # or WARDEN_HOST — listen on all interfaces
 ```
 
-Phase 1 is single-player: one session per process, and all connected tabs
-observe the same campaign. The wire contract lives in
-`src/server/protocol.ts`; the gateway is just another frontend over the
-engine (`src/server/gateway.ts`).
+One process hosts many campaigns: each socket binds to the campaign it
+opens, turns serialize within a campaign, and idle sessions (30 min) are
+evicted and reload from the store on reopen — every turn is already
+durable. Set `WARDEN_ACCESS_TOKEN` to require a table token before any
+socket is admitted (the browser prompts for it; unset means open access,
+which is only sensible on localhost). `GET /healthz` reports 200 when the
+saves dir is writable, 503 otherwise — that is the container probe. The
+wire contract lives in `src/server/protocol.ts`; the gateway is just
+another frontend over the engine (`src/server/gateway.ts`).
 
 ### Docker
 
 ```bash
-cp warden.config.json.example warden.config.json   # point it at your endpoint
-WARDEN_API_KEY=sk-... docker compose up --build
+export WARDEN_ACCESS_TOKEN=$(openssl rand -hex 16)
+export DEEPSEEK_API_KEY=... OPENROUTER_API_KEY=...
+docker compose up --build          # http://localhost:3000
 ```
 
-Builds the image (node:24-slim, runs the same `tsx` entrypoint), maps
-port 3000, and keeps campaigns on a named `warden-data` volume
-(`/data/saves` inside the container). The config file is mounted read-only
-at `/root/.warden/config.json`; its `"apiKey": "${WARDEN_API_KEY}"` resolves
-from the container environment, so the key is never baked into the image.
+Builds the image (node:24-slim, non-root, runs the same `tsx` entrypoint),
+maps port 3000, and keeps campaigns on a named `warden-data` volume
+(`/data/saves` inside the container). The cloud config template
+(`config/config.cloud.json`, baked into the image) names the models —
+deepseek-flash as the Warden, qwen/qwen3.7-flash as the bookkeeper,
+qwen/qwen3-embedding-8b via OpenRouter for semantic recall — with every
+key a `${VAR}` reference resolved from the container environment, so no
+credential is ever baked in. To use different models, mount your own
+config file and point `WARDEN_CONFIG` at it.
 
 ## Develop
 

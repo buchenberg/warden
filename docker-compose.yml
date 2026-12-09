@@ -1,17 +1,17 @@
 # The Warden as a hosted service: build the image, map the port, keep
-# campaigns on a named volume. The model endpoint comes from a config file
-# mounted read-only; its "apiKey" can be "${WARDEN_API_KEY}", which resolves
-# from the environment below — the key itself is never baked into the image.
+# campaigns on a named volume. Keys and the table token come from the host
+# environment (or a .env file next to this one) — never bake credentials.
 services:
   warden:
     build: .
     ports:
       - "3000:3000"
     environment:
-      WARDEN_API_KEY: ${WARDEN_API_KEY:-}
+      WARDEN_ACCESS_TOKEN: ${WARDEN_ACCESS_TOKEN:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
     volumes:
       - warden-data:/data
-      - ${WARDEN_CONFIG:-./warden.config.json}:/root/.warden/config.json:ro
 
 volumes:
   warden-data:

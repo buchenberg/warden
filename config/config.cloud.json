@@ -1,0 +1,17 @@
+{
+  "warden": {
+    "baseUrl": "https://api.deepseek.com/v1",
+    "model": "deepseek-flash",
+    "apiKey": "${DEEPSEEK_API_KEY}"
+  },
+  "bookkeeper": {
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "qwen/qwen3.7-flash",
+    "apiKey": "${OPENROUTER_API_KEY}"
+  },
+  "embedder": {
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "model": "qwen/qwen3-embedding-8b",
+    "apiKey": "${OPENROUTER_API_KEY}"
+  }
+}

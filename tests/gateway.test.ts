@@ -167,4 +167,20 @@ describe("web gateway", () => {
     const missing = await fetch(`http://127.0.0.1:${srv.port}/nope`);
     expect(missing.status).toBe(404);
   });
+
+  it("reports health honestly: 200 with a usable saves dir, 503 without one", async () => {
+    const srv = await start({});
+    const ok = await fetch(`http://127.0.0.1:${srv.port}/healthz`);
+    expect(ok.status).toBe(200);
+    const body = (await ok.json()) as { ok: boolean };
+    expect(body.ok).toBe(true);
+
+    // A saves dir that cannot be written is exactly what the probe exists to
+    // catch (bad volume mount) — the server stays up and says so.
+    process.env.WARDEN_SAVES_DIR = "/proc/definitely-not-writable";
+    const bad = await fetch(`http://127.0.0.1:${srv.port}/healthz`);
+    expect(bad.status).toBe(503);
+    const badBody = (await bad.json()) as { ok: boolean };
+    expect(badBody.ok).toBe(false);
+  });
 });
