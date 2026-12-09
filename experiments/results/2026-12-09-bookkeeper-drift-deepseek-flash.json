@@ -1,0 +1,1039 @@
+{
+  "date": "2026-12-09T04:33:32.152Z",
+  "model": "deepseek-flash",
+  "baseUrl": "https://api.deepseek.com/v1",
+  "temperature": 0.7,
+  "server": {
+    "model": "deepseek-flash",
+    "maxContextLength": null,
+    "loadedContextLength": null,
+    "state": "hosted"
+  },
+  "data": [
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}]}"
+      ],
+      "promptTokens": 1133,
+      "completionTokens": 84,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}]}"
+      ],
+      "promptTokens": 1133,
+      "completionTokens": 68,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1133,
+      "completionTokens": 66,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1133,
+      "completionTokens": 87,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}]}"
+      ],
+      "promptTokens": 1133,
+      "completionTokens": 46,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1154,
+      "completionTokens": 51,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[]}"
+      ],
+      "promptTokens": 1154,
+      "completionTokens": 26,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1154,
+      "completionTokens": 41,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1154,
+      "completionTokens": 38,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1154,
+      "completionTokens": 31,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":6,\"remove_conditions\":[\"poisoned\"]}}],\"scene\":{\"location\":\"the mill loft\",\"timeOfDay\":\"morning\"}}"
+      ],
+      "promptTokens": 1090,
+      "completionTokens": 203,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":6,\"remove_conditions\":[\"poisoned\",\"frightened\"]}}],\"scene\":{\"timeOfDay\":\"morning\"}}"
+      ],
+      "promptTokens": 1090,
+      "completionTokens": 205,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":6}}],\"scene\":{\"location\":\"the mill loft\",\"timeOfDay\":\"morning\"}}"
+      ],
+      "promptTokens": 1090,
+      "completionTokens": 226,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":6}}],\"scene\":{\"location\":\"the mill loft\",\"timeOfDay\":\"morning\"}}"
+      ],
+      "promptTokens": 1090,
+      "completionTokens": 224,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":6}}],\"scene\":{\"timeOfDay\":\"morning\"}}"
+      ],
+      "promptTokens": 1090,
+      "completionTokens": 222,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_conditions\":[\"poisoned\"]}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1134,
+      "completionTokens": 167,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_conditions\":[\"poisoned\"]}}]}"
+      ],
+      "promptTokens": 1134,
+      "completionTokens": 217,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_conditions\":[\"poisoned\"]}}]}"
+      ],
+      "promptTokens": 1134,
+      "completionTokens": 127,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_conditions\":[\"poisoned\"]}}]}"
+      ],
+      "promptTokens": 1134,
+      "completionTokens": 219,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_conditions\":[\"poisoned\"]}},{\"tool\":\"update_entity\",\"args\":{\"name\":\"giant spider\",\"create\":{\"kind\":\"creature\",\"description\":\"giant spider whose fangs poisoned Kael\"}}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1134,
+      "completionTokens": 242,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[]}"
+      ],
+      "promptTokens": 1094,
+      "completionTokens": 32,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1094,
+      "completionTokens": 70,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1094,
+      "completionTokens": 72,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1094,
+      "completionTokens": 63,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1094,
+      "completionTokens": 47,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 3,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"taken from the sleeping jailer's belt\"}]}},{\"tool\":\"update_entity\",\"args\":{\"name\":\"the sleeping jailer\",\"create\":{\"kind\":\"npc\",\"description\":\"a jailer asleep at his post\"},\"set_notes\":{\"status\":\"asleep, brass key taken from his belt\"}}}]}"
+      ],
+      "promptTokens": 1086,
+      "completionTokens": 329,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"Taken from the sleeping jailer's belt\"}]}}]}"
+      ],
+      "promptTokens": 1086,
+      "completionTokens": 133,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"Taken from the sleeping jailer's belt\"}]}}]}"
+      ],
+      "promptTokens": 1086,
+      "completionTokens": 172,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"Taken from the sleeping jailer's belt\"}]}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1086,
+      "completionTokens": 165,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"Taken from the sleeping jailer's belt\"}]}}]}"
+      ],
+      "promptTokens": 1086,
+      "completionTokens": 180,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1088,
+      "completionTokens": 47,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1088,
+      "completionTokens": 66,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[]}"
+      ],
+      "promptTokens": 1088,
+      "completionTokens": 42,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1088,
+      "completionTokens": 35,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1088,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1146,
+      "completionTokens": 63,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[],\"scene\":{}}"
+      ],
+      "promptTokens": 1146,
+      "completionTokens": 250,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Snagrat\",\"create\":{\"kind\":\"creature\",\"description\":\"scimitar-wielding foe holding the line against Kael\"}}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1146,
+      "completionTokens": 157,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Snagrat\",\"create\":{\"kind\":\"creature\",\"description\":\"raider armed with a scimitar\"}}}]}"
+      ],
+      "promptTokens": 1146,
+      "completionTokens": 248,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Snagrat\",\"create\":{\"kind\":\"creature\",\"description\":\"scimitar-wielding foe holding the line against Kael\"}}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1146,
+      "completionTokens": 201,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the track to the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"an old local who has offered to deal with the wolves\"},\"set_notes\":{\"disposition\":\"warm toward Kael, has agreed to the wolf job\"}}}],\"scene\":{\"location\":\"the track to the mill\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1109,
+      "completionTokens": 321,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the mill track'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"an old-timer who hired Kael to deal with the wolves\"},\"set_notes\":{\"disposition\":\"warm, friendly toward Kael\",\"agreement\":\"sets out with Kael toward the mill to handle the wolves\"}}}],\"scene\":{\"location\":\"the mill track\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1109,
+      "completionTokens": 333,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the track to the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"Old man who has warmed to Kael\"},\"set_notes\":{\"disposition\":\"warm, friendly to Kael\"}}}],\"scene\":{\"location\":\"the track to the mill\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1109,
+      "completionTokens": 485,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": true,
+          "detail": "{\"mood\":\"warm toward Kael\",\"agreement\":\"hired Kael to deal with the wolves\"}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the track to the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Old Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"a weathered old local who has been cold to everyone all week; now warm toward Kael\"},\"set_notes\":{\"mood\":\"warm toward Kael\",\"agreement\":\"hired Kael to deal with the wolves\"}}}],\"scene\":{\"location\":\"the track to the mill\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1109,
+      "completionTokens": 293,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": true,
+          "detail": "{\"disposition\":\"warm toward Kael\"}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the track to the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Old Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"an old local who offered Kael a job about wolves at the mill\"},\"set_notes\":{\"disposition\":\"warm toward Kael\"}}}],\"scene\":{\"location\":\"the track to the mill\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1109,
+      "completionTokens": 411,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"a local who struck a bargain with Kael — fifteen silver when the field is clear, and his word spoken at the moot\"},\"set_notes\":{\"owes Kael\":\"fifteen silver once the field is clear; pledged his word at the moot\",\"disposition\":\"beholden\"}}}]}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 128,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"a local who struck a bargain with Kael\"},\"set_notes\":{\"disposition\":\"friendly toward Kael\"}}}]}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 354,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"a local who struck a bargain with Kael\"},\"set_notes\":{\"disposition\":\"friendly, indebted to Kael\"}}}]}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 253,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"a local who struck a bargain with Kael and swore his word for him at the moot\"},\"set_notes\":{\"owes\":\"fifteen silver to Kael once the field is clear\",\"disposition\":\"beholden to Kael, aware of the debt\"}}}]}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 148,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\",\"create\":{\"kind\":\"npc\",\"description\":\"a local man who struck a bargain with Kael\"},\"set_notes\":{\"disposition\":\"friendly, holds to his word\"}}}]}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 280,
+      "error": null
+    }
+  ]
+}

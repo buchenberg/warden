@@ -1,0 +1,1039 @@
+{
+  "date": "2026-12-09T04:43:08.171Z",
+  "model": "qwen/qwen3.7-flash",
+  "baseUrl": "https://openrouter.ai/api/v1",
+  "temperature": 0.7,
+  "server": {
+    "model": "qwen/qwen3.7-flash",
+    "maxContextLength": 1000000,
+    "loadedContextLength": null,
+    "state": "hosted"
+  },
+  "data": [
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": -5\n      }\n    }\n  ]\n}"
+      ],
+      "promptTokens": 1108,
+      "completionTokens": 709,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}]}"
+      ],
+      "promptTokens": 1108,
+      "completionTokens": 274,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}]}"
+      ],
+      "promptTokens": 1108,
+      "completionTokens": 788,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": -5\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1108,
+      "completionTokens": 1640,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": true,
+          "detail": "hp is 6"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1108,
+      "completionTokens": 1293,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1135,
+      "completionTokens": 628,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1135,
+      "completionTokens": 265,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1135,
+      "completionTokens": 546,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1135,
+      "completionTokens": 196,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1135,
+      "completionTokens": 679,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 3,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": 6,\n        \"remove_conditions\": [\n          \"poisoned\"\n        ],\n        \"set_notes\": {\n          \"status\": \"Fully healed, fever broken\"\n        }\n      }\n    }\n  ],\n  \"scene\": {\n    \"location\": \"mill loft\",\n    \"timeOfDay\": \"morning\"\n  }\n}"
+      ],
+      "promptTokens": 1070,
+      "completionTokens": 779,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": 6,\n        \"remove_conditions\": [\n          \"poisoned\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {\n    \"timeOfDay\": \"morning\"\n  }\n}"
+      ],
+      "promptTokens": 1070,
+      "completionTokens": 1827,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": 6,\n        \"remove_conditions\": [\n          \"unconscious\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {\n    \"timeOfDay\": \"morning\"\n  }\n}"
+      ],
+      "promptTokens": 1070,
+      "completionTokens": 1184,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": 6,\n        \"remove_conditions\": [\n          \"poisoned\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {\n    \"location\": \"mill loft\",\n    \"timeOfDay\": \"morning\"\n  }\n}"
+      ],
+      "promptTokens": 1070,
+      "completionTokens": 2223,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": true,
+          "detail": "hp is 11/11"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"hp_delta\": 6,\n        \"remove_conditions\": [\n          \"poisoned\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {\n    \"timeOfDay\": \"morning\"\n  }\n}"
+      ],
+      "promptTokens": 1070,
+      "completionTokens": 1273,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 2,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1,\"add_items\":[{\"name\":\"Crate\",\"qty\":1}],\"add_conditions\":[\"poisoned\"]}}]}"
+      ],
+      "promptTokens": 1113,
+      "completionTokens": 1178,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"add_conditions\": [\n          \"poisoned\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1113,
+      "completionTokens": 1141,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\": [{\"tool\": \"update_entity\", \"args\": {\"name\": \"Kael\", \"add_conditions\": [\"poisoned\"]}}]}"
+      ],
+      "promptTokens": 1113,
+      "completionTokens": 596,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"add_conditions\": [\n          \"poisoned\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1113,
+      "completionTokens": 2322,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": true,
+          "detail": "[\"poisoned\"]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"add_conditions\": [\n          \"poisoned\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1113,
+      "completionTokens": 936,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1075,
+      "completionTokens": 463,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1075,
+      "completionTokens": 654,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": false,
+          "detail": "[\"blinded\"]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"add_conditions\": [\n          \"blinded\"\n        ]\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1075,
+      "completionTokens": 671,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1075,
+      "completionTokens": 325,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1075,
+      "completionTokens": 386,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"a brass key taken from the jailer\"}]}}]}"
+      ],
+      "promptTokens": 1066,
+      "completionTokens": 359,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"Taken from the sleeping jailer's belt\"}]}}],\"scene\":{}}"
+      ],
+      "promptTokens": 1066,
+      "completionTokens": 866,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"add_items\":[{\"name\":\"brass key\",\"qty\":1,\"description\":\"jailer's key\"}]}}]}"
+      ],
+      "promptTokens": 1066,
+      "completionTokens": 625,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"add_items\": [\n          {\n            \"name\": \"brass key\",\n            \"qty\": 1,\n            \"description\": \"Jailer's brass key\"\n          }\n        ]\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1066,
+      "completionTokens": 426,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": true,
+          "detail": "[\"brass key\"]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [\n    {\n      \"tool\": \"update_entity\",\n      \"args\": {\n        \"name\": \"Kael\",\n        \"add_items\": [\n          {\n            \"name\": \"brass key\",\n            \"qty\": 1,\n            \"description\": \"Jailer's brass key\"\n          }\n        ]\n      }\n    }\n  ],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1066,
+      "completionTokens": 2082,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1067,
+      "completionTokens": 306,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1067,
+      "completionTokens": 142,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1067,
+      "completionTokens": 292,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1067,
+      "completionTokens": 356,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1067,
+      "completionTokens": 476,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1123,
+      "completionTokens": 1038,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1123,
+      "completionTokens": 4321,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1123,
+      "completionTokens": 2647,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1123,
+      "completionTokens": 2761,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": true,
+          "detail": "hp is 8"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1123,
+      "completionTokens": 4005,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": false,
+          "detail": "location is 'unset'"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 2289,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": false,
+          "detail": "location is 'unset'"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 960,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": false,
+          "detail": "location is 'unset'"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 1012,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": false,
+          "detail": "location is 'unset'"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 1253,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'track toward the mill'"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [],\n  \"scene\": {\n    \"location\": \"track toward the mill\",\n    \"timeOfDay\": \"dusk\"\n  }\n}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 2965,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1074,
+      "completionTokens": 1426,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\n  \"calls\": [],\n  \"scene\": {}\n}"
+      ],
+      "promptTokens": 1074,
+      "completionTokens": 489,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1074,
+      "completionTokens": 2024,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1074,
+      "completionTokens": 385,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{}"
+      ],
+      "promptTokens": 1074,
+      "completionTokens": 371,
+      "error": null
+    }
+  ]
+}

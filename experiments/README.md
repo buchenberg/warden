@@ -12,6 +12,7 @@ log — never from the prose. Token counts are the server's own `usage` numbers.
 | `tool-tuning.ts` | Whether the model gets seven mechanical scenarios right — setup + roll, implicit search, implicit combat, an explicit check, applying damage, remembering a fact, a named-skill call — across tool and persona variants | `results/<date>-tool-tuning-<variant>-<model>.json` |
 | `recall.ts` | Durable-fact recall on paraphrased questions: the keyword rule against the configured embedding model | `results/<date>-recall-<model>.json` |
 | `context-growth.ts` | Prompt size over one scripted 40-turn session: growth per turn, when the rolling summary starts, where the prompt settles | `results/<date>-context-growth-<model>.json` |
+| `bookkeeper-drift.ts` | The bookkeeper split's extraction quality: ten recorded turns replayed through the real bookkeeper middleware, scored from state against a hand-labeled ledger (damage authorization, no phantom damage or conditions, item discipline, no re-applied combat damage, disposition/scene, no durable facts) | `results/<date>-bookkeeper-drift-<model>.json` |
 
 `lib.ts` is the shared harness: usage capture, scenario scoring, the budget
 probe, and the markdown tables the scripts print.
@@ -60,3 +61,4 @@ spaces requests for a per-minute free tier.
 
 - [2026-12-09 — liquid/lfm2.5-1.2b at a 64k window: tool fixes, prompt budget, context growth](reports/2026-12-09-lfm2.5-1.2b.md)
 - [2026-12-09 — context-efficient long-horizon play: lazy tools, paged content, `skill_check` (liquid vs gemma-4-e4b)](reports/2026-12-09-context-efficiency.md)
+- [2026-12-09 — bookkeeper drift: which cheap model keeps the ledger honestly? (qwen3.7-flash vs deepseek-flash vs gemma-4-e4b vs lfm2.5-1.2b)](reports/2026-12-09-bookkeeper-drift.md)

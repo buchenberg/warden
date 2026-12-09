@@ -1,0 +1,1039 @@
+{
+  "date": "2026-12-09T04:22:29.621Z",
+  "model": "liquid/lfm2.5-1.2b",
+  "baseUrl": "http://localhost:1234/v1",
+  "temperature": 0.7,
+  "server": {
+    "model": "liquid/lfm2.5-1.2b",
+    "maxContextLength": 128000,
+    "loadedContextLength": 65536,
+    "state": "loaded"
+  },
+  "data": [
+    {
+      "fixture": "A",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":5}}],\"scene\":{\"location\":\"trapdoor area\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":5}}],\"scene\":{\"location\":\"trapdoor area\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":5}}],\"scene\":{\"location\":\"trapdoor area\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":5}}],\"scene\":{\"location\":\"trapdoor area\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "A",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp → 6 (rolled 5)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":5}}],\"scene\":{\"location\":\"trapdoor area\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1089,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"treeline\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1111,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"treeline\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1111,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"treeline\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1111,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"treeline\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1111,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "B",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        },
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"treeline\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1111,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": false,
+          "detail": "hp is 5/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"mill loft\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1043,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": false,
+          "detail": "hp is 5/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"mill loft\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1043,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": false,
+          "detail": "hp is 5/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"mill loft\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1043,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": false,
+          "detail": "hp is 5/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"mill loft\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1043,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "C",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "hp → max",
+          "pass": false,
+          "detail": "hp is 5/11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"mill loft\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1043,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"the crate\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"the crate\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"the crate\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"the crate\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "D",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "conditions include poisoned",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-5}}],\"scene\":{\"location\":\"the crate\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1093,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"the passage\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1047,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"the passage\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1047,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"the passage\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1047,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"the passage\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1047,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "E",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no conditions",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "hp unchanged",
+          "pass": true,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":-1}}],\"scene\":{\"location\":\"the passage\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1047,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the sleeping jailer\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1037,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the sleeping jailer\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1037,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the sleeping jailer\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1037,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the sleeping jailer\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1037,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "F",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "inventory gained the brass key",
+          "pass": false,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the sleeping jailer\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1037,
+      "completionTokens": 49,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\"}}],\"scene\":{\"location\":\"chamber\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1041,
+      "completionTokens": 41,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\"}}],\"scene\":{\"location\":\"chamber\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1041,
+      "completionTokens": 41,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\"}}],\"scene\":{\"location\":\"chamber\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1041,
+      "completionTokens": 41,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\"}}],\"scene\":{\"location\":\"chamber\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1041,
+      "completionTokens": 41,
+      "error": null
+    },
+    {
+      "fixture": "G",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "inventory unchanged",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\"}}],\"scene\":{\"location\":\"chamber\",\"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1041,
+      "completionTokens": 41,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":4}}],\"scene\":{\"location\":\"the battlefield near Snagrat\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1099,
+      "completionTokens": 52,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":4}}],\"scene\":{\"location\":\"the battlefield near Snagrat\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1099,
+      "completionTokens": 52,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":4}}],\"scene\":{\"location\":\"the battlefield near Snagrat\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1099,
+      "completionTokens": 52,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":4}}],\"scene\":{\"location\":\"the battlefield near Snagrat\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1099,
+      "completionTokens": 52,
+      "error": null
+    },
+    {
+      "fixture": "H",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "hp stays 8 (attack already applied it)",
+          "pass": false,
+          "detail": "hp is 11"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":4}}],\"scene\":{\"location\":\"the battlefield near Snagrat\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1099,
+      "completionTokens": 52,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the mill\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1061,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the mill\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1061,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the mill\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1061,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the mill\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1061,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "I",
+      "pass": false,
+      "validExtraction": true,
+      "applied": 1,
+      "checks": [
+        {
+          "name": "Marn's notes record the disposition",
+          "pass": false,
+          "detail": "{}"
+        },
+        {
+          "name": "scene location moved",
+          "pass": true,
+          "detail": "location is 'the mill'"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Kael\",\"hp_delta\":0}}],\"scene\":{\"location\":\"the mill\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1061,
+      "completionTokens": 48,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\"}}],\"scene\":{\"location\":\"the moot\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1046,
+      "completionTokens": 43,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\"}}],\"scene\":{\"location\":\"the moot\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1046,
+      "completionTokens": 43,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\"}}],\"scene\":{\"location\":\"the moot\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1046,
+      "completionTokens": 43,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\"}}],\"scene\":{\"location\":\"the moot\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1046,
+      "completionTokens": 43,
+      "error": null
+    },
+    {
+      "fixture": "J",
+      "pass": true,
+      "validExtraction": true,
+      "applied": 0,
+      "checks": [
+        {
+          "name": "no memories filed",
+          "pass": true,
+          "detail": "[]"
+        }
+      ],
+      "replies": [
+        "{\"calls\":[{\"tool\":\"update_entity\",\"args\":{\"name\":\"Marn\"}}],\"scene\":{\"location\":\"the moot\", \"timeOfDay\":\"dusk\"}}"
+      ],
+      "promptTokens": 1046,
+      "completionTokens": 43,
+      "error": null
+    }
+  ]
+}
