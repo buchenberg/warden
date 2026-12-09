@@ -137,7 +137,17 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
   // send a cloud model name to a local server), so the model must be
   // resolved explicitly — checked before any named provider, whose cloud
   // default would be just as wrong against a local server.
-  const model = env.WARDEN_MODEL ?? file.model ?? (isLoopback(baseUrl) ? undefined : provider ? preset.model : defaultModelFor(baseUrl));
+  //
+  // The file's model was chosen for the file's provider. A provider switched
+  // from the environment must not inherit it — asking DeepSeek for an LM
+  // Studio model fails with a name that looks deliberately configured — so an
+  // unnamed switch takes the new provider's default. WARDEN_MODEL carries a
+  // model across providers on purpose.
+  const providerSwitched = providerName !== undefined && providerName !== file.provider;
+  const model =
+    env.WARDEN_MODEL ??
+    (providerSwitched ? undefined : file.model) ??
+    (isLoopback(baseUrl) ? undefined : provider ? preset.model : defaultModelFor(baseUrl));
   if (model === undefined) {
     const where = configPath
       ? `the 'model' field of ${configPath} or WARDEN_MODEL`

@@ -188,6 +188,25 @@ describe("resolveConfig — the config file", () => {
     expect(cfg.model).toBe("deepseek-flash");
   });
 
+  it("a provider switched from the environment does not inherit the file's model", async () => {
+    // A file tuned for LM Studio, switched to DeepSeek without naming a model.
+    await writeFile(file, JSON.stringify({ provider: "lmstudio", model: "liquid/lfm2.5-1.2b" }));
+    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
+    expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
+    expect(cfg.model).toBe("deepseek-flash");
+    // Naming the model still carries it, deliberately.
+    const kept = resolveConfig(
+      env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "openrouter", OPENROUTER_API_KEY: "sk", WARDEN_MODEL: "deepseek/deepseek-flash" }),
+    );
+    expect(kept.model).toBe("deepseek/deepseek-flash");
+  });
+
+  it("the file's model still applies when the environment names the same provider", async () => {
+    await writeFile(file, JSON.stringify({ provider: "deepseek", model: "deepseek-v4-pro" }));
+    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
+    expect(cfg.model).toBe("deepseek-v4-pro");
+  });
+
   it("apiKeyEnv wins over WARDEN_API_KEY and the provider's variable", async () => {
     await writeFile(file, JSON.stringify({ provider: "openai", apiKeyEnv: "WARDEN_TEST_KEY" }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TEST_KEY: "mk", WARDEN_API_KEY: "wk", OPENAI_API_KEY: "ok" }));

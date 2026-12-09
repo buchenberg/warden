@@ -74,7 +74,10 @@ your rate limits, not a shared pool):
 | `LMSTUDIO_API_KEY` (optional) | `http://localhost:1234/v1` | none — you name the loaded model |
 
 Overrides: `WARDEN_API_BASE` (provider base URL), `WARDEN_MODEL`,
-`WARDEN_TIMEOUT_MS` (per-request timeout, default 120s). Rate-limited (429)
+`WARDEN_TIMEOUT_MS` (per-request timeout, default 120s). A provider switched
+with `WARDEN_PROVIDER` does not inherit the config file's `model` — that was
+chosen for the file's provider — so an unnamed switch uses the new provider's
+default model; set `WARDEN_MODEL` to carry a model across on purpose. Rate-limited (429)
 replies retry up to three times with backoff. Any OpenAI-compatible provider
 (Mistral API, OpenRouter, DeepSeek, local llama.cpp/vLLM, …) works.
 
