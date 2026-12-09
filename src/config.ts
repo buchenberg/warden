@@ -1,42 +1,33 @@
 /**
- * User configuration file: ~/.warden/config.json holds the non-secret
- * settings (provider, model, paths, web surface, …). API keys never come
- * from the file — they always come from environment variables, so a config
- * file can be committed, shared, or synced without leaking credentials.
+ * User configuration file: ~/.warden/config.json holds one section per model
+ * endpoint — `warden`, `bookkeeper`, `embedder` — and each section has the
+ * same four optional fields: baseUrl, model, apiKey and timeoutMs. Nothing
+ * about a provider lives in code: point `baseUrl` at any OpenAI-compatible
+ * server and it works. The key may sit in the file as a literal, and the
+ * conventional form is a reference — `"${DEEPSEEK_API_KEY}"` — substituted
+ * from the environment (and never written back), so the file itself can be
+ * shared without carrying a credential.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-export const PROVIDERS = {
-  openai:     { baseUrl: "https://api.openai.com/v1",    model: "gpt-4o-mini",                               keyEnv: "OPENAI_API_KEY",     keyRequired: true },
-  // "deepseek-chat" is still served, but only as an alias the API reports back as
-  // deepseek-flash. Name the real id, so a repoint is a visible change and not a silent one.
-  deepseek:   { baseUrl: "https://api.deepseek.com/v1",  model: "deepseek-flash",                             keyEnv: "DEEPSEEK_API_KEY",   keyRequired: true },
-  openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "mistralai/mistral-small-3.2-24b-instruct", keyEnv: "OPENROUTER_API_KEY", keyRequired: true },
-  lmstudio:   { baseUrl: "http://localhost:1234/v1",     model: undefined,                                   keyEnv: "LMSTUDIO_API_KEY",   keyRequired: false },
-} as const;
-
-export type ProviderName = keyof typeof PROVIDERS;
-
 /**
- * One model endpoint — the same shape for every role in the config file.
- * All fields are optional; what is left out comes from the provider preset,
- * the environment, or (for the secondary roles) the Warden's own section.
+ * One model endpoint. Every section has exactly these fields, and every
+ * field is optional: what a section leaves out falls back to the role's
+ * environment variable, then (for bookkeeper/embedder) the Warden's section.
  */
 export interface EndpointSection {
-  /** A known provider: its preset supplies the default base URL, model and key variable. */
-  provider?: ProviderName | undefined;
-  /** The model id sent to the provider. */
-  model?: string | undefined;
-  /** Overrides the provider's base URL. */
+  /** OpenAI-compatible base URL, e.g. "https://api.deepseek.com/v1". */
   baseUrl?: string | undefined;
-  /** Environment variable holding the API key — the key itself never lives here. */
-  apiKeyEnv?: string | undefined;
-  /** Per-request timeout. */
+  /** The model id sent to the endpoint. */
+  model?: string | undefined;
+  /** Sent as a bearer token; "" means none. "${VAR}" reads VAR from the environment. */
+  apiKey?: string | undefined;
+  /** Per-request timeout in milliseconds. */
   timeoutMs?: number | undefined;
 }
 
-/** The three roles a config section can configure, and the environment prefix each one answers to. */
+/** The three roles a config section can configure, and the environment prefix each answers to. */
 export const ROLE_ENV = { warden: "WARDEN", bookkeeper: "BOOKKEEPER", embedder: "EMBEDDER" } as const;
 export type ConfigRole = keyof typeof ROLE_ENV;
 
@@ -46,9 +37,9 @@ export interface WardenConfig {
   warden?: EndpointSection | undefined;
   /**
    * The bookkeeper split: a second, cheap model that owns state bookkeeping
-   * (HP after rolls, inventory, NPC disposition, durable facts) so the
-   * Warden's context carries only narrative and mechanical calls. A model
-   * here turns the split on; leaving the section out keeps the unified mode.
+   * (HP after rolls, inventory, NPC disposition) so the Warden's context
+   * carries only narrative and mechanical calls. A model here turns the
+   * split on; leaving the section out keeps the unified mode.
    */
   bookkeeper?: EndpointSection | undefined;
   /** A small embedding model for semantic fact recall; leaving it out keeps keyword recall. */
@@ -75,13 +66,26 @@ const CONFIG_FILE = path.join(".warden", "config.json");
 const KNOWN_KEYS = ["warden", "bookkeeper", "embedder", "savesDir", "scenariosDir", "contentDir", "debug", "host", "port"] as const;
 
 /** Settings that used to sit at the top level; the error says where each one went. */
-const LEGACY_TOP_LEVEL_KEYS = ["provider", "model", "baseUrl", "apiKeyEnv", "timeoutMs", "embeddingProvider", "embeddingModel", "store"] as const;
+const LEGACY_TOP_LEVEL_KEYS = [
+  "provider",
+  "model",
+  "baseUrl",
+  "apiKey",
+  "api_key",
+  "key",
+  "token",
+  "apiKeyEnv",
+  "timeoutMs",
+  "embeddingProvider",
+  "embeddingModel",
+  "store",
+] as const;
 
 /** The fields every endpoint section accepts — one shape for all three roles. */
-const ENDPOINT_KEYS = ["provider", "model", "baseUrl", "apiKeyEnv", "timeoutMs"] as const;
+const ENDPOINT_KEYS = ["baseUrl", "model", "apiKey", "timeoutMs"] as const;
 
-/** Fields that would smuggle a credential into the file; always rejected. */
-const KEY_FIELDS = ["apiKey", "api_key", "key", "token"] as const;
+/** A `${VAR}` reference inside a string value. */
+const ENV_REF = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
 
 /** USERPROFILE is the home on Windows; everywhere else it is HOME. */
 function homeDir(env: NodeJS.ProcessEnv): string | undefined {
@@ -117,44 +121,44 @@ function fail(file: string, key: string, expected: string): never {
 }
 
 /**
- * One role's section: an object with the endpoint fields, and nothing that
- * could carry a credential. The same parser serves warden, bookkeeper and
- * embedder, which is what keeps the three shapes from drifting apart.
+ * Replace every `${VAR}` in a config string with the environment variable of
+ * that name. An unset variable is an error rather than an empty string: a
+ * typo'd key name should say so at load, not surface as a 401 later.
  */
-function parseEndpointSection(file: string, role: ConfigRole, value: unknown): EndpointSection {
+function interpolate(file: string, key: string, value: string, env: NodeJS.ProcessEnv): string {
+  return value.replace(ENV_REF, (_match, name: string) => {
+    const resolved = env[name];
+    if (resolved === undefined) {
+      throw new ConfigError(`${file}: '${key}' refers to \${${name}}, but ${name} is not set`);
+    }
+    return resolved;
+  });
+}
+
+/**
+ * One role's section: an object with the endpoint fields and nothing else.
+ * The same parser serves warden, bookkeeper and embedder, which is what
+ * keeps the three shapes from drifting apart.
+ */
+function parseEndpointSection(file: string, role: ConfigRole, value: unknown, env: NodeJS.ProcessEnv): EndpointSection {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     fail(file, role, `an object with ${ENDPOINT_KEYS.join(", ")}`);
   }
   const section: EndpointSection = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if ((KEY_FIELDS as readonly string[]).includes(k)) {
-      throw new ConfigError(
-        `${file}: '${role}.${k}' must not be set in the config file — API keys come from the environment ` +
-          `(${ROLE_ENV[role]}_API_KEY, WARDEN_API_KEY, or the variable named by apiKeyEnv)`,
-      );
-    }
     if (!(ENDPOINT_KEYS as readonly string[]).includes(k)) {
       throw new ConfigError(`${file}: unknown config key '${role}.${k}' — allowed keys: ${ENDPOINT_KEYS.join(", ")}`);
     }
-    switch (k) {
-      case "provider": {
-        if (typeof v !== "string" || !Object.hasOwn(PROVIDERS, v)) {
-          throw new ConfigError(`${file}: unknown ${role} provider '${String(v)}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`);
-        }
-        section.provider = v as ProviderName;
-        break;
-      }
+    if (k === "timeoutMs") {
       // JSON users write a bare number; a numeric string from a hand-edited file is accepted too.
-      case "timeoutMs": {
-        const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
-        if (!Number.isFinite(n) || n <= 0) fail(file, `${role}.timeoutMs`, "a positive finite number");
-        section.timeoutMs = n;
-        break;
-      }
-      default: {
-        if (!nonEmptyString(v)) fail(file, `${role}.${k}`, "a non-empty string");
-        section[k as "model" | "baseUrl" | "apiKeyEnv"] = v;
-      }
+      const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+      if (!Number.isFinite(n) || n <= 0) fail(file, `${role}.timeoutMs`, "a positive finite number");
+      section.timeoutMs = n;
+    } else {
+      if (typeof v !== "string") fail(file, `${role}.${k}`, "a string");
+      // apiKey may be "" — "this endpoint takes no key"; the others may not.
+      if (k !== "apiKey" && v === "") fail(file, `${role}.${k}`, "a non-empty string");
+      section[k as "baseUrl" | "model" | "apiKey"] = interpolate(file, `${role}.${k}`, v, env);
     }
   }
   return section;
@@ -185,19 +189,15 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
 
   const cfg: WardenConfig = {};
   for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-    if ((KEY_FIELDS as readonly string[]).includes(key)) {
-      throw new ConfigError(
-        `${file}: '${key}' must not be set in the config file — API keys come from the environment ` +
-          `(WARDEN_API_KEY, the provider's own variable, or the variable named by apiKeyEnv)`,
-      );
-    }
     if ((LEGACY_TOP_LEVEL_KEYS as readonly string[]).includes(key)) {
       const where =
         key === "store"
           ? "the store is always SQLite — remove 'store'"
           : key.startsWith("embedding")
-            ? `use the "embedder" section: {"embedder": {"provider": ..., "model": ...}}`
-            : `use the "warden" section: {"warden": {"${key}": ...}}`;
+            ? `use the "embedder" section: {"embedder": {"baseUrl": ..., "model": ...}}`
+            : key === "provider"
+              ? `there is no provider name — every model section carries its own baseUrl, model and apiKey, e.g. {"warden": {"baseUrl": ..., "model": ...}}`
+              : `use a model section: {"warden": {"${key === "apiKeyEnv" ? "apiKey" : key}": ...}}`;
       throw new ConfigError(`${file}: '${key}' is no longer a top-level setting — ${where}`);
     }
     if (!(KNOWN_KEYS as readonly string[]).includes(key)) {
@@ -207,7 +207,7 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
       case "warden":
       case "bookkeeper":
       case "embedder": {
-        cfg[key] = parseEndpointSection(file, key, value);
+        cfg[key] = parseEndpointSection(file, key, value, env);
         break;
       }
       case "port": {
@@ -242,8 +242,9 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
 
 /**
  * Parsed configs cached for the life of the process. Parsing depends on the
- * environment (a path field's leading ~ expands against the home directory),
- * so the key is the file path and the home together — not the path alone.
+ * environment (a path field's leading ~ expands against the home directory,
+ * and ${VAR} references read it), so the key is the file path and the home
+ * together — not the path alone.
  */
 const cache = new Map<string, WardenConfig>();
 

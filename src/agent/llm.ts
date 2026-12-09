@@ -3,7 +3,7 @@
  * similar providers). Tool calling is the core of the harness.
  */
 import { SYSTEM_PROMPT } from "./prompt.js";
-import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName } from "../config.js";
+import { loadUserConfig, userConfigPath } from "../config.js";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -57,120 +57,27 @@ const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_RETRIES = 3;
 const DEFAULT_BACKOFF_MS = 1_000;
 
-/** The default model must match the provider behind the base URL. */
-function defaultModelFor(baseUrl: string): string {
-  if (baseUrl.includes("deepseek")) return "deepseek-flash";
-  if (baseUrl.includes("openrouter")) return "mistralai/mistral-small-3.2-24b-instruct";
-  return "gpt-4o-mini"; // plain OpenAI-compatible endpoint
-}
-
-function isProviderName(value: string): value is ProviderName {
-  // hasOwn, not `in`: prototype-chain keys ("toString", "constructor") are not providers.
-  return Object.hasOwn(PROVIDERS, value);
-}
-
-/** A loopback base URL is a server on this machine (LM Studio, Ollama,
- * llama.cpp): it needs no API key and no cloud default model. */
-function isLoopback(baseUrl: string): boolean {
-  try {
-    // URL.hostname keeps the brackets on an IPv6 literal ("[::1]"); strip
-    // them, and count every 127.x.x.x address as this machine.
-    const host = new URL(baseUrl).hostname.replace(/^\[|\]$/g, "");
-    return host === "localhost" || host === "::1" || host.startsWith("127.");
-  } catch {
-    return false; // an unparseable URL is not loopback; the request fails on its own
-  }
-}
-
 export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
   const file = loadUserConfig(env);
   const configPath = userConfigPath(env);
-  // The Warden's own section of the config file — the same shape as the
-  // bookkeeper's and the embedder's.
   const section = file.warden ?? {};
+  const where = configPath ? `in ${configPath}` : "in the config file";
 
-  // A provider explicitly picks its preset; the environment wins over the
-  // file (an empty value counts as unset), and an unknown name is a hard
-  // error, not a silent fallback.
-  const providerName = env.WARDEN_PROVIDER || section.provider;
-  if (providerName !== undefined && !isProviderName(providerName)) {
-    throw new Error(
-      `unknown provider '${providerName}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
-    );
+  // Three fields, three sources, one order: the section, then the role's
+  // environment variable, then nothing. An empty environment value counts as
+  // unset; a section's empty apiKey means "this endpoint takes no key".
+  const baseUrl = section.baseUrl ?? (env.WARDEN_API_BASE || undefined);
+  const model = section.model ?? (env.WARDEN_MODEL || undefined);
+  const apiKey = section.apiKey ?? (env.WARDEN_API_KEY || undefined) ?? "";
+  if (baseUrl === undefined) {
+    throw new Error(`No baseUrl for the warden — set "warden.baseUrl" ${where}, or WARDEN_API_BASE.`);
   }
-  const provider = providerName !== undefined && isProviderName(providerName) ? PROVIDERS[providerName] : undefined;
-
-  // The key always comes from the environment, never the file. Most specific
-  // source first: the file's apiKeyEnv override, the shared WARDEN_API_KEY,
-  // then the provider's own variable (or the well-known fallbacks when no
-  // provider was named). Remember which variable answered so the preset
-  // below keeps matching the key to the provider.
-  const checked: string[] = [];
-  let apiKey: string | undefined;
-  let keySource: string | undefined;
-  const findKey = (name: string): void => {
-    checked.push(name);
-    const value = env[name];
-    if (apiKey === undefined && value) {
-      apiKey = value;
-      keySource = name;
-    }
-  };
-  if (section.apiKeyEnv) findKey(section.apiKeyEnv);
-  findKey("WARDEN_API_KEY");
-  if (provider) findKey(provider.keyEnv);
-  else {
-    findKey("DEEPSEEK_API_KEY");
-    findKey("OPENROUTER_API_KEY");
-  }
-
-  // The preset supplies the defaults; with no provider named, the preset
-  // follows the key that answered (the same base URLs as before the
-  // config file existed).
-  const preset =
-    provider ??
-    (keySource === "DEEPSEEK_API_KEY"
-      ? PROVIDERS.deepseek
-      : keySource === "OPENROUTER_API_KEY"
-        ? PROVIDERS.openrouter
-        : PROVIDERS.openai);
-  const baseUrl = env.WARDEN_API_BASE ?? section.baseUrl ?? preset.baseUrl;
-
-  // Local servers run without keys (the request then carries no
-  // Authorization header at all); a cloud provider without a key is still a
-  // hard error naming every variable that was checked.
-  if (!apiKey && (provider?.keyRequired ?? true) && !isLoopback(baseUrl)) {
-    throw new Error(`No API key found. Set one of: ${checked.join(", ")}.`);
-  }
-
-  // A loopback endpoint has no meaningful default (defaultModelFor would
-  // send a cloud model name to a local server), so the model must be
-  // resolved explicitly — checked before any named provider, whose cloud
-  // default would be just as wrong against a local server.
-  //
-  // The file's model was chosen for the file's provider. A provider switched
-  // from the environment must not inherit it — asking DeepSeek for an LM
-  // Studio model fails with a name that looks deliberately configured — so an
-  // unnamed switch takes the new provider's default. WARDEN_MODEL carries a
-  // model across providers on purpose.
-  const providerSwitched = providerName !== undefined && providerName !== section.provider;
-  const model =
-    env.WARDEN_MODEL ??
-    (providerSwitched ? undefined : section.model) ??
-    (isLoopback(baseUrl) ? undefined : provider ? preset.model : defaultModelFor(baseUrl));
   if (model === undefined) {
-    const where = configPath
-      ? `the warden section's 'model' field in ${configPath}, or WARDEN_MODEL`
-      : "the warden section's 'model' field in the config file, or WARDEN_MODEL";
-    throw new Error(`No model set for ${baseUrl} — choose one via ${where}.`);
+    throw new Error(`No model for the warden — set "warden.model" ${where}, or WARDEN_MODEL.`);
   }
 
-  const cfg: LlmConfig = { apiKey: apiKey ?? "", baseUrl, model };
-  const timeoutMs = env.WARDEN_TIMEOUT_MS
-    ? Number(env.WARDEN_TIMEOUT_MS)
-    : section.timeoutMs !== undefined
-      ? Number(section.timeoutMs)
-      : undefined;
+  const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : section.timeoutMs;
+  const cfg: LlmConfig = { apiKey, baseUrl, model };
   if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
   return cfg;
 }

@@ -10,112 +10,111 @@ const dir = mkdtempSync(path.join(tmpdir(), "warden-endpoint-"));
 const file = path.join(dir, "config.json");
 /** An environment that reads only the test's config file — never the user's. */
 const env = (extra: Record<string, string> = {}) => ({ WARDEN_CONFIG: file, ...extra });
-const write = (cfg: Record<string, unknown>) => writeFileSync(file, JSON.stringify(cfg));
+const write = (cfg: unknown) => {
+  writeFileSync(file, JSON.stringify(cfg));
+  resetUserConfigCache();
+};
 
 afterEach(() => resetUserConfigCache());
 
 describe("resolveEndpoint — the bookkeeper and the embedder share one shape", () => {
-  it("is off when nothing names a model for the role", () => {
-    write({ warden: { provider: "deepseek", model: "deepseek-flash" } });
-    expect(resolveEndpoint("embedder", env({ DEEPSEEK_API_KEY: "sk" }))).toBeNull();
-    expect(resolveEndpoint("bookkeeper", env({ DEEPSEEK_API_KEY: "sk" }))).toBeNull();
+  it("no section and no environment variable means the role is off", () => {
+    write({});
+    expect(resolveEndpoint("bookkeeper", env())).toBeNull();
   });
 
-  it("the environment alone can switch a role on — and a key picks the provider, as it does for the warden", () => {
-    write({});
-    expect(resolveEndpoint("bookkeeper", env({ WARDEN_API_KEY: "sk" }))).toBeNull();
-    expect(resolveEndpoint("bookkeeper", env({ WARDEN_API_KEY: "sk", BOOKKEEPER_MODEL: "qwen/flash" }))).toEqual({
-      baseUrl: "https://api.openai.com/v1",
+  it("a full section resolves exactly what it says", () => {
+    write({ bookkeeper: { baseUrl: "https://elsewhere.test/v1", model: "cheap-model", apiKey: "${BK_KEY}", timeoutMs: 2500 } });
+    expect(resolveEndpoint("bookkeeper", env({ BK_KEY: "sk" }))).toEqual({
+      baseUrl: "https://elsewhere.test/v1",
       apiKey: "sk",
-      model: "qwen/flash",
-      timeoutMs: 30_000,
+      model: "cheap-model",
+      timeoutMs: 2500,
     });
   });
 
-  it("a model alone borrows the warden's provider, base URL and key", () => {
-    write({ warden: { provider: "deepseek", baseUrl: "https://file.test/v1", model: "deepseek-flash" }, embedder: { model: "emb-1" } });
-    expect(resolveEndpoint("embedder", env({ DEEPSEEK_API_KEY: "sk" }))).toEqual({
-      baseUrl: "https://file.test/v1",
-      apiKey: "sk",
-      model: "emb-1",
+  it("a model alone borrows the warden's baseUrl and key", () => {
+    write({ warden: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "sk-main" }, bookkeeper: { model: "qwen/flash" } });
+    expect(resolveEndpoint("bookkeeper", env())).toEqual({
+      baseUrl: "https://api.deepseek.com/v1",
+      apiKey: "sk-main",
+      model: "qwen/flash",
+      timeoutMs: DEFAULT_ENDPOINT_TIMEOUT_MS.bookkeeper,
+    });
+  });
+
+  it("a section's empty apiKey means none — it does not fall through to the warden's", () => {
+    write({ warden: { baseUrl: "http://localhost:1234/v1", model: "m", apiKey: "sk-main" }, embedder: { model: "e", apiKey: "" } });
+    expect(resolveEndpoint("embedder", env())!.apiKey).toBe("");
+  });
+
+  it("a section's baseUrl is used even when the warden has one — different servers, one file", () => {
+    write({
+      warden: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash" },
+      embedder: { baseUrl: "http://localhost:1234/v1", model: "text-embedding-nomic", apiKey: "" },
+    });
+    expect(resolveEndpoint("embedder", env())!.baseUrl).toBe("http://localhost:1234/v1");
+  });
+
+  it("the environment overrides the section field by field", () => {
+    write({ warden: { baseUrl: "https://file.test/v1", model: "m" }, bookkeeper: { baseUrl: "https://bk.test/v1", model: "from-file" } });
+    expect(
+      resolveEndpoint(
+        "bookkeeper",
+        env({ BOOKKEEPER_MODEL: "from-env", BOOKKEEPER_API_BASE: "https://env.test/v1", BOOKKEEPER_API_KEY: "sk", BOOKKEEPER_TIMEOUT_MS: "1500" }),
+      ),
+    ).toEqual({ baseUrl: "https://env.test/v1", apiKey: "sk", model: "from-env", timeoutMs: 1500 });
+  });
+
+  it("the environment alone switches a role on", () => {
+    write({});
+    expect(resolveEndpoint("embedder", env({ EMBEDDER_MODEL: "e", EMBEDDER_API_BASE: "http://localhost:1234/v1" }))).toEqual({
+      baseUrl: "http://localhost:1234/v1",
+      apiKey: "",
+      model: "e",
       timeoutMs: DEFAULT_ENDPOINT_TIMEOUT_MS.embedder,
     });
   });
 
-  it("the bookkeeper does the same, with its own default timeout", () => {
-    write({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" }, bookkeeper: { model: "liquid/lfm2.5-1.2b" } });
-    expect(resolveEndpoint("bookkeeper", env())).toMatchObject({
-      baseUrl: "http://localhost:1234/v1",
-      apiKey: "",
-      model: "liquid/lfm2.5-1.2b",
-      timeoutMs: 30_000,
-    });
+  it("${VAR} works in a secondary section too — one convention everywhere", () => {
+    write({ bookkeeper: { baseUrl: "https://bk.test/v1", model: "m", apiKey: "${BK_KEY}" } });
+    expect(resolveEndpoint("bookkeeper", env({ BK_KEY: "sk" }))!.apiKey).toBe("sk");
+    resetUserConfigCache(); // the parse (where ${VAR} resolves) is cached
+    expect(() => resolveEndpoint("bookkeeper", env())).toThrow(/BK_KEY/);
   });
 
-  it("a section with its own provider uses that provider's base URL, not the warden's", () => {
-    write({ warden: { provider: "deepseek", baseUrl: "https://file.test/v1", model: "deepseek-flash" }, embedder: { provider: "lmstudio", model: "local-emb" } });
-    expect(resolveEndpoint("embedder", env({ DEEPSEEK_API_KEY: "sk" }))).toMatchObject({
-      baseUrl: "http://localhost:1234/v1",
-      apiKey: "",
-      model: "local-emb",
-    });
-  });
-
-  it("the environment beats the section, field by field", () => {
-    write({ warden: { provider: "deepseek", model: "deepseek-flash" }, bookkeeper: { model: "from-file", timeoutMs: 5000 } });
-    expect(
-      resolveEndpoint(
-        "bookkeeper",
-        env({ WARDEN_API_KEY: "sk", BOOKKEEPER_MODEL: "from-env", BOOKKEEPER_TIMEOUT_MS: "1500", BOOKKEEPER_API_BASE: "https://env.test/v1" }),
-      ),
-    ).toMatchObject({ model: "from-env", timeoutMs: 1500, baseUrl: "https://env.test/v1", apiKey: "sk" });
-  });
-
-  it("the key comes from the environment only: apiKeyEnv, then the role's variable, then WARDEN_API_KEY, then the provider's", () => {
-    write({ warden: { provider: "openai", model: "gpt-4o-mini" }, embedder: { model: "emb" } });
-    expect(resolveEndpoint("embedder", env({ OPENAI_API_KEY: "own" }))!.apiKey).toBe("own");
-    expect(resolveEndpoint("embedder", env({ OPENAI_API_KEY: "own", WARDEN_API_KEY: "shared" }))!.apiKey).toBe("shared");
-    expect(resolveEndpoint("embedder", env({ OPENAI_API_KEY: "own", WARDEN_API_KEY: "shared", EMBEDDER_API_KEY: "role" }))!.apiKey).toBe("role");
-    resetUserConfigCache();
-    write({
-      warden: { provider: "deepseek", model: "deepseek-flash" },
-      bookkeeper: { model: "qwen3.7-flash", baseUrl: "https://openrouter.ai/api/v1", apiKeyEnv: "BAILIAN_KEY", timeoutMs: 5000 },
-    });
-    expect(resolveEndpoint("bookkeeper", env({ DEEPSEEK_API_KEY: "main-key", WARDEN_API_KEY: "shared", BAILIAN_KEY: "bk-key" }))).toMatchObject({
-      apiKey: "bk-key",
-      baseUrl: "https://openrouter.ai/api/v1",
-      model: "qwen3.7-flash",
-      timeoutMs: 5000,
-    });
-  });
-
-  it("a key is never borrowed across providers", () => {
-    write({ warden: { provider: "deepseek", model: "deepseek-flash" }, embedder: { provider: "openai", model: "emb" } });
-    expect(resolveEndpoint("embedder", env({ DEEPSEEK_API_KEY: "deepseek-key" }))!.apiKey).toBe("");
-    expect(resolveEndpoint("embedder", env({ DEEPSEEK_API_KEY: "deepseek-key", WARDEN_API_KEY: "shared" }))!.apiKey).toBe("shared");
-  });
-
-  it("names what is missing: a provider without a model, a model without a provider, an unknown provider", () => {
-    write({ bookkeeper: { provider: "lmstudio" } });
+  it("names what is missing: a model, then a baseUrl", () => {
+    write({ bookkeeper: { baseUrl: "https://bk.test/v1" } });
     expect(() => resolveEndpoint("bookkeeper", env())).toThrow(EndpointConfigError);
-    expect(() => resolveEndpoint("bookkeeper", env())).toThrow(/no bookkeeper model set/);
+    expect(() => resolveEndpoint("bookkeeper", env())).toThrow(/no model/);
+    write({});
     resetUserConfigCache();
-    write({ embedder: { model: "emb" } });
-    expect(() => resolveEndpoint("embedder", env())).toThrow(/has no provider/);
-    expect(() => resolveEndpoint("embedder", env({ EMBEDDER_PROVIDER: "bogus", EMBEDDER_MODEL: "emb" }))).toThrow(
-      /unknown embedder provider 'bogus'/,
-    );
+    expect(() => resolveEndpoint("bookkeeper", env({ BOOKKEEPER_MODEL: "m" }))).toThrow(/no bookkeeper baseUrl/);
   });
 
-  it("credentials smuggled into a section are refused by the config parser", () => {
-    write({ bookkeeper: { model: "m", apiKey: "nope" } });
-    expect(() => resolveEndpoint("bookkeeper", env())).toThrow(/bookkeeper\.apiKey/);
+  it("the default timeout differs by role — the bookkeeper must not hold the commit open", () => {
+    write({ bookkeeper: { baseUrl: "https://bk.test/v1", model: "m" }, embedder: { baseUrl: "http://localhost:1234/v1", model: "e" } });
+    expect(resolveEndpoint("bookkeeper", env())!.timeoutMs).toBe(30_000);
+    expect(resolveEndpoint("embedder", env())!.timeoutMs).toBe(20_000);
   });
 
-  it("the embedder wiring builds the client or stays null", () => {
-    write({ warden: { provider: "lmstudio", model: "x" }, embedder: { model: "local-emb" } });
-    expect(resolveEmbedder(env())?.model).toBe("local-emb");
-    resetUserConfigCache();
+  it("an embedder misspelled as an unknown section is an unknown config key, not a silent default", () => {
+    write({ warden: { baseUrl: "https://x.test/v1", model: "m" }, embeddings: { model: "e" } });
+    expect(() => resolveEndpoint("embedder", env())).toThrow(/unknown config key 'embeddings'/);
+  });
+});
+
+describe("resolveEmbedder — the embedder section reaches the client", () => {
+  it("builds an HttpEmbedder from the embedder section", () => {
+    write({
+      warden: { baseUrl: "https://x.test/v1", model: "m" },
+      embedder: { baseUrl: "http://localhost:1234/v1", model: "local-emb", apiKey: "" },
+    });
+    const embedder = resolveEmbedder(env());
+    expect(embedder?.model).toBe("local-emb");
+  });
+
+  it("is null with no embedder model — keyword recall stays", () => {
     write({});
     expect(resolveEmbedder(env())).toBeNull();
   });

@@ -61,25 +61,18 @@ memory index (full-text search and fact vectors, see *Fact recall*).
 REPL commands: `/save`, `/load <name>`, `/facts` (durable memories),
 `/summary` (the rolling story summary), `/help`, `/quit`.
 
-The Warden needs an OpenAI-compatible chat API with tool calling. It picks
-the first of these keys from the environment (your own key wins — it gets
-your rate limits, not a shared pool):
+The Warden talks to any OpenAI-compatible chat API with tool calling. It
+needs two things — a base URL and a model id:
 
-| Env var | Default base | Default model |
-|---|---|---|
-| `WARDEN_PROVIDER` | the provider's own base URL | the provider's own model |
-| `WARDEN_API_KEY` | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-flash` |
-| `OPENROUTER_API_KEY` | `https://openrouter.ai/api/v1` | `mistralai/mistral-small-3.2-24b-instruct` |
-| `LMSTUDIO_API_KEY` (optional) | `http://localhost:1234/v1` | none — you name the loaded model |
+```bash
+WARDEN_API_BASE=https://api.deepseek.com/v1 WARDEN_MODEL=deepseek-flash \
+WARDEN_API_KEY=$DEEPSEEK_API_KEY pnpm start
+```
 
-Overrides: `WARDEN_API_BASE` (provider base URL), `WARDEN_MODEL`,
-`WARDEN_TIMEOUT_MS` (per-request timeout, default 120s). A provider switched
-with `WARDEN_PROVIDER` does not inherit the config file's `model` — that was
-chosen for the file's provider — so an unnamed switch uses the new provider's
-default model; set `WARDEN_MODEL` to carry a model across on purpose. Rate-limited (429)
-replies retry up to three times with backoff. Any OpenAI-compatible provider
-(Mistral API, OpenRouter, DeepSeek, local llama.cpp/vLLM, …) works.
+or the same three fields in the config file's `warden` section. The key is
+optional: `apiKey: ""` sends no `Authorization` header, which is what a local
+LM Studio, Ollama or llama.cpp server wants. Rate-limited (429) replies retry
+up to three times with backoff.
 
 ### Fact recall
 
@@ -94,16 +87,16 @@ the one below it, and a turn never breaks on recall:
 | ~~two shared words~~ | the original rule, only when there is no index at all | — | 0/7 |
 
 Meaning is what makes a paraphrase work: "am I hurt?" shares no stem with
-"Kael took 4 damage". Add an `embedder` section (or set `EMBEDDER_MODEL`,
-`EMBEDDER_PROVIDER`); the key, if any, comes from `EMBEDDER_API_KEY`,
-`WARDEN_API_KEY` or the provider's own variable. A different provider than the Warden's is fine and often right: a
-500 MB local embedding model can serve a hosted Warden. `experiments/recall.ts`
-measures all three routes.
+"Kael took 4 damage". Add an `embedder` section with its own `baseUrl` and
+`model` — a local server is fine and often right: a 500 MB embedding model
+can serve a hosted Warden. `experiments/recall.ts` measures all three routes.
 
 ```json
 {
-  "warden": { "provider": "deepseek", "model": "deepseek-flash" },
-  "embedder": { "provider": "lmstudio", "model": "text-embedding-nomic-embed-text-v2-moe" }
+  "warden": { "baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-flash",
+              "apiKey": "${DEEPSEEK_API_KEY}" },
+  "embedder": { "baseUrl": "http://localhost:1234/v1",
+                "model": "text-embedding-nomic-embed-text-v2-moe" }
 }
 ```
 
@@ -137,35 +130,38 @@ optional; anything left out keeps its default:
 | `host` | non-empty string | web surface bind address |
 | `port` | integer 1–65535 | web surface port |
 
-The three endpoint sections share one shape — `provider` (`"openai"`,
-`"deepseek"`, `"openrouter"` or `"lmstudio"`, which selects the default base
-URL, model and key variable), `model`, `baseUrl`, `apiKeyEnv` and `timeoutMs`
-(positive number; 120 s for the Warden, 30 s for the bookkeeper, 20 s for the
-embedder) — and one resolution order: the role's environment variable beats
-its section, which beats the built-in default. `bookkeeper` and `embedder` may
-name a `model` with no `provider` and borrow the Warden's provider, base URL
-and key; a borrowed key never crosses providers, so a different `provider` in
-the section means that provider's own key variable.
+The three model sections share one shape, and it is the whole contract — no
+provider table lives in code, so any OpenAI-compatible server works:
 
-Every setting resolves the same way: command-line flag, then environment
-variable, then the config file, then the built-in default. **API keys are
-the one exception — they never come from the file and never belong there.**
-Set `WARDEN_API_KEY`, the provider's own variable (`OPENAI_API_KEY`,
-`DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `LMSTUDIO_API_KEY`), or any
-variable you like and name it with `apiKeyEnv`. A file containing `apiKey`,
-`api_key`, `key`, or `token` is rejected outright. Local endpoints on
-`localhost` (LM Studio, Ollama, llama.cpp) need no key — warden sends no
-`Authorization` header at all — but they have no default model either, so
-set `model` in the file or `WARDEN_MODEL`.
+| Field | Type | Meaning |
+|---|---|---|
+| `baseUrl` | non-empty string | the endpoint, e.g. `https://api.deepseek.com/v1`; `http://localhost:1234/v1` for LM Studio |
+| `model` | non-empty string | the model id sent there |
+| `apiKey` | string | sent as a bearer token; `""` means no key. `"${VAR}"` is replaced with that environment variable |
+| `timeoutMs` | positive number | per-request timeout (default 120 s for the Warden, 30 s bookkeeper, 20 s embedder) |
 
-Environment names mirror the sections: `WARDEN_PROVIDER`, `WARDEN_MODEL`,
-`WARDEN_API_BASE`, `WARDEN_API_KEY`, `WARDEN_TIMEOUT_MS`, and the same with
-`BOOKKEEPER_` or `EMBEDDER_` in front.
+`"${VAR}"` is the one indirection: it is substituted when the file loads and
+never written back, so `"apiKey": "${DEEPSEEK_API_KEY}"` keeps the file free
+of the secret while a literal key still works. A reference to an unset
+variable is an error naming it, not a silent empty key. (There is no `.env`
+file — set the variable in your shell.)
+
+Every setting resolves the same way: the role's environment variable beats
+the config file, which beats the built-in default. `bookkeeper` and
+`embedder` may leave `baseUrl`/`apiKey` out and borrow the Warden's — naming
+just a `model` points the role at the Warden's server with the Warden's key.
+A section's empty `apiKey` is a deliberate "no key" and stops the borrow.
+
+Environment names mirror the sections: `WARDEN_API_BASE`, `WARDEN_MODEL`,
+`WARDEN_API_KEY`, `WARDEN_TIMEOUT_MS`, and the same with `BOOKKEEPER_` or
+`EMBEDDER_` in front.
 
 ```json
 {
-  "warden": { "provider": "deepseek", "model": "deepseek-flash" },
-  "embedder": { "provider": "lmstudio", "model": "text-embedding-nomic-embed-text-v2-moe" },
+  "warden": { "baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-flash",
+              "apiKey": "${DEEPSEEK_API_KEY}" },
+  "embedder": { "baseUrl": "http://localhost:1234/v1",
+                "model": "text-embedding-nomic-embed-text-v2-moe" },
   "savesDir": "~/dnd/saves",
   "port": 8080
 }
@@ -175,7 +171,7 @@ A local LM Studio server — its model must be named, because it serves
 whichever model you loaded:
 
 ```json
-{ "warden": { "provider": "lmstudio", "model": "liquid/lfm2.5-1.2b" } }
+{ "warden": { "baseUrl": "http://localhost:1234/v1", "model": "liquid/lfm2.5-1.2b" } }
 ```
 
 ### The bookkeeper split (optional)
@@ -197,19 +193,18 @@ breaking the turn.
 
 ```json
 {
-  "warden": { "provider": "deepseek", "model": "deepseek-chat" },
+  "warden": { "baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-flash",
+              "apiKey": "${DEEPSEEK_API_KEY}" },
   "bookkeeper": { "model": "qwen/qwen3.7-flash" }
 }
 ```
 
-The `bookkeeper` section takes the same fields as `warden` — `provider`,
-`model`, `baseUrl`, `apiKeyEnv`, `timeoutMs` — and, with no `provider` of its
-own, borrows the Warden's base URL and key. Its timeout defaults to 30 s
-(it runs after the narration, holding the commit open). Environment
-overrides: `BOOKKEEPER_PROVIDER`, `BOOKKEEPER_MODEL`, `BOOKKEEPER_API_BASE`,
-`BOOKKEEPER_API_KEY`, `BOOKKEEPER_TIMEOUT_MS`. Without a bookkeeper model,
-warden behaves exactly as before — the Warden does its own bookkeeping
-through tools.
+The `bookkeeper` section takes exactly the same fields as `warden` and, with
+`baseUrl`/`apiKey` left out, borrows the Warden's. Its timeout defaults to
+30 s (it runs after the narration, holding the commit open). Environment
+overrides: `BOOKKEEPER_API_BASE`, `BOOKKEEPER_MODEL`, `BOOKKEEPER_API_KEY`,
+`BOOKKEEPER_TIMEOUT_MS`. Without a bookkeeper model, warden behaves exactly
+as before — the Warden does its own bookkeeping through tools.
 
 ### Offline / scripted runs
 

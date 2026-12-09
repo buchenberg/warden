@@ -73,10 +73,9 @@ describe("config file loading", () => {
       file,
       JSON.stringify({
         warden: {
-          provider: "deepseek",
-          model: "deepseek-reasoner",
           baseUrl: "https://example.test/v1",
-          apiKeyEnv: "WARDEN_TEST_KEY",
+          model: "deepseek-reasoner",
+          apiKey: "sk-literal",
           timeoutMs: 5000,
         },
         savesDir: "~/saves",
@@ -90,10 +89,9 @@ describe("config file loading", () => {
     const cfg = loadUserConfig(homeEnv(home, { WARDEN_CONFIG: file }));
     expect(cfg).toEqual({
       warden: {
-        provider: "deepseek",
-        model: "deepseek-reasoner",
         baseUrl: "https://example.test/v1",
-        apiKeyEnv: "WARDEN_TEST_KEY",
+        model: "deepseek-reasoner",
+        apiKey: "sk-literal",
         timeoutMs: 5000,
       },
       savesDir: path.join(home, "saves"),
@@ -112,24 +110,31 @@ describe("config file loading", () => {
     expect(cfg.savesDir).toBe(home);
   });
 
-  it("accepts the lmstudio provider", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio" } }));
-    expect(loadUserConfig(env({ WARDEN_CONFIG: file }))).toEqual({ warden: { provider: "lmstudio" } });
+  it("any endpoint is configurable — the code has no provider table to be missing from", async () => {
+    await writeFile(
+      file,
+      JSON.stringify({ warden: { baseUrl: "https://llama.far.example/v1", model: "some-model", apiKey: "" } }),
+    );
+    expect(loadUserConfig(env({ WARDEN_CONFIG: file }))).toEqual({
+      warden: { baseUrl: "https://llama.far.example/v1", model: "some-model", apiKey: "" },
+    });
   });
 
-  it("the unknown-provider error names the bad value and lists every allowed provider", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "groq" } }));
-    const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
-    expect(msg).toContain("groq");
-    expect(msg).toContain("openai");
-    expect(msg).toContain("lmstudio");
+  it("a section's apiKey may be empty — the endpoint takes no key", async () => {
+    await writeFile(file, JSON.stringify({ embedder: { baseUrl: "http://localhost:1234/v1", model: "e", apiKey: "" } }));
+    expect(loadUserConfig(env({ WARDEN_CONFIG: file })).embedder?.apiKey).toBe("");
   });
 
-  it("prototype-chain keys are not providers — 'toString' is unknown", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "toString" } }));
+  it("${VAR} in a value is replaced from the environment, so no key need be written down", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", apiKey: "${WARDEN_TEST_KEY}" } }));
+    const cfg = loadUserConfig(env({ WARDEN_CONFIG: file, WARDEN_TEST_KEY: "sk-from-env" }));
+    expect(cfg.warden?.apiKey).toBe("sk-from-env");
+  });
+
+  it("a ${VAR} reference to an unset variable is an error naming it", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", apiKey: "${MISSING_KEY}" } }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
-    expect(msg).toMatch(/unknown warden provider 'toString'/);
-    expect(msg).toContain("openai");
+    expect(msg).toContain("MISSING_KEY");
   });
 
   it("invalid JSON names the file and the parser's message", async () => {
@@ -166,17 +171,30 @@ describe("config file loading", () => {
     await writeFile(file, JSON.stringify({ warden: { model: 42 } }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
     expect(msg).toContain("model");
-    expect(msg).toMatch(/non-empty string/);
+    expect(msg).toMatch(/a string/);
   });
 
-  it.each(["apiKey", "api_key", "key", "token"])("rejects the key field '%s' — keys come from the environment", async (k) => {
+  it.each(["apiKey", "api_key", "key", "token"])("moves a top-level key field '%s' into a model section", async (k) => {
     const f = path.join(dir, `${k}.json`);
     await writeFile(f, JSON.stringify({ [k]: "sk-secret" }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: f }));
     expect(msg).toContain(k);
-    expect(msg).toMatch(/environment/);
-    expect(msg).toContain("WARDEN_API_KEY");
-    expect(msg).toContain("apiKeyEnv");
+    expect(msg).toContain('use a model section');
+    expect(msg).toContain("warden");
+  });
+
+  it("a legacy top-level provider says where the endpoint fields went", async () => {
+    await writeFile(file, JSON.stringify({ provider: "deepseek" }));
+    const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
+    expect(msg).toMatch(/no provider name/);
+    expect(msg).toContain("baseUrl");
+  });
+
+  it("an unknown key inside a section is named with the allowed keys", async () => {
+    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek" } }));
+    const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
+    expect(msg).toContain("warden.provider");
+    expect(msg).toContain("baseUrl");
   });
 
   it.each([0, 70000, 3.5])("rejects the out-of-range port %d", async (p) => {

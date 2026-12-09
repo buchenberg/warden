@@ -23,6 +23,7 @@ export class HttpEmbedder implements Embedder {
     return this.cfg.model;
   }
 
+
   async embed(texts: string[]): Promise<number[][]> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.cfg.timeoutMs ?? DEFAULT_TIMEOUT_MS);

@@ -78,73 +78,7 @@ describe("HttpLlm output truncation", () => {
   });
 });
 
-describe("resolveConfig — provider/model/baseUrl must agree", () => {
-  const env = (o: Record<string, string>) => o as unknown as NodeJS.ProcessEnv;
-
-  it("WARDEN_API_KEY defaults to OpenAI base with an OpenAI model (not an OpenRouter slug)", () => {
-    const cfg = resolveConfig(env({ WARDEN_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://api.openai.com/v1");
-    expect(cfg.model).toBe("gpt-4o-mini");
-  });
-
-  it("DEEPSEEK_API_KEY defaults to DeepSeek base and model", () => {
-    const cfg = resolveConfig(env({ DEEPSEEK_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-flash");
-  });
-
-  it("OPENROUTER_API_KEY defaults to OpenRouter base and model", () => {
-    const cfg = resolveConfig(env({ OPENROUTER_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://openrouter.ai/api/v1");
-    expect(cfg.model).toBe("mistralai/mistral-small-3.2-24b-instruct");
-  });
-
-  it("WARDEN_MODEL and WARDEN_API_BASE win over the defaults", () => {
-    const cfg = resolveConfig(env({ WARDEN_API_KEY: "sk", WARDEN_MODEL: "custom-model", WARDEN_API_BASE: "https://myhost/v1" }));
-    expect(cfg.model).toBe("custom-model");
-    expect(cfg.baseUrl).toBe("https://myhost/v1");
-  });
-
-  it("a custom base with no model gets a generic OpenAI-compatible default", () => {
-    const cfg = resolveConfig(env({ WARDEN_API_KEY: "sk", WARDEN_API_BASE: "https://llama.local/v1" }));
-    expect(cfg.model).toBe("gpt-4o-mini");
-  });
-
-  it("honors WARDEN_TIMEOUT_MS and fails fast without any key", () => {
-    const cfg = resolveConfig(env({ DEEPSEEK_API_KEY: "sk", WARDEN_TIMEOUT_MS: "5000" }));
-    expect(cfg.timeoutMs).toBe(5000);
-    expect(() => resolveConfig(env({}))).toThrow(/No API key/);
-  });
-
-  it("prototype-chain names are not providers — WARDEN_PROVIDER: constructor throws", () => {
-    expect(() => resolveConfig(env({ WARDEN_PROVIDER: "constructor" }))).toThrow(/unknown provider 'constructor'/);
-  });
-
-  it("a bracketed IPv6 loopback and any 127.x address need no key when a model is set", () => {
-    const v6 = resolveConfig(env({ WARDEN_API_BASE: "http://[::1]:1234/v1", WARDEN_MODEL: "liquid/lfm2.5-1.2b" }));
-    expect(v6.apiKey).toBe("");
-    expect(v6.baseUrl).toBe("http://[::1]:1234/v1");
-    const v4 = resolveConfig(env({ WARDEN_API_BASE: "http://127.0.0.1:8080/v1", WARDEN_MODEL: "liquid/lfm2.5-1.2b" }));
-    expect(v4.apiKey).toBe("");
-    const alias = resolveConfig(env({ WARDEN_API_BASE: "http://127.99.1.2:8080/v1", WARDEN_MODEL: "liquid/lfm2.5-1.2b" }));
-    expect(alias.apiKey).toBe("");
-  });
-
-  it("a loopback base URL never takes a named provider's cloud default model", () => {
-    expect(() =>
-      resolveConfig(env({ WARDEN_PROVIDER: "openai", WARDEN_API_BASE: "http://localhost:1234/v1", WARDEN_API_KEY: "sk" })),
-    ).toThrow(/No model set/);
-  });
-
-  it("an empty WARDEN_API_KEY counts as unset — the DeepSeek key and base URL apply", () => {
-    const cfg = resolveConfig(env({ WARDEN_API_KEY: "", DEEPSEEK_API_KEY: "ds-sk" }));
-    expect(cfg.apiKey).toBe("ds-sk");
-    expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-flash");
-  });
-});
-
-describe("resolveConfig — the config file", () => {
+describe("resolveConfig — three fields, three sources", () => {
   const env = (o: Record<string, string>) => o as unknown as NodeJS.ProcessEnv;
   let dir: string;
   let file: string;
@@ -157,128 +91,46 @@ describe("resolveConfig — the config file", () => {
 
   afterEach(() => resetUserConfigCache());
 
-  it("a file provider sets its default base URL, model, and key variable", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "openrouter" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, OPENROUTER_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://openrouter.ai/api/v1");
-    expect(cfg.model).toBe("mistralai/mistral-small-3.2-24b-instruct");
-    expect(cfg.apiKey).toBe("sk");
+  it("the file's warden section is the endpoint: baseUrl, model, apiKey", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "sk-literal" } }));
+    const cfg = resolveConfig(env({ WARDEN_CONFIG: file }));
+    expect(cfg).toEqual({ baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "sk-literal" });
   });
 
-  it("file baseUrl and model apply when the environment is silent", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek", baseUrl: "https://file.test/v1", model: "file-model" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, DEEPSEEK_API_KEY: "sk" }));
+  it("each of the three falls back to its WARDEN_* variable when the file is silent", () => {
+    const cfg = resolveConfig(env({ WARDEN_API_BASE: "https://x.test/v1", WARDEN_MODEL: "m1", WARDEN_API_KEY: "sk" }));
+    expect(cfg).toEqual({ baseUrl: "https://x.test/v1", model: "m1", apiKey: "sk" });
+  });
+
+  it("the file beats the environment, and an empty environment value counts as unset", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://file.test/v1", model: "file-model" } }));
+    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_API_BASE: "https://env.test/v1", WARDEN_MODEL: "env-model", WARDEN_API_KEY: "" }));
     expect(cfg.baseUrl).toBe("https://file.test/v1");
     expect(cfg.model).toBe("file-model");
+    expect(cfg.apiKey).toBe("");
   });
 
-  it("WARDEN_MODEL and WARDEN_API_BASE beat the file", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek", baseUrl: "https://file.test/v1", model: "file-model" } }));
-    const cfg = resolveConfig(
-      env({ WARDEN_CONFIG: file, DEEPSEEK_API_KEY: "sk", WARDEN_API_BASE: "https://env.test/v1", WARDEN_MODEL: "env-model" }),
-    );
-    expect(cfg.baseUrl).toBe("https://env.test/v1");
-    expect(cfg.model).toBe("env-model");
+  it("no key is fine — the request simply carries no Authorization header", async () => {
+    const cfg = resolveConfig(env({ WARDEN_API_BASE: "http://localhost:1234/v1", WARDEN_MODEL: "liquid/lfm2.5-1.2b" }));
+    expect(cfg.apiKey).toBe("");
   });
 
-  it("WARDEN_PROVIDER beats the file's provider", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "openai" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-flash");
-  });
-
-  it("a provider switched from the environment does not inherit the file's model", async () => {
-    // A file tuned for LM Studio, switched to DeepSeek without naming a model.
-    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-flash");
-    // Naming the model still carries it, deliberately.
-    const kept = resolveConfig(
-      env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "openrouter", OPENROUTER_API_KEY: "sk", WARDEN_MODEL: "deepseek/deepseek-flash" }),
-    );
-    expect(kept.model).toBe("deepseek/deepseek-flash");
-  });
-
-  it("the file's model still applies when the environment names the same provider", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek", model: "deepseek-v4-pro" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
-    expect(cfg.model).toBe("deepseek-v4-pro");
-  });
-
-  it("apiKeyEnv wins over WARDEN_API_KEY and the provider's variable", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "openai", apiKeyEnv: "WARDEN_TEST_KEY" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TEST_KEY: "mk", WARDEN_API_KEY: "wk", OPENAI_API_KEY: "ok" }));
-    expect(cfg.apiKey).toBe("mk");
-  });
-
-  it("WARDEN_API_KEY wins over the provider's own variable", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "openai" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_API_KEY: "wk", OPENAI_API_KEY: "ok" }));
-    expect(cfg.apiKey).toBe("wk");
-  });
-
-  it("a keyless provider run names the provider's variable in the error", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "openrouter" } }));
-    expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/No API key.*OPENROUTER_API_KEY/);
-  });
-
-  it("the key error names apiKeyEnv when one is configured", async () => {
-    await writeFile(file, JSON.stringify({ warden: { apiKeyEnv: "WARDEN_TEST_KEY" } }));
-    expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/WARDEN_TEST_KEY/);
-  });
-
-  it("an unknown provider throws from the file and from the environment", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "groq" } }));
-    expect(() => resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_API_KEY: "sk" }))).toThrow(/groq/);
-    expect(() => resolveConfig(env({ WARDEN_PROVIDER: "groq", WARDEN_API_KEY: "sk" }))).toThrow(/groq/);
+  it("a missing baseUrl and a missing model each name the field to set", () => {
+    expect(() => resolveConfig(env({ WARDEN_MODEL: "m" }))).toThrow(/No baseUrl.*warden\.baseUrl/);
+    expect(() => resolveConfig(env({ WARDEN_API_BASE: "https://x.test/v1" }))).toThrow(/No model.*warden\.model/);
   });
 
   it("timeoutMs comes from the file and WARDEN_TIMEOUT_MS beats it", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "openai", timeoutMs: 1234 } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, OPENAI_API_KEY: "sk" }));
-    expect(cfg.timeoutMs).toBe(1234);
-    const overridden = resolveConfig(env({ WARDEN_CONFIG: file, OPENAI_API_KEY: "sk", WARDEN_TIMEOUT_MS: "250" }));
-    expect(overridden.timeoutMs).toBe(250);
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", timeoutMs: 1234 } }));
+    expect(resolveConfig(env({ WARDEN_CONFIG: file })).timeoutMs).toBe(1234);
+    expect(resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TIMEOUT_MS: "250" })).timeoutMs).toBe(250);
   });
 
-  it("lmstudio with no key anywhere resolves an empty key and the local base URL", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file }));
-    expect(cfg.apiKey).toBe("");
-    expect(cfg.baseUrl).toBe("http://localhost:1234/v1");
-    expect(cfg.model).toBe("liquid/lfm2.5-1.2b");
-  });
-
-  it("lmstudio without a model throws, pointing at where to set one", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio" } }));
-    expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/model/);
-  });
-
-  it("LMSTUDIO_API_KEY is used when it is the only key set", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "lmstudio", model: "liquid/lfm2.5-1.2b" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, LMSTUDIO_API_KEY: "sk" }));
-    expect(cfg.apiKey).toBe("sk");
-    expect(cfg.baseUrl).toBe("http://localhost:1234/v1");
-  });
-
-  it("a loopback baseUrl needs no key but does need an explicit model", () => {
-    const cfg = resolveConfig(env({ WARDEN_API_BASE: "http://localhost:1234/v1", WARDEN_MODEL: "liquid/lfm2.5-1.2b" }));
-    expect(cfg.apiKey).toBe("");
-    expect(cfg.model).toBe("liquid/lfm2.5-1.2b");
-    expect(() => resolveConfig(env({ WARDEN_API_BASE: "http://localhost:1234/v1" }))).toThrow(/model/);
-  });
-
-  it("a remote custom baseUrl with no key still fails with the key error", () => {
-    expect(() => resolveConfig(env({ WARDEN_API_BASE: "https://llama.far.example/v1" }))).toThrow(/No API key found/);
-  });
-
-  it("an empty WARDEN_PROVIDER counts as unset", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "", DEEPSEEK_API_KEY: "sk" }));
-    expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-flash");
+  it("a ${VAR} apiKey reads the environment without the key ever living in the file", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", apiKey: "${WARDEN_TEST_KEY}" } }));
+    expect(resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TEST_KEY: "sk" })).apiKey).toBe("sk");
+    resetUserConfigCache(); // the parse (where ${VAR} resolves) is cached
+    expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/WARDEN_TEST_KEY/);
   });
 });
 

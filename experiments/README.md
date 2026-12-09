@@ -51,11 +51,12 @@ Tool-tuning variants combine with `+`:
 
 ## Hosted providers
 
-The same scripts run against any OpenAI-compatible provider Warden has a
-preset for — `WARDEN_PROVIDER=deepseek` or `openrouter`, `WARDEN_MODEL=<id>`,
-key from `DEEPSEEK_API_KEY` / `OPENROUTER_API_KEY`. Results carry the model's
-listed context when the provider reports one, and `WARDEN_MIN_INTERVAL_MS=3200`
-spaces requests for a per-minute free tier.
+The same scripts run against any OpenAI-compatible endpoint: point
+`WARDEN_API_BASE` and `WARDEN_MODEL` at it (and `WARDEN_API_KEY` at its key),
+or put the same three fields in the `warden` section of
+`~/.warden/config.json`. Results carry the model's listed context when the
+server reports one, and `WARDEN_MIN_INTERVAL_MS=3200` spaces requests for a
+per-minute free tier.
 
 ## Reports
 
