@@ -1,12 +1,14 @@
 {
   "id": "bleat-xojg",
   "title": "Postgres campaign store + recall for cloud deployments",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "created_at": "2026-12-09T20:39:44.329458758Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T21:41:03.501834638Z",
+  "updated_at": "2026-12-09T21:41:03.541868378Z",
+  "closed_at": "2026-12-09T21:41:03.541868378Z",
+  "close_reason": "Deployed, verified live end-to-end on Azure PostgreSQL + pgvector; local SQLite unchanged.",
   "labels": ["infra"],
   "comments": [
     {
