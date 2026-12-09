@@ -1,12 +1,14 @@
 {
   "id": "bleat-7d8n",
   "title": "Scenario picker in the web table",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "created_at": "2026-12-09T21:47:37.878722498Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T21:47:42.439882594Z",
+  "updated_at": "2026-12-09T21:47:42.485918615Z",
+  "closed_at": "2026-12-09T21:47:42.485918615Z",
+  "close_reason": "Verified by gateway integration test; deployed to the cloud table via CI.",
   "labels": ["feature"],
   "comments": [
     {
