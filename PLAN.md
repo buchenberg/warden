@@ -356,7 +356,12 @@ purity pass; then the web gateway, browser client, and Docker image; and the boo
 a second, cheap structured model owning state bookkeeping (`update_entity`, scene)
 after each turn, damage roll-authorized, with a create-only `register_entity` for the Warden's
 mid-turn combat needs; durable facts (`add_memory`) stayed with the Warden. The SQLite store
-(744c06c) landed after Milestone 5 (a94ab82), in this later work. The original per-step
+(744c06c) landed after Milestone 5 (a94ab82), in this later work. Then fact recall grew a
+meaning route on top of FTS5 (an `embedder` model; 6/7 paraphrases instead of 5/7), and the
+config file was normalized into one endpoint shape for all three model roles — `warden`,
+`bookkeeper`, `embedder` (a413323): identical fields, the role's environment variable beating
+its section, and the bookkeeper/embedder borrowing the Warden's provider, base URL and key
+when they name only a model. The original per-step
 acceptance criteria are in the plan as first committed (675f005).
 
 ### Proposed next (a proposal — awaiting the owner's confirmation)
