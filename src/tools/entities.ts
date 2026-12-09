@@ -129,6 +129,20 @@ const queryEntity: Tool = {
   },
 };
 
+/** The create payload, shared by update_entity and register_entity. */
+const CREATE_PARAM = {
+  type: "object",
+  description: "register a new entity under this name if it does not exist",
+  properties: {
+    kind: { type: "string", enum: ["npc", "creature", "object", "place"] },
+    description: { type: "string", description: "what it is, in a phrase" },
+    hpMax: { type: "integer", description: "max HP, if there is no statblock" },
+    ac: { type: "integer", description: "AC, if there is no statblock" },
+    statblock: { type: "string", description: "SRD monster id, e.g. 'goblin'" },
+  },
+  required: ["kind", "description"],
+};
+
 const updateEntity: Tool = {
   spec: {
     name: "update_entity",
@@ -148,18 +162,7 @@ const updateEntity: Tool = {
         add_conditions: { type: "array", items: { type: "string" } },
         remove_conditions: { type: "array", items: { type: "string" } },
         set_notes: { type: "object", description: "freeform notes for entities, e.g. {\"mood\": \"suspicious\"}" },
-        create: {
-          type: "object",
-          description: "register a new entity under this name if it does not exist",
-          properties: {
-            kind: { type: "string", enum: ["npc", "creature", "object", "place"] },
-            description: { type: "string", description: "what it is, in a phrase" },
-            hpMax: { type: "integer", description: "max HP, if there is no statblock" },
-            ac: { type: "integer", description: "AC, if there is no statblock" },
-            statblock: { type: "string", description: "SRD monster id, e.g. 'goblin'" },
-          },
-          required: ["kind", "description"],
-        },
+        create: CREATE_PARAM,
       },
       required: ["name"],
     },
@@ -362,10 +365,53 @@ const updateEntity: Tool = {
   },
 };
 
+/**
+ * The split-mode DM's registration tool: create-only. Combat resolution
+ * (attack, death_save, begin_combat) needs entities to exist with AC and HP
+ * mid-turn, so the Warden registers combatants itself — but disposition,
+ * inventory, and other ledger work belongs to the bookkeeper, which runs
+ * after the turn. Delegates to update_entity with an allowlist so the full
+ * validation stays in one place; a field outside the allowlist is dropped,
+ * not applied.
+ */
+const registerEntity: Tool = {
+  spec: {
+    name: "register_entity",
+    description:
+      "Register a new NPC, creature, object, or place (create-only; updating an existing one is refused). " +
+      "Combat needs the entity to exist with AC and HP — a statblock id like 'goblin' derives both from the SRD; " +
+      "otherwise pass hpMax and ac. Disposition and notes are recorded from your narration after the turn.",
+    parameters: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        create: CREATE_PARAM,
+        set_notes: { type: "object", description: "initial notes, e.g. {\"mood\": \"wary\"}" },
+      },
+      required: ["name", "create"],
+    },
+  },
+  async run(args, ctx) {
+    const name = String(args.name ?? "");
+    const found = findEntity(ctx.state, name);
+    if (found.sheet || found.entity) {
+      throw new ToolError(
+        `'${found.sheet?.name ?? found.entity?.name}' is already registered — the record tracks it; narrate changes instead`,
+        "invalid_operation",
+      );
+    }
+    const filtered: Record<string, unknown> = {};
+    if (args.name !== undefined) filtered.name = args.name;
+    if (args.create !== undefined) filtered.create = args.create;
+    if (args.set_notes !== undefined) filtered.set_notes = args.set_notes;
+    return updateEntity.run(filtered, ctx);
+  },
+};
+
 /** The full toolset: dice, checks, entities, combat, rules data, memory. Tools load by phase; see exposure.ts. */
 export function buildTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
-  for (const tool of [rollDice, skillCheck, setCharacter, queryEntity, updateEntity]) tools.set(tool.spec.name, tool);
+  for (const tool of [rollDice, skillCheck, setCharacter, queryEntity, updateEntity, registerEntity]) tools.set(tool.spec.name, tool);
   for (const [name, tool] of buildCombatTools()) tools.set(name, tool);
   for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
   for (const [name, tool] of buildScenarioTools()) tools.set(name, tool);

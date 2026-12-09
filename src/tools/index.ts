@@ -34,6 +34,12 @@ export interface ToolContext {
    * tests and sessions). Defaults to Math.random.
    */
   rng?: Rng | undefined;
+  /**
+   * True when a bookkeeper model owns state bookkeeping: the loop hides the
+   * ledger tools from the Warden and the persona prompt uses the split
+   * variant. Tools themselves do not behave differently.
+   */
+  splitBookkeeping?: boolean | undefined;
 }
 
 export interface Tool {

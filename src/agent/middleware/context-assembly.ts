@@ -7,8 +7,9 @@
  * the model sees without touching the cycle.
  */
 import type { TurnMiddleware } from "../pipeline.js";
-import { assembleMessages, type ChatMessage } from "../llm.js";
+import { assembleMessages, MAX_UNSUMMARIZED_TURNS, type ChatMessage } from "../llm.js";
 import { retrieveMemories, unsummarizedTurns } from "../memory.js";
+import { SYSTEM_PROMPT, SYSTEM_PROMPT_SPLIT } from "../prompt.js";
 import { loadScenario, scenarioBlock } from "../../content/scenario.js";
 import { characterStatusParts } from "../../cli/status.js";
 import type { CampaignState } from "../../store/state.js";
@@ -92,6 +93,8 @@ export function contextAssembly(
         scenarioText,
         memories,
         ctx.input,
+        MAX_UNSUMMARIZED_TURNS,
+        ctx.splitBookkeeping ? SYSTEM_PROMPT_SPLIT : SYSTEM_PROMPT,
       );
       ctx.messages = messages;
     },

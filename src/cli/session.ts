@@ -9,13 +9,15 @@ import { newState } from "../store/state.js";
 import { CampaignNotFoundError } from "../store/errors.js";
 import type { CampaignStore } from "../store/campaign-store.js";
 import { nextCampaignName, pickCampaign } from "./campaign-picker.js";
-import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
+import { HttpLlm, MockLlm, resolveBookkeeperConfig, resolveConfig, type Llm } from "../agent/llm.js";
 import { resolveEmbedder, type Embedder } from "../agent/embeddings.js";
 
 export interface SessionOptions {
   campaign?: string | undefined;
   scenario?: string | undefined;
   mockScript?: string | undefined;
+  /** Scripted bookkeeper replies for offline split-mode runs (--mock only). */
+  mockBookkeeperScript?: string | undefined;
   resume?: boolean | undefined;
 }
 
@@ -24,6 +26,14 @@ export interface BootstrappedSession {
   embedder: Embedder | null;
   state: CampaignState;
   llm: Llm;
+  /**
+   * The bookkeeper model, when one is configured (or scripted for --mock).
+   * Non-null is what turns the split on: surfaces pass it to the pipeline
+   * and flag the turn context accordingly. Null = unified mode.
+   */
+  bookkeeper: Llm | null;
+  /** The resolved bookkeeper model name, for the startup notice. */
+  bookkeeperModel: string | null;
   /** Startup messages the surface should show the player. */
   notices: string[];
 }
@@ -75,5 +85,25 @@ export async function bootstrapSession(opts: SessionOptions, store: CampaignStor
   const embedder = opts.mockScript ? null : resolveEmbedder();
   if (embedder) notices.push(`fact recall: semantic, via ${embedder.model}`);
 
-  return { state, llm, embedder, notices };
+  // The bookkeeper split is opt-in: a second model configured for it, or a
+  // scripted one for --mock runs. Without either, the session stays unified.
+  let bookkeeper: Llm | null = null;
+  let bookkeeperModel: string | null = null;
+  if (opts.mockScript) {
+    if (opts.mockBookkeeperScript) {
+      bookkeeper = new MockLlm(JSON.parse(opts.mockBookkeeperScript));
+      bookkeeperModel = "scripted mock";
+    }
+  } else {
+    const cfg = resolveBookkeeperConfig();
+    if (cfg) {
+      bookkeeper = new HttpLlm(cfg);
+      bookkeeperModel = cfg.model;
+    }
+  }
+  if (bookkeeper) {
+    notices.push(`bookkeeper split active (${bookkeeperModel}) — a second model keeps the campaign ledger`);
+  }
+
+  return { state, llm, embedder, bookkeeper, bookkeeperModel, notices };
 }

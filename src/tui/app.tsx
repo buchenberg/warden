@@ -114,7 +114,7 @@ export async function startTui(opts: {
     return startRepl(opts);
   }
   const store: CampaignStore = resolveStore();
-  const { state, llm, notices } = await bootstrapSession(opts, store);
+  const { state, llm, bookkeeper, notices } = await bootstrapSession(opts, store);
   const tools = buildTools();
 
   const initial: Entry[] = [
@@ -158,7 +158,13 @@ export async function startTui(opts: {
     }
     push({ kind: "player", text: input });
     try {
-      await runTurn(llm, tools, { state, events: opts.events }, input, defaultPipeline(llm, { store }));
+      await runTurn(
+        llm,
+        tools,
+        { state, events: opts.events, splitBookkeeping: !!bookkeeper },
+        input,
+        defaultPipeline(llm, { store, ...(bookkeeper ? { bookkeeper: { llm: bookkeeper, tools } } : {}) }),
+      );
     } catch (err) {
       push({ kind: "system", text: `error: ${(err as Error).message}` });
     }

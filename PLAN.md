@@ -108,6 +108,29 @@ network error, or 5xx fails the whole turn (gap 3). A reply cut by finish_reason
 no tool calls is continued up to 2 times. `MockLlm` replays scripted replies for `--mock` and
 throws when they run out.
 
+### The bookkeeper split (opt-in)
+
+Configuring a second model (`bookkeeper.model` in the config file, or `WARDEN_BOOKKEEPER_MODEL`)
+splits the workload: the Warden keeps narrative and mechanical tools (dice, checks, combat,
+`query_entity`, `set_character`, `register_entity`), while a cheap structured model owns the
+ledger — `update_entity` and `add_memory` — plus scene location/time. After each turn's
+narration the bookkeeper middleware (`src/agent/middleware/bookkeeper.ts`, runs before the
+transcript recorder and persister) reads the finished turn and emits tool calls through the same
+dispatcher and validation, so no new write path exists; its calls land in the turn's recorded
+tool log. Its reply is a JSON object (`response_format: json_schema` where the provider supports
+it, prompt-only JSON otherwise, one retry on a bad shape); a failed extraction is a no-op that
+never fails the turn — the state is merely stale until the next turn's excerpt reconciles it.
+
+The no-invented-numbers invariant extends to the new writer: damage (negative `hp_delta`) is
+applied only in amounts the turn's own `roll_dice` results produced (`rolledTotals` reads the
+turn tool log; combat damage is applied by `attack` and never re-applies). Healing needs no
+roll. Off-policy calls (wrong tool, unmatched damage, over the 12-call cap) are dropped, not
+retried. In split mode `update_entity`/`add_memory` are hidden from the Warden — a call anyway
+is refused with the reason — and the persona prompt uses the split variant
+(`SYSTEM_PROMPT_SPLIT`): narrate plainly, the record files it. Without a bookkeeper configured,
+nothing changes: unified mode is byte-identical behavior. `--mock-bookkeeper` scripts the
+bookkeeper for offline runs.
+
 ### Context assembly and memory tiers
 
 Message order (`src/agent/llm.ts` `assembleMessages`, built by
@@ -162,6 +185,7 @@ campaign's memory index, tagged with the model that made them, and are filled in
 | `set_character(name, class, abilities?, level?, hpMax?, ac?)` | Create or replace the PC; abilities default to the standard array; engine derives HP, AC, proficiency |
 | `query_entity(name)` | Read the PC or a tracked entity before describing it |
 | `update_entity(name, hp_delta?, add_items?, remove_items?, gold_delta?, add_conditions?, remove_conditions?, set_notes?, create?)` | The validated, all-or-nothing mutation path for the character sheet and tracked entities outside combat |
+| `register_entity(name, create, set_notes?)` | Create-only registration (split mode's DM tool); delegates to `update_entity` under an allowlist and refuses existing names |
 | `add_memory(fact, importance, key?)` | Durable fact, importance 1–5; `key` updates an existing fact |
 | `rules_lookup(query)` | Substring search over the five SRD packs, cut to 6 results, no ranking |
 | `advance_act()` | Next scenario act; on the final act, errors with the list of endings |
@@ -317,7 +341,10 @@ fixed in the table rather than deleting or renumbering it.
 Beyond the original plan: open5e ingestion and the srd-5e skill; auto-continue of cut replies;
 the middleware pipeline; the SQLite store; the resume picker; the typed event bus; typed load
 errors and the `ToolError` contract; stable combatant ids; the combat audit trail; the engine
-purity pass; then the web gateway, browser client, and Docker image. The SQLite store
+purity pass; then the web gateway, browser client, and Docker image; and the bookkeeper split —
+a second, cheap structured model owning state bookkeeping (`update_entity`, `add_memory`, scene)
+after each turn, damage roll-authorized, with a create-only `register_entity` for the Warden's
+mid-turn combat needs. The SQLite store
 (744c06c) landed after Milestone 5 (a94ab82), in this later work. The original per-step
 acceptance criteria are in the plan as first committed (675f005).
 

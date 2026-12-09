@@ -136,6 +136,7 @@ optional; anything left out keeps its default:
 | `savesDir` | non-empty string | where campaigns save (a leading `~` expands to your home) |
 | `scenariosDir` | non-empty string | where scenario YAML lives (`~` expanded) |
 | `contentDir` | non-empty string | where the SRD packs live (`~` expanded) |
+| `bookkeeper` | object | the state-bookkeeping split — see below; setting `model` turns it on |
 | `debug` | boolean | trace the turn cycle to stderr |
 | `host` | non-empty string | web surface bind address |
 | `port` | integer 1–65535 | web surface port |
@@ -167,6 +168,36 @@ whichever model you loaded:
 { "provider": "lmstudio", "model": "liquid/lfm2.5-1.2b" }
 ```
 
+### The bookkeeper split (optional)
+
+Mixing narration and bookkeeping in one context is where DM models drift.
+When a second, cheap model is configured, warden splits the workload: the
+Warden keeps the narrative and mechanical tools (dice, checks, combat,
+`query_entity`, `set_character`, `register_entity`) and narrates outcomes
+plainly, while the bookkeeper — a structured-output call — owns the ledger:
+HP changes, inventory, NPC disposition, durable facts, scene location.
+After each turn it reads the finished narration and applies its extraction
+through the same validated tool path the Warden uses. Damage is applied
+only in amounts that turn's dice actually rolled, so no number is ever
+invented; a failed extraction skips that turn's bookkeeping without
+breaking the turn.
+
+```json
+{
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "bookkeeper": { "model": "qwen/qwen3.7-flash" }
+}
+```
+
+The section accepts `model`, `baseUrl`, `apiKeyEnv`, and `timeoutMs`;
+`baseUrl` and the API key default to the main model's, and the timeout
+defaults to 30 s (the bookkeeper runs after the narration, holding the
+commit open). Environment overrides: `WARDEN_BOOKKEEPER_MODEL`,
+`WARDEN_BOOKKEEPER_API_BASE`, `WARDEN_BOOKKEEPER_TIMEOUT_MS`. Without a
+bookkeeper model, warden behaves exactly as before — the Warden does its
+own bookkeeping through tools.
+
 ### Offline / scripted runs
 
 `--mock` takes a JSON array of scripted replies and never touches the
@@ -181,7 +212,9 @@ pnpm start --mock '[
 ```
 
 Scripted runs still use the real engine, tools, and save files — set
-`WARDEN_SAVES_DIR` to keep them away from real campaigns.
+`WARDEN_SAVES_DIR` to keep them away from real campaigns. To exercise the
+bookkeeper split offline, `--mock-bookkeeper '<json>'` scripts the second
+model the same way.
 
 ### Web UI
 

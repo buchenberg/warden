@@ -3,7 +3,7 @@
  * similar providers). Tool calling is the core of the harness.
  */
 import { SYSTEM_PROMPT } from "./prompt.js";
-import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName } from "../config.js";
+import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName, type BookkeeperConfig } from "../config.js";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -14,7 +14,14 @@ export interface ChatMessage {
 
 export interface Llm {
   /** One API call: may return content, tool calls, or both. */
-  chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply>;
+  chat(messages: ChatMessage[], tools: ToolSchema[], options?: ChatOptions): Promise<LlmReply>;
+}
+
+/** Per-request options. `responseFormat` is forwarded as the OpenAI-compatible
+ * `response_format` body field — the structured-output contract the cheap
+ * bookkeeper model replies against. */
+export interface ChatOptions {
+  responseFormat?: Record<string, unknown> | undefined;
 }
 
 export interface ToolSchema {
@@ -161,6 +168,35 @@ export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
   return cfg;
 }
 
+/**
+ * The bookkeeper runs once per turn at finalize, holding the commit open.
+ * Its timeout is therefore shorter than the Warden's by default: a slow
+ * cheap model should skip a turn's bookkeeping, not stall durability.
+ */
+const DEFAULT_BOOKKEEPER_TIMEOUT_MS = 30_000;
+
+/**
+ * Resolve the bookkeeper model's config, or null when none is configured
+ * (the unified mode — the Warden keeps every tool and no extraction runs).
+ * Precedence mirrors the main config: environment, then the file's
+ * `bookkeeper` section; baseUrl and the API key fall back to the main
+ * model's, so a single `model` is enough to turn the split on.
+ */
+export function resolveBookkeeperConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig | null {
+  const section: BookkeeperConfig | undefined = loadUserConfig(env).bookkeeper;
+  const model = env.WARDEN_BOOKKEEPER_MODEL || section?.model;
+  if (!model) return null;
+  const main = resolveConfig(env);
+  const baseUrl = env.WARDEN_BOOKKEEPER_API_BASE || section?.baseUrl || main.baseUrl;
+  const apiKey = section?.apiKeyEnv ? (env[section.apiKeyEnv] || "") : main.apiKey;
+  const cfg: LlmConfig = { apiKey, baseUrl, model };
+  const timeoutMs = env.WARDEN_BOOKKEEPER_TIMEOUT_MS
+    ? Number(env.WARDEN_BOOKKEEPER_TIMEOUT_MS)
+    : section?.timeoutMs ?? DEFAULT_BOOKKEEPER_TIMEOUT_MS;
+  if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
+  return cfg;
+}
+
 /** Real client against an OpenAI-compatible /chat/completions endpoint. */
 export class HttpLlm implements Llm {
   constructor(private cfg: LlmConfig) {}
@@ -169,6 +205,7 @@ export class HttpLlm implements Llm {
   private async rawChat(
     messages: ChatMessage[],
     tools: ToolSchema[],
+    responseFormat?: Record<string, unknown>,
   ): Promise<{ content: string | null; toolCalls: NonNullable<LlmReply["toolCalls"]>; finishReason: string | null }> {
     const timeoutMs = this.cfg.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const backoffMs = this.cfg.backoffMs ?? DEFAULT_BACKOFF_MS;
@@ -187,6 +224,7 @@ export class HttpLlm implements Llm {
             type: "function",
             function: { name: t.name, description: t.description, parameters: t.parameters },
           })),
+          ...(responseFormat ? { response_format: responseFormat } : {}),
         }),
         // A hung provider fails the turn after the timeout instead of
         // blocking the session forever.
@@ -225,8 +263,8 @@ export class HttpLlm implements Llm {
     }
   }
 
-  async chat(messages: ChatMessage[], tools: ToolSchema[]): Promise<LlmReply> {
-    let reply = await this.rawChat(messages, tools);
+  async chat(messages: ChatMessage[], tools: ToolSchema[], options?: ChatOptions): Promise<LlmReply> {
+    let reply = await this.rawChat(messages, tools, options?.responseFormat);
     // finish_reason "length" means the provider's output-token cap cut the
     // reply mid-word (common on free-tier endpoints with low caps). Ask the
     // model to continue from the cut and stitch the pieces together.
@@ -259,7 +297,7 @@ export class MockLlm implements Llm {
   private i = 0;
   constructor(private script: LlmReply[]) {}
 
-  async chat(_messages: ChatMessage[], _tools: ToolSchema[]): Promise<LlmReply> {
+  async chat(_messages: ChatMessage[], _tools: ToolSchema[], _options?: ChatOptions): Promise<LlmReply> {
     const reply = this.script[this.i];
     if (!reply) throw new Error(`MockLlm script exhausted after ${this.i} replies`);
     this.i++;
@@ -294,8 +332,9 @@ export function assembleMessages(
   memories: string[],
   playerInput: string,
   maxTurns = MAX_UNSUMMARIZED_TURNS,
+  systemPrompt: string = SYSTEM_PROMPT,
 ): ChatMessage[] {
-  const messages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }];
+  const messages: ChatMessage[] = [{ role: "system", content: systemPrompt }];
   if (scenarioBlock.trim()) {
     messages.push({ role: "system", content: `Campaign script (steer the story toward the current act's goal):\n${scenarioBlock}` });
   }

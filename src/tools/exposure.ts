@@ -45,13 +45,40 @@ export const EXPOSURE_RULES: readonly ExposureRule[] = [
   },
 ];
 
-/** Why `name` is not loaded in this state, or null when it is loaded (or does not exist). */
-export function unavailableReason(state: CampaignState, name: string): string | null {
+/**
+ * Split-mode tool ownership. When a bookkeeper model is configured, these
+ * ledger tools are hidden from the Warden (the bookkeeper emits them after
+ * the turn), and register_entity — the one ledger-adjacent tool combat
+ * needs mid-turn — takes update_entity's place in the Warden's hands.
+ */
+export const BOOKKEEPER_TOOLS = ["update_entity", "add_memory"] as const;
+
+/**
+ * Why `name` is not loaded in this state, or null when it is loaded (or does not exist).
+ * In split mode the ledger tools are the bookkeeper's alone; in unified mode
+ * register_entity is redundant (update_entity covers it).
+ */
+export function unavailableReason(
+  state: CampaignState,
+  name: string,
+  splitBookkeeping = false,
+): string | null {
+  if (splitBookkeeping && (BOOKKEEPER_TOOLS as readonly string[]).includes(name)) {
+    return "in split mode the bookkeeper applies it after the turn — narrate the change plainly instead";
+  }
+  if (!splitBookkeeping && name === "register_entity") {
+    return "it loads only when a bookkeeper model is configured; update_entity covers it otherwise";
+  }
   const rule = EXPOSURE_RULES.find((r) => r.tool === name);
   return rule && rule.hidden(state) ? `it loads ${rule.loadsWhen}` : null;
 }
 
 /** The tools the model may see and call in this state, in catalog order. */
-export function visibleTools(tools: Map<string, Tool>, state: CampaignState): Map<string, Tool> {
-  return new Map([...tools].filter(([name]) => unavailableReason(state, name) === null));
+export function visibleTools(
+  tools: Map<string, Tool>,
+  state: CampaignState,
+  opts: { splitBookkeeping?: boolean | undefined } = {},
+): Map<string, Tool> {
+  const split = opts.splitBookkeeping ?? false;
+  return new Map([...tools].filter(([name]) => unavailableReason(state, name, split) === null));
 }

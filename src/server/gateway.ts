@@ -133,6 +133,9 @@ export async function startWebServer(
 
   /** Bootstrapped session state held by the closure after open. */
   let boot: Awaited<ReturnType<typeof bootstrapSession>> | null = null;
+  /** One tool catalog for the session: the loop dispatches it and, when the
+   * split is active, the bookkeeper middleware emits against it too. */
+  const tools = buildTools();
   /** Startup notices from the last open, consumed by the next snapshot. */
   let pendingNotices: string[] = [];
 
@@ -194,10 +197,14 @@ export async function startWebServer(
     // only differs in where input comes from and where events go.
     await runTurn(
       boot.llm,
-      buildTools(),
-      { state: boot.state, events: session.bus },
+      tools,
+      { state: boot.state, events: session.bus, splitBookkeeping: !!boot.bookkeeper },
       input,
-      defaultPipeline(boot.llm, { store, embedder: boot.embedder }),
+      defaultPipeline(boot.llm, {
+        store,
+        embedder: boot.embedder,
+        ...(boot.bookkeeper ? { bookkeeper: { llm: boot.bookkeeper, tools } } : {}),
+      }),
     );
     send(socket, sessionSnapshot());
   }

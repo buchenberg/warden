@@ -50,6 +50,7 @@ export async function runTurn(
     toolLog: [],
     narration: "",
     rounds: 0,
+    splitBookkeeping: ctx.splitBookkeeping,
     events: ctx.events,
   };
 
@@ -60,8 +61,9 @@ export async function runTurn(
     turn.rounds = round + 1;
     // Lazy loading: the schema is rebuilt every round from the phase of
     // play, so a tool that an earlier call made usable (begin_combat, say)
-    // is there for the very next round of this turn.
-    const visible = visibleTools(turn.tools, turn.state);
+    // is there for the very next round of this turn. In split mode the
+    // ledger tools are hidden from the Warden (the bookkeeper owns them).
+    const visible = visibleTools(turn.tools, turn.state, { splitBookkeeping: turn.splitBookkeeping });
     const schema = [...visible.values()].map((t) => t.spec);
     const reply = await llm.chat(turn.messages, schema);
     if (reply.toolCalls.length === 0) {
@@ -86,10 +88,10 @@ export async function runTurn(
       // reason, judged against the live state; anything loaded dispatches
       // against the full catalog, so a call made usable earlier in this same
       // reply still runs.
-      const why = unavailableReason(turn.state, call.name);
+      const why = unavailableReason(turn.state, call.name, turn.splitBookkeeping);
       const dispatched =
         why === null
-          ? await dispatchTool(tools, call, ctx, visibleTools(turn.tools, turn.state))
+          ? await dispatchTool(tools, call, ctx, visibleTools(turn.tools, turn.state, { splitBookkeeping: turn.splitBookkeeping }))
           : { ok: false, json: { error: `${call.name} is not available now: ${why}`, code: "unavailable" } };
       const record = { name: call.name, args: call.args, result: JSON.stringify(dispatched.json) };
       turn.toolLog.push(record);

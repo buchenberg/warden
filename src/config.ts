@@ -35,6 +35,22 @@ export interface WardenConfig {
   debug?: boolean | undefined;
   host?: string | undefined;
   port?: number | undefined;
+  /**
+   * The bookkeeper split: a second, cheap model that owns state bookkeeping
+   * (HP after rolls, inventory, NPC disposition, durable facts) so the
+   * Warden's context carries only narrative and mechanical calls. Setting
+   * a model here turns the split on; leaving it out keeps the unified mode.
+   */
+  bookkeeper?: BookkeeperConfig | undefined;
+}
+
+/** The `bookkeeper` section of the config file. All fields are optional. */
+export interface BookkeeperConfig {
+  model?: string | undefined;
+  baseUrl?: string | undefined;
+  /** Environment variable holding the API key; defaults to the main model's key. */
+  apiKeyEnv?: string | undefined;
+  timeoutMs?: number | undefined;
 }
 
 /** A config file exists but cannot be used; the message names the file and why. */
@@ -62,6 +78,7 @@ const KNOWN_KEYS = [
   "debug",
   "host",
   "port",
+  "bookkeeper",
 ] as const;
 
 /** Fields that would smuggle a credential into the file; always rejected. */
@@ -187,6 +204,41 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
       case "host": {
         if (!nonEmptyString(value)) fail(file, key, "a non-empty string");
         cfg[key] = value;
+        break;
+      }
+      case "bookkeeper": {
+        if (typeof value !== "object" || value === null || Array.isArray(value)) {
+          fail(file, key, "an object with model, baseUrl, apiKeyEnv, timeoutMs");
+        }
+        const section: BookkeeperConfig = {};
+        for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+          if ((KEY_FIELDS as readonly string[]).includes(k)) {
+            throw new ConfigError(
+              `${file}: 'bookkeeper.${k}' must not be set in the config file — API keys come from the environment`,
+            );
+          }
+          switch (k) {
+            case "model":
+            case "baseUrl":
+            case "apiKeyEnv": {
+              if (!nonEmptyString(v)) fail(file, `bookkeeper.${k}`, "a non-empty string");
+              section[k] = v;
+              break;
+            }
+            case "timeoutMs": {
+              if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) {
+                fail(file, "bookkeeper.timeoutMs", "a positive finite number");
+              }
+              section.timeoutMs = v;
+              break;
+            }
+            default:
+              throw new ConfigError(
+                `${file}: unknown config key 'bookkeeper.${k}' — allowed keys: model, baseUrl, apiKeyEnv, timeoutMs`,
+              );
+          }
+        }
+        cfg.bookkeeper = section;
         break;
       }
     }

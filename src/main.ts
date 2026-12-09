@@ -14,6 +14,8 @@ const opts: SessionOptions = {
   campaign: flag("--campaign"),
   scenario: flag("--scenario"),
   mockScript: flag("--mock"),
+  // Scripted bookkeeper replies, so offline --mock runs can exercise the split.
+  mockBookkeeperScript: flag("--mock") ? flag("--mock-bookkeeper") : undefined,
   resume: args.includes("--resume"),
 };
 

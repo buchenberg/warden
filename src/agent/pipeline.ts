@@ -42,6 +42,13 @@ export interface TurnContext {
    * misreports when the recorder has not run.
    */
   turnNumber?: number | undefined;
+  /**
+   * True when a bookkeeper model owns state bookkeeping: the ledger tools are
+   * hidden from the Warden and the persona prompt uses the split variant.
+   * Copied from ToolContext by the loop; read by context assembly and the
+   * bookkeeper middleware.
+   */
+  splitBookkeeping?: boolean | undefined;
   /** The session's event bus, when one is attached; middleware emits here. */
   events?: EventBus | undefined;
 }
