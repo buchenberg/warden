@@ -52,10 +52,13 @@ pnpm start --scenario hollow-bounty   # attach a scripted one-shot
 pnpm start --mock '<json>'      # scripted LLM for offline runs (see below)
 ```
 
-Campaigns save to `saves/` as SQLite — one `.db` file per campaign, committed
-in real time (each turn is durable the moment the Warden finishes speaking).
-Corrupt or unreadable saves abort instead of being overwritten; only a
-missing save starts a fresh campaign. The same database carries the campaign's
+Campaigns save in real time (each turn is durable the moment the Warden
+finishes speaking). By default that is `saves/` as SQLite — one `.db` file per
+campaign, nothing to install. Set `DATABASE_URL` and every campaign lives in
+a shared PostgreSQL database instead (the cloud deployment does), with the
+same guarantees behind the same `CampaignStore` interface. Corrupt or
+unreadable saves abort instead of being overwritten; only a
+missing save starts a fresh campaign. The store also carries each campaign's
 memory index (full-text search and fact vectors, see *Fact recall*).
 
 REPL commands: `/save`, `/load <name>`, `/facts` (durable memories),
@@ -82,7 +85,7 @@ the one below it, and a turn never breaks on recall:
 
 | route | how | needs | seven paraphrased questions |
 |---|---|---|---|
-| words (FTS5) | SQLite full-text search over the facts, porter-stemmed, BM25-ranked: one shared word is enough | the campaign database — nothing to install | 5/7 |
+| words | full-text search over the facts, stemmed and relevance-ranked (FTS5 on SQLite, tsvector on Postgres): one shared word is enough | the campaign database — nothing to install | 5/7 |
 | meaning | the three nearest facts by cosine similarity, ≥ 0.2 | an embedding model | 6/7 |
 | ~~two shared words~~ | the original rule, only when there is no index at all | — | 0/7 |
 
@@ -249,8 +252,9 @@ opens, turns serialize within a campaign, and idle sessions (30 min) are
 evicted and reload from the store on reopen — every turn is already
 durable. Set `WARDEN_ACCESS_TOKEN` to require a table token before any
 socket is admitted (the browser prompts for it; unset means open access,
-which is only sensible on localhost). `GET /healthz` reports 200 when the
-saves dir is writable, 503 otherwise — that is the container probe. The
+which is only sensible on localhost). `GET /healthz` reports what the store's
+probe says — a writable saves dir for SQLite, a reachable server (schema
+included) for Postgres — 200 or 503; that is the container probe. The
 wire contract lives in `src/server/protocol.ts`; the gateway is just
 another frontend over the engine (`src/server/gateway.ts`).
 
@@ -262,9 +266,10 @@ export DEEPSEEK_API_KEY=... OPENROUTER_API_KEY=...
 docker compose up --build          # http://localhost:3000
 ```
 
-Builds the image (node:24-slim, non-root, runs the same `tsx` entrypoint),
-maps port 3000, and keeps campaigns on a named `warden-data` volume
-(`/data/saves` inside the container). The cloud config template
+Builds the image (node:24-slim, non-root, runs the same `tsx` entrypoint) and
+maps port 3000. Without `DATABASE_URL` the container keeps campaigns on a
+named `warden-data` volume (`/data/saves`); point `DATABASE_URL` at a
+PostgreSQL server (with the pgvector extension) and it uses that instead. The cloud config template
 (`config/config.cloud.json`, baked into the image) names the models —
 deepseek-flash as the Warden, qwen/qwen3.7-flash as the bookkeeper,
 qwen/qwen3-embedding-8b via OpenRouter for semantic recall — with every
@@ -275,32 +280,38 @@ config file and point `WARDEN_CONFIG` at it.
 ### Deploying to Azure
 
 `scripts/deploy-azure.sh` provisions everything in one idempotent pass —
-resource group, ACR (with a cloud build of the image), a storage account
-with a `warden-saves` file share registered as managed environment
-storage, and the Container App itself via `scripts/azure/containerapp.arm.json`
-(one replica, WebSocket ingress, `/healthz` liveness and readiness, the
-share mounted at `/data`, all secrets as ARM parameters). First run:
+resource group, ACR (with a cloud build of the image), an Azure Database
+for PostgreSQL Flexible Server (Burstable B1ms) with the `warden` database
+and pgvector enabled, and the Container App itself via
+`scripts/azure/containerapp.arm.json` (one replica, WebSocket ingress,
+`/healthz` liveness and readiness, `DATABASE_URL` as a secret). Campaigns,
+turns and the memory index (tsvector + pgvector) all live in Postgres, so
+the app needs no mounted disk. First run:
 
 ```bash
 export DEEPSEEK_API_KEY=... OPENROUTER_API_KEY=...
+export WARDEN_PG_PASSWORD=...        # your choice; min 8 chars, 3 of upper/lower/digit/special
 export WARDEN_ACCESS_TOKEN=$(openssl rand -hex 16)
 bash scripts/deploy-azure.sh
 ```
 
 The script prints the app URL and the access token; keep the token —
 the WebSocket endpoint rejects connections without it (close code 4401).
-On re-runs pin the resource names the first run created, or the SHA-derived
-defaults will provision duplicates:
+The PG password is needed on every re-run (the server is only created
+once; the password is never retrievable from Azure). On re-runs pin the
+resource names the first run created, or the SHA-derived defaults will
+provision duplicates:
 
 ```bash
-export AZURE_ACR=wardenacr... AZURE_STG=stwarden...
+export AZURE_ACR=wardenacr... AZURE_PG=warden-pg-...
 ```
 
 CI/CD: pushes to `main` redeploy via
 [.github/workflows/deploy-azure.yml](.github/workflows/deploy-azure.yml).
-It needs four repo secrets — `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`,
-`WARDEN_ACCESS_TOKEN`, and a service principal in `AZURE_CREDENTIALS`,
-created once with Contributor rights on the resource group:
+It needs five repo secrets — `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`,
+`WARDEN_ACCESS_TOKEN`, `WARDEN_PG_PASSWORD`, and a service principal in
+`AZURE_CREDENTIALS`, created once with Contributor rights on the
+resource group:
 
 ```bash
 az ad sp create-for-rbac --name warden-deploy \

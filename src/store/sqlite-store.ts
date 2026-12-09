@@ -8,11 +8,11 @@
  * turn's narration, rolls, snapshot and memory rows commit atomically.
  */
 import { existsSync, mkdirSync } from "node:fs";
-import { readdir, stat } from "node:fs/promises";
+import { access, constants as fsConstants, mkdir, readdir, stat } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 import { migrate, type CampaignState } from "./state.js";
-import type { CampaignStore } from "./campaign-store.js";
+import type { CampaignStore, FactRecall } from "./campaign-store.js";
 import { CampaignCorruptError, CampaignNotFoundError, CampaignVersionError } from "./errors.js";
 import { MEMORY_SCHEMA, MemoryIndex } from "./memory-index.js";
 import { saveDir } from "./paths.js";
@@ -177,7 +177,22 @@ export class SqliteStore implements CampaignStore {
     });
   }
 
-  memoryIndex(state: Pick<CampaignState, "campaignName">): MemoryIndex {
+  memoryIndex(state: Pick<CampaignState, "campaignName">): FactRecall {
     return new MemoryIndex(this.open(state.campaignName));
+  }
+
+  /**
+   * The saves dir must exist and be writable — the healthz the container
+   * probes reports this.
+   */
+  async probe(): Promise<{ ok: true; detail: string } | { ok: false; error: string }> {
+    const dir = saveDir();
+    try {
+      if (!existsSync(dir)) await mkdir(dir, { recursive: true });
+      await access(dir, fsConstants.W_OK);
+      return { ok: true, detail: dir };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
   }
 }

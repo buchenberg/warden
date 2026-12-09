@@ -10,6 +10,7 @@
  * vectors for meaning, FTS for the words a player actually typed.
  */
 import { DatabaseSync } from "node:sqlite";
+import type { FactRecall } from "./campaign-store.js";
 import type { Memory } from "./state.js";
 
 /**
@@ -49,7 +50,7 @@ export interface FactHit {
   score: number;
 }
 
-export class MemoryIndex {
+export class MemoryIndex implements FactRecall {
   constructor(private readonly db: DatabaseSync) {}
 
   /**
@@ -79,7 +80,7 @@ export class MemoryIndex {
    * parentheses and operators, and a player's punctuation must never become a
    * query. An empty term list matches nothing.
    */
-  search(terms: readonly string[], limit: number): FactHit[] {
+  async search(terms: readonly string[], limit: number): Promise<FactHit[]> {
     const words = terms.filter((t) => /^[\p{L}\p{N}]+$/u.test(t));
     if (!words.length) return [];
     const match = words.map((t) => `"${t}"`).join(" OR ");
@@ -93,7 +94,7 @@ export class MemoryIndex {
   }
 
   /** The vectors a given model produced, as float32 views over the stored BLOBs. */
-  vectors(model: string): { id: string; vector: Float32Array }[] {
+  async vectors(model: string): Promise<{ id: string; vector: Float32Array }[]> {
     const rows = this.db
       .prepare("SELECT id, embedding FROM memories WHERE embedding_model = ? AND embedding IS NOT NULL")
       .all(model) as { id: string; embedding: Uint8Array }[];
@@ -101,7 +102,7 @@ export class MemoryIndex {
   }
 
   /** Record a fact's vector for a model. A fact not yet synced into the table is left alone. */
-  setVector(id: string, model: string, vector: Float32Array): void {
+  async setVector(id: string, model: string, vector: Float32Array): Promise<void> {
     this.db
       .prepare("UPDATE memories SET embedding_model = ?, embedding = ? WHERE id = ?")
       .run(model, Buffer.from(vector.buffer, vector.byteOffset, vector.byteLength), id);

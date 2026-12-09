@@ -15,15 +15,13 @@
 import crypto from "node:crypto";
 import http from "node:http";
 import path from "node:path";
-import { readFile, access, mkdir } from "node:fs/promises";
-import { constants as fsConstants, existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { EventBus } from "../events/bus.js";
 import { bootstrapSession, type BootstrappedSession, type SessionOptions } from "../cli/session.js";
 import { buildTools } from "../tools/entities.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
-import { saveDir } from "../store/paths.js";
 import { runTurn } from "../agent/loop.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
 import { statusLine } from "../cli/status.js";
@@ -99,23 +97,17 @@ export async function startWebServer(
   const clients = new Set<WebSocket>();
 
   const server = http.createServer(async (req, res) => {
-    // The container probes this: 200 when the saves dir is usable, 503 when
-    // it is not (bad volume mount, read-only disk). Bounded — a pathological
-    // filesystem (mkdir has been observed to block on procfs) must answer
-    // 503, not hang the probe.
+    // The container probes this: the store's own probe() decides what healthy
+    // means — a writable saves dir for SQLite, a reachable server for
+    // Postgres. Bounded — a pathological backend must answer 503, not hang
+    // the probe.
     if (req.method === "GET" && req.url?.split("?")[0] === "/healthz") {
-      const probe = async (): Promise<{ ok: true; saves: string } | { ok: false; error: string }> => {
-        const dir = saveDir();
-        if (!existsSync(dir)) await mkdir(dir, { recursive: true });
-        await access(dir, fsConstants.W_OK);
-        return { ok: true, saves: dir };
-      };
       const outcome = await Promise.race([
-        probe().catch((err: Error) => ({ ok: false as const, error: err.message })),
-        new Promise<{ ok: false; error: string }>((res) => setTimeout(() => res({ ok: false, error: "saves dir probe timed out" }), 2000)),
+        store.probe().catch((err: Error) => ({ ok: false as const, error: err.message })),
+        new Promise<{ ok: false; error: string }>((res) => setTimeout(() => res({ ok: false, error: "store probe timed out" }), 2000)),
       ]);
       const status = outcome.ok ? 200 : 503;
-      res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(outcome));
+      res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(outcome.ok ? { ok: true, store: outcome.detail } : outcome));
       return;
     }
     const entry = req.url ? STATIC_FILES[req.url.split("?")[0]!] : undefined;

@@ -4,7 +4,7 @@
  */
 import { KEEP_RECENT_TURNS, type Llm } from "./llm.js";
 import { cosine, type Embedder } from "./embeddings.js";
-import type { MemoryIndex } from "../store/memory-index.js";
+import type { FactRecall } from "../store/campaign-store.js";
 import type { CampaignState, Memory, Turn } from "../store/state.js";
 
 /** Summarize once this many new turns fall out of the verbatim window. */
@@ -73,11 +73,11 @@ export interface RecallOptions {
   /** The semantic route; null keeps recall lexical. A failing endpoint degrades to the keyword route. */
   embedder?: Embedder | null;
   /**
-   * The campaign's memory index: FTS5 keyword search, and the place fact
+   * The campaign's memory index: keyword search, and the place fact
    * vectors are kept. Without one, the plain word-overlap rule stands in for
    * keyword search and vectors are computed but not stored.
    */
-  index?: MemoryIndex | null;
+  index?: FactRecall | null;
   limit?: number;
 }
 
@@ -85,7 +85,7 @@ export interface RecallOptions {
  * Pick the durable facts most relevant to what is happening right now.
  *
  * Three routes in, one list out. Importance: the Warden flagged it. Words:
- * with an index, FTS5 ranks the facts that share a (stemmed) word with the
+ * with an index, it ranks the facts that share a (stemmed) word with the
  * input; without one, the old rule asks for two shared words. Meaning: with
  * an embedding model, the closest facts by cosine — the route that makes a
  * paraphrase work, since "who owes me money?" shares one word with
@@ -110,7 +110,7 @@ export async function retrieveMemories(
 
   const lexical = new Map<Memory, number>();
   if (index) {
-    for (const hit of index.search([...words(query)], limit)) {
+    for (const hit of await index.search([...words(query)], limit)) {
       const m = byId.get(hit.id);
       if (m) lexical.set(m, hit.score);
     }
@@ -123,16 +123,16 @@ export async function retrieveMemories(
     try {
       const [queryVector] = await embedder.embed([query]);
       if (index) {
-        const known = new Map(index.vectors(embedder.model).map((v) => [v.id, v.vector]));
+        const known = new Map((await index.vectors(embedder.model)).map((v) => [v.id, v.vector]));
         // Only a vector from this model counts: cosine across models means nothing.
         const stale = memories.filter((m) => !known.has(m.id));
         if (stale.length) {
           const vectors = await embedder.embed(stale.map((m) => m.fact));
-          stale.forEach((m, i) => {
+          for (const [i, m] of stale.entries()) {
             const vector = Float32Array.from(vectors[i]!);
-            index.setVector(m.id, embedder.model, vector);
+            await index.setVector(m.id, embedder.model, vector);
             known.set(m.id, vector);
-          });
+          }
         }
         for (const m of memories) {
           const vector = known.get(m.id);

@@ -105,6 +105,7 @@ describe("turn pipeline", () => {
       save: async () => "unused",
       commitTurn: async () => {},
       memoryIndex: () => { throw new Error("unused"); },
+      probe: async () => ({ ok: true, detail: "unused" }),
     };
     const llm = recordingLlm([{ content: "hi", toolCalls: [] }]);
     await expect(

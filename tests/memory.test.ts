@@ -118,8 +118,8 @@ describe("semantic fact recall", () => {
     ]);
     const embedder = fakeEmbedder({ [HALE]: CLOSE, "who owes me money?": CLOSE });
     expect(await retrieveMemories(state, "who owes me money?", { embedder, index })).toEqual([HALE]);
-    expect(index.vectors("fake").map((v) => v.id)).toEqual(["1", "2", "3"]);
-    expect(Array.from(index.vectors("fake")[0]!.vector).map((x) => +x.toFixed(4))).toEqual([0.7071, 0.7071, 0]);
+    expect((await index.vectors("fake")).map((v) => v.id)).toEqual(["1", "2", "3"]);
+    expect(Array.from((await index.vectors("fake"))[0]!.vector).map((x: number) => +x.toFixed(4))).toEqual([0.7071, 0.7071, 0]);
     // One call for the query, one batch for the facts without a vector...
     expect(embedder.calls.map((c) => c.length)).toEqual([1, 3]);
     await retrieveMemories(state, "who owes me money?", { embedder, index });
@@ -178,12 +178,12 @@ describe("semantic fact recall", () => {
       { fact: HALE, importance: 2 },
       { fact: RAT, importance: 2 },
     ]);
-    index.setVector("1", "some other model", Float32Array.from([1, 0, 0]));
-    index.setVector("2", "some other model", Float32Array.from([0, 1, 0]));
+    await index.setVector("1", "some other model", Float32Array.from([1, 0, 0]));
+    await index.setVector("2", "some other model", Float32Array.from([0, 1, 0]));
     const embedder = fakeEmbedder({ [HALE]: [1, 0, 0], [RAT]: [1, 0, 0], "who owes me money?": [1, 0, 0] });
     await retrieveMemories(state, "who owes me money?", { embedder, index });
-    expect(index.vectors("fake").map((v) => v.id)).toEqual(["1", "2"]);
-    expect(index.vectors("some other model")).toEqual([]);
+    expect((await index.vectors("fake")).map((v) => v.id)).toEqual(["1", "2"]);
+    expect(await index.vectors("some other model")).toEqual([]);
   });
 });
 

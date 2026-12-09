@@ -6,6 +6,7 @@ import path from "node:path";
 import { resetUserConfigCache } from "../src/config.js";
 import { newState, recordTurn } from "../src/store/state.js";
 import { SqliteStore } from "../src/store/sqlite-store.js";
+import { PostgresStore } from "../src/store/postgres-store.js";
 import { resolveStore } from "../src/store/campaign-store.js";
 import { CampaignCorruptError, CampaignNotFoundError, CampaignVersionError } from "../src/store/errors.js";
 import { runTurn } from "../src/agent/loop.js";
@@ -133,28 +134,28 @@ describe("campaign store (one SQLite database per campaign)", () => {
     ];
     await store.commitTurn(state, 1);
     const index = store.memoryIndex(state);
-    expect(index.search(["goblins"], 5).map((h) => h.id)).toEqual(["1"]);
-    index.setVector("1", "m", Float32Array.from([1, 0, 0]));
+    expect((await index.search(["goblins"], 5)).map((h) => h.id)).toEqual(["1"]);
+    await index.setVector("1", "m", Float32Array.from([1, 0, 0]));
 
     // Next turn: one fact edited, one added, one untouched.
     state.memories[1]!.fact = "Kael owes Bren two drinks";
     state.memories.push({ id: "3", fact: "The old tower has no door", importance: 2, turn: 2 });
     recordTurn(state, "I look around.", "The tower looms.", []);
     await store.commitTurn(state, 2);
-    expect(index.search(["two", "drinks"], 5).map((h) => h.id)).toEqual(["2"]); // reindexed under its new words
-    expect(index.search(["tower"], 5).map((h) => h.id)).toEqual(["3"]);
-    expect(index.vectors("m").map((v) => v.id)).toEqual(["1"]); // the untouched fact kept its vector
+    expect((await index.search(["two", "drinks"], 5)).map((h) => h.id)).toEqual(["2"]); // reindexed under its new words
+    expect((await index.search(["tower"], 5)).map((h) => h.id)).toEqual(["3"]);
+    expect((await index.vectors("m")).map((v) => v.id)).toEqual(["1"]); // the untouched fact kept its vector
 
     // An edited fact loses its vector — a vector describes the old text.
-    index.setVector("2", "m", Float32Array.from([0, 1, 0]));
+    await index.setVector("2", "m", Float32Array.from([0, 1, 0]));
     state.memories[1]!.fact = "Kael owes Bren nothing";
     await store.commitTurn(state, 2);
-    expect(index.vectors("m").map((v) => v.id)).toEqual(["1"]);
+    expect((await index.vectors("m")).map((v) => v.id)).toEqual(["1"]);
 
     // A deleted fact leaves the index too.
     state.memories = state.memories.slice(0, 1);
     await store.commitTurn(state, 2);
-    expect(index.search(["two", "drinks", "tower", "goblins"], 5).map((h) => h.id)).toEqual(["1"]);
+    expect((await index.search(["two", "drinks", "tower", "goblins"], 5)).map((h) => h.id)).toEqual(["1"]);
   });
 
   it("the snapshot carries no vectors — they belong to the index, not the save", async () => {
@@ -162,11 +163,11 @@ describe("campaign store (one SQLite database per campaign)", () => {
     const state = playedState();
     state.memories = [{ id: "1", fact: "the goblins serve the Red Wraith", importance: 5, turn: 1 }];
     await store.save(state);
-    store.memoryIndex(state).setVector("1", "m", Float32Array.from([0.5, 0.5]));
+    await store.memoryIndex(state).setVector("1", "m", Float32Array.from([0.5, 0.5]));
     await store.commitTurn(state, 1);
     const loaded = await new SqliteStore().load("test-campaign");
     expect(JSON.stringify(loaded.memories)).not.toContain("embedding");
-    expect(store.memoryIndex(state).vectors("m")).toHaveLength(1);
+    expect(await store.memoryIndex(state).vectors("m")).toHaveLength(1);
   });
 });
 
@@ -197,13 +198,17 @@ describe("real-time persistence through the pipeline", () => {
     state.character = playedState().character;
     await runTurn(llm, buildTools(), { state }, "Remember this.", defaultPipeline(llm, { store }));
     const index = store.memoryIndex(state);
-    expect(index.search(["hale"], 5).map((h) => h.fact)).toEqual(["Magistrate Hale owes Kael ten gold"]);
+    expect((await index.search(["hale"], 5)).map((h) => h.fact)).toEqual(["Magistrate Hale owes Kael ten gold"]);
   });
 });
 
 describe("resolveStore", () => {
-  it("is the SQLite store — the one format", () => {
+  it("is the SQLite store by default — zero setup for local play", () => {
     expect(resolveStore()).toBeInstanceOf(SqliteStore);
+  });
+
+  it("is the Postgres store when DATABASE_URL opts into it", () => {
+    expect(resolveStore({ DATABASE_URL: "postgres://localhost/warden" } as NodeJS.ProcessEnv)).toBeInstanceOf(PostgresStore);
   });
 });
 

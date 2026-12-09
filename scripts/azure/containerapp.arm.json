@@ -10,7 +10,8 @@
     "image": { "type": "string" },
     "deepseekKey": { "type": "securestring" },
     "openrouterKey": { "type": "securestring" },
-    "accessToken": { "type": "securestring" }
+    "accessToken": { "type": "securestring" },
+    "databaseUrl": { "type": "securestring" }
   },
   "resources": [
     {
@@ -31,6 +32,7 @@
             { "name": "deepseek-key", "value": "[parameters('deepseekKey')]" },
             { "name": "openrouter-key", "value": "[parameters('openrouterKey')]" },
             { "name": "access-token", "value": "[parameters('accessToken')]" },
+            { "name": "database-url", "value": "[parameters('databaseUrl')]" },
             { "name": "acr-password", "value": "[parameters('acrPassword')]" }
           ],
           "registries": [
@@ -50,7 +52,8 @@
               "env": [
                 { "name": "DEEPSEEK_API_KEY", "secretRef": "deepseek-key" },
                 { "name": "OPENROUTER_API_KEY", "secretRef": "openrouter-key" },
-                { "name": "WARDEN_ACCESS_TOKEN", "secretRef": "access-token" }
+                { "name": "WARDEN_ACCESS_TOKEN", "secretRef": "access-token" },
+                { "name": "DATABASE_URL", "secretRef": "database-url" }
               ],
               "probes": [
                 {
@@ -65,17 +68,7 @@
                   "periodSeconds": 30,
                   "timeoutSeconds": 5
                 }
-              ],
-              "volumeMounts": [
-                { "volumeName": "saves", "mountPath": "/data" }
               ]
-            }
-          ],
-          "volumes": [
-            {
-              "name": "saves",
-              "storageType": "AzureFile",
-              "storageName": "warden-saves"
             }
           ],
           "scale": { "minReplicas": 1, "maxReplicas": 1 }
