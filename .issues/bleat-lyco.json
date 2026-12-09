@@ -6,6 +6,14 @@
   "issue_type": "task",
   "created_at": "2026-12-09T19:09:38.258344898Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T19:09:38.258344898Z",
-  "labels": ["infra"]
+  "updated_at": "2026-12-09T20:27:23.643414301Z",
+  "labels": ["infra"],
+  "comments": [
+    {
+      "id": "fe7b3c9f-9c0c-484d-8ac1-d44ac0a7a600",
+      "author": "greg",
+      "text": "Deployed and verified live: https://warden.grayrock-2122eaa0.westus2.azurecontainerapps.io — /healthz 200 (writable /data/saves on the Azure Files share, non-root uid 1000), WS rejected with 4401 without token, accepted with it. Infra: scripts/deploy-azure.sh (idempotent: rg, ACR cloud build, storage+share as managed env storage, app via scripts/azure/containerapp.arm.json — the 2024-03-01 API rejects inline azureFile volume keys, hence the env-storage reference). CI/CD: pushes to main redeploy via .github/workflows/deploy-azure.yml (AZURE_CREDENTIALS SP + model keys + access token as repo secrets, all set). Commit 925f6b3.",
+      "created_at": "2026-12-09T20:27:23.643413697Z"
+    }
+  ]
 }
