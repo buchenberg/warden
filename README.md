@@ -272,6 +272,44 @@ key a `${VAR}` reference resolved from the container environment, so no
 credential is ever baked in. To use different models, mount your own
 config file and point `WARDEN_CONFIG` at it.
 
+### Deploying to Azure
+
+`scripts/deploy-azure.sh` provisions everything in one idempotent pass —
+resource group, ACR (with a cloud build of the image), a storage account
+with a `warden-saves` file share registered as managed environment
+storage, and the Container App itself via `scripts/azure/containerapp.arm.json`
+(one replica, WebSocket ingress, `/healthz` liveness and readiness, the
+share mounted at `/data`, all secrets as ARM parameters). First run:
+
+```bash
+export DEEPSEEK_API_KEY=... OPENROUTER_API_KEY=...
+export WARDEN_ACCESS_TOKEN=$(openssl rand -hex 16)
+bash scripts/deploy-azure.sh
+```
+
+The script prints the app URL and the access token; keep the token —
+the WebSocket endpoint rejects connections without it (close code 4401).
+On re-runs pin the resource names the first run created, or the SHA-derived
+defaults will provision duplicates:
+
+```bash
+export AZURE_ACR=wardenacr... AZURE_STG=stwarden...
+```
+
+CI/CD: pushes to `main` redeploy via
+[.github/workflows/deploy-azure.yml](.github/workflows/deploy-azure.yml).
+It needs four repo secrets — `DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`,
+`WARDEN_ACCESS_TOKEN`, and a service principal in `AZURE_CREDENTIALS`,
+created once with Contributor rights on the resource group:
+
+```bash
+az ad sp create-for-rbac --name warden-deploy \
+  --role Contributor \
+  --scopes $(az group show --name rg-warden --query id -o tsv) \
+  > sp.json            # the file's full JSON is the secret's value
+gh secret set AZURE_CREDENTIALS < sp.json
+```
+
 ## Develop
 
 ```bash

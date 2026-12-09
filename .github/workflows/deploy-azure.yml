@@ -1,0 +1,33 @@
+name: deploy-azure
+
+# Deploys main to Azure Container Apps (bleat-lyco). One replica, WS ingress.
+# Required repo secrets (see README "Deploying to Azure"):
+#   AZURE_CREDENTIALS   service-principal JSON: az ad sp create-for-rbac ...
+#   DEEPSEEK_API_KEY, OPENROUTER_API_KEY, WARDEN_ACCESS_TOKEN
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Deploy
+        run: bash scripts/deploy-azure.sh
+        env:
+          # Pin the resource names created by the first deployment; the
+          # script's SHA-derived defaults would provision duplicates per commit.
+          AZURE_ACR: wardenacrc1edb0
+          AZURE_STG: stwardenc1edb0
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          WARDEN_ACCESS_TOKEN: ${{ secrets.WARDEN_ACCESS_TOKEN }}
