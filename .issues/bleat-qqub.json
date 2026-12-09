@@ -1,12 +1,14 @@
 {
   "id": "bleat-qqub",
   "title": "Deploy readiness: /healthz, non-root image, baked config template",
-  "status": "open",
+  "status": "closed",
   "priority": 2,
   "issue_type": "task",
   "created_at": "2026-12-09T19:09:38.210914220Z",
   "created_by": "greg",
-  "updated_at": "2026-12-09T19:56:04.667934097Z",
+  "updated_at": "2026-12-09T19:56:04.725515396Z",
+  "closed_at": "2026-12-09T19:56:04.725515396Z",
+  "close_reason": "The image is deploy-ready; only Azure infra (bleat-lyco) remains.",
   "labels": ["infra"],
   "comments": [
     {
