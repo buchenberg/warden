@@ -32,7 +32,6 @@ export interface WardenConfig {
   savesDir?: string | undefined;
   scenariosDir?: string | undefined;
   contentDir?: string | undefined;
-  store?: "sqlite" | "json" | undefined;
   debug?: boolean | undefined;
   host?: string | undefined;
   port?: number | undefined;
@@ -60,7 +59,6 @@ const KNOWN_KEYS = [
   "savesDir",
   "scenariosDir",
   "contentDir",
-  "store",
   "debug",
   "host",
   "port",
@@ -153,11 +151,6 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
           );
         }
         cfg.embeddingProvider = value as ProviderName;
-        break;
-      }
-      case "store": {
-        if (value !== "sqlite" && value !== "json") fail(file, key, "'sqlite' or 'json'");
-        cfg.store = value as "sqlite" | "json";
         break;
       }
       case "timeoutMs": {

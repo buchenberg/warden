@@ -1,17 +1,23 @@
 /**
- * Durable-fact recall: the keyword rule against the configured embedding
- * model, on questions phrased the way a player would phrase them — which is
- * rarely the way the fact was written. Scored from what retrieveMemories
- * returns, never from prose. The keyword rule needs two shared words; a
- * paraphrase usually shares none.
+ * Durable-fact recall on questions phrased the way a player would phrase
+ * them — which is rarely the way the fact was written. Three routes, each
+ * measured alone on the same facts, scored from what retrieveMemories
+ * returns, never from prose:
+ *
+ *   word rule   the original rule: importance, or two shared content words
+ *   FTS5        SQLite's full-text search over the facts (porter stemmer)
+ *   semantic    an embedding model's nearest facts, on top of the FTS index
  *
  *   pnpm exec tsx experiments/recall.ts
  *
- * Needs an embedding model configured (embeddingProvider + embeddingModel, or
- * WARDEN_EMBEDDING_*); with none, only the keyword column runs.
+ * The first two need nothing but the campaign database; the third needs an
+ * embedding model configured (embeddingProvider + embeddingModel, or
+ * WARDEN_EMBEDDING_*) and is skipped without one.
  */
+import { DatabaseSync } from "node:sqlite";
 import { resolveEmbedder } from "../src/agent/embeddings.js";
 import { retrieveMemories } from "../src/agent/memory.js";
+import { MEMORY_SCHEMA, MemoryIndex } from "../src/store/memory-index.js";
 import { newState, type Memory } from "../src/store/state.js";
 import { saveResults } from "./lib.js";
 
@@ -39,28 +45,35 @@ const CASES: [question: string, wanted: number[]][] = [
 ];
 
 const embedder = resolveEmbedder();
-const state = newState("recall");
-state.memories = FACTS.map((fact, i): Memory => ({ id: `m${i}`, fact, importance: 3, turn: i + 1 }));
-const clip = (f: string) => `“${f.slice(0, 40)}${f.length > 40 ? "…" : ""}”`;
+const clip = (f: string) => `“${f.slice(0, 38)}${f.length > 38 ? "…" : ""}”`;
+const hits = (got: string[], wanted: number[]) => got.length > 0 && wanted.every((w) => got.includes(FACTS[w]!));
 
-console.log(`# Fact recall — ${embedder ? `semantic via ${embedder.model}, vs the keyword rule` : "keyword rule only (no embedding model configured)"}\n`);
-console.log("| Player asks | keyword rule | semantic route | wanted facts recalled |");
-console.log("|---|---|---|---|");
-const rows: { question: string; keyword: string[]; semantic: string[]; ok: boolean }[] = [];
-let keywordHits = 0;
+console.log(`# Fact recall — three routes on the same seven questions${embedder ? `, semantic via ${embedder.model}` : " (no embedding model configured: semantic column skipped)"}\n`);
+console.log("| Player asks | word rule | FTS5 | semantic | wanted |");
+console.log("|---|---|---|---|---|");
+const rows: { question: string; wanted: string[]; word: string[]; fts: string[]; semantic: string[] }[] = [];
+let wordHits = 0;
+let ftsHits = 0;
 let semanticHits = 0;
 for (const [question, wanted] of CASES) {
-  const keyword = await retrieveMemories(state, question, null);
-  const semantic = embedder ? await retrieveMemories(state, question, embedder) : [];
-  const keywordOk = wanted.length > 0 && wanted.every((w) => keyword.includes(FACTS[w]!));
-  const semanticOk = wanted.length > 0 && wanted.every((w) => semantic.includes(FACTS[w]!));
-  keywordHits += +keywordOk;
-  semanticHits += +semanticOk;
-  rows.push({ question, keyword, semantic, ok: semanticOk });
-  console.log(`| ${question} | ${keyword.length ? keyword.map(clip).join("<br>") : "_nothing_"} ${keywordOk ? "✓" : "✗"} | ${semantic.length ? semantic.map(clip).join("<br>") : "_nothing_"} ${semanticOk ? "✓" : "✗"} | ${wanted.map((w) => clip(FACTS[w]!)).join("<br>")} |`);
+  // A fresh in-memory index per question, as a campaign's would be after its commit.
+  const state = newState("recall");
+  state.memories = FACTS.map((fact, i): Memory => ({ id: `m${i}`, fact, importance: 3, turn: i + 1 }));
+  const db = new DatabaseSync(":memory:");
+  db.exec(MEMORY_SCHEMA);
+  const index = new MemoryIndex(db);
+  index.sync(state.memories);
+
+  const word = await retrieveMemories(state, question);
+  const fts = await retrieveMemories(state, question, { index });
+  const semantic = embedder ? await retrieveMemories(state, question, { embedder, index }) : [];
+  wordHits += +hits(word, wanted);
+  ftsHits += +hits(fts, wanted);
+  semanticHits += +hits(semantic, wanted);
+  rows.push({ question, wanted: wanted.map((w) => FACTS[w]!), word, fts, semantic });
+  const cell = (got: string[], ok: boolean) => `${got.length ? got.map(clip).join("<br>") : "_nothing_"} ${ok ? "✓" : "✗"}`;
+  console.log(`| ${question} | ${cell(word, hits(word, wanted))} | ${cell(fts, hits(fts, wanted))} | ${cell(semantic, hits(semantic, wanted))} | ${wanted.map((w) => clip(FACTS[w]!)).join("<br>")} |`);
 }
-console.log(`\nevery wanted fact recalled — keyword: **${keywordHits}/${CASES.length}**, semantic: **${semanticHits}/${CASES.length}**`);
-const stored = state.memories.filter((m) => m.embedding?.length).length;
-console.log(`vectors stored on facts: ${stored}/${state.memories.length}${stored ? ` (~${Math.round(JSON.stringify(state.memories.find((m) => m.embedding)?.embedding).length / 1024)} KB each)` : ""}`);
-const saved = await saveResults("recall", { baseUrl: "", apiKey: "", model: embedder?.model ?? "keyword-only" }, 0, { rows, keywordHits, semanticHits });
+console.log(`\nevery wanted fact recalled — word rule: **${wordHits}/${CASES.length}**, FTS5: **${ftsHits}/${CASES.length}**, semantic: **${semanticHits}/${CASES.length}**`);
+const saved = await saveResults("recall", { baseUrl: "", apiKey: "", model: embedder?.model ?? "fts-only" }, 0, { rows, wordHits, ftsHits, semanticHits });
 console.log(`\n(saved ${saved})`);

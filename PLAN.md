@@ -146,12 +146,13 @@ under 250 words. Facts are selected when importance >= 4 or stopword-filtered ke
 no per-item size cap (gap 4).
 
 Durable facts (`src/agent/memory.ts` `retrieveMemories`): a fact enters context if its
-importance is ≥ 4, or it shares two content words with the input, or — with an embedding
-model configured (`src/agent/embeddings.ts`) — it is among the three closest by cosine and
-at least 0.2 similar. The semantic route is what makes paraphrases work; without an
-embedder, or when the endpoint fails or serves a different model than configured (LM
-Studio embeds with whichever model is loaded), the keyword rule alone decides. Vectors
-live on the fact, tagged with the model that made them, and are filled in on first recall.
+importance is >= 4, or FTS5 finds a (stemmed) word of the input in it, or — with an embedding
+model configured (`src/agent/embeddings.ts`) — it is among the three closest by cosine and at
+least 0.2 similar. Measured on seven paraphrased questions: the old two-word rule 0/7, FTS5
+5/7, meaning 6/7. Each route degrades to the one below it — no embedder, a failing endpoint, or
+an endpoint serving a different model than configured (LM Studio embeds with whichever model is
+loaded) all fall back to FTS, and a run with no index to the word rule. Vectors live in the
+campaign's memory index, tagged with the model that made them, and are filled in on first recall.
 
 ### Tool catalog
 
@@ -177,7 +178,7 @@ shape: an unknown tool returns `{ok: false, json: {error}}` with no code; the ar
 `ToolError`, and unexpected-error branches attach a `code` (`internal` for anything unexpected).
 
 Direct state writes sit outside `update_entity`: `attack` assigns the HP value `resolveAttack`
-computed through `applyHpDelta`; `death_save` writes `hp.current` itself (gap 11);
+computed through `applyHpDelta`; `death_save` writes `hp.current` itself (gap 9);
 `begin_combat`, `next_combatant`, and `end_combat` set `state.encounter`; `advance_act` sets
 `state.act`.
 
@@ -186,16 +187,20 @@ computed through `applyHpDelta`; `death_save` writes `hp.current` itself (gap 11
 `CampaignState` (`src/store/state.ts`) is a version-1 document and the single source of truth:
 campaignName, createdAt, turn, act, scenarioId, character, entities, encounter, scene, memories,
 diceLog, transcript, summary, summaryUpTo. The Warden's context is derived from it, never
-authoritative. The default store is SQLite through Node's built-in `node:sqlite`
-(`src/store/sqlite-store.ts`): one `.db` file per campaign under `saves/`, relocated by
-`WARDEN_SAVES_DIR`; `WARDEN_STORE=json` selects the original flat-JSON store. The recorder
-appends the finished turn and the turn-persister calls `commitTurn` after every completed turn —
-one transaction (snapshot upsert, turn row, that turn's dice rows), idempotent per turn; `turns`
-and `dice_log` are derived projections a full save rebuilds. A corrupt save raises
+authoritative. The store is SQLite through Node's built-in `node:sqlite`
+(`src/store/sqlite-store.ts`) — the only format: one `.db` file per campaign under `saves/`,
+relocated by `WARDEN_SAVES_DIR`. The recorder appends the finished turn and the turn-persister
+calls `commitTurn` after every completed turn — one transaction (snapshot upsert, turn row, that
+turn's dice rows, the memory projection), idempotent per turn; `turns`, `dice_log` and
+`memories` + `memories_fts` are derived projections a full save rebuilds. A corrupt save raises
 `CampaignCorruptError` and the session aborts — a save is never overwritten; only a missing save
-starts fresh. New campaigns auto-name `campaign`, `campaign-2`, … The SQLite store migrates a
-legacy `.json` save on first load; the `.json` file is never updated (gap 7). The JSON store
-rewrites the whole document with a plain `writeFile` — no temp-file-and-rename (gap 6).
+starts fresh. New campaigns auto-name `campaign`, `campaign-2`, …
+
+The memory index (`src/store/memory-index.ts`) lives in the same database: a `memories` table
+(id, fact, importance, turn, embedding model, vector BLOB) and an external-content FTS5 table
+over the facts (porter unicode61), kept current by triggers. Fact recall uses both — BM25 for the
+words a player typed, vectors for meaning — and degrades to FTS, then to the plain word rule,
+when no embedding model is configured or its endpoint fails.
 
 ### Content
 
@@ -214,7 +219,7 @@ licensed and must not be used — keep content SRD-derived or original. Roadmap 
 One scenario ships: `content/scenarios/hollow-bounty.yaml`. The format (`src/content/scenario.ts`)
 is YAML: id, title, premise, opening, acts (title, goal, stakes), npcs (name, motivation,
 statblock), endings (title, condition). Validation checks id, title, non-empty acts, and each
-act's title and goal; other fields default rather than validate (gap 16).
+act's title and goal; other fields default rather than validate (gap 14).
 
 ### Frontends
 
@@ -227,7 +232,7 @@ Surface precedence: `--web`, then `--tui`, then the line REPL. Port is
 The web surface serves a static browser client (four GET paths, no build step) over a websocket
 (`src/server/protocol.ts`): server-to-client hello, session, event, info, saved, error;
 client-to-server open, input. One session per process is shared by every connected tab — any
-tab can open another campaign and swap the session for everyone (gap 8). The Dockerfile uses
+tab can open another campaign and swap the session for everyone (gap 6). The Dockerfile uses
 node:24-slim; docker-compose publishes port 3000 on all host interfaces and mounts a named
 volume at `/data`; saves live under `/data/saves` because the image sets `WARDEN_SAVES_DIR`.
 
@@ -256,7 +261,7 @@ Enforced by the engine and tools (`src/engine/`, `src/tools/`):
 - Character: 12 fixed classes with hit dice; level 1–20 validated but only driving proficiency
   (no XP); HP = hit die + Con modifier; AC = 10 + Dex unarmored; both overridable. One HP clamp
   (`applyHpDelta`) behind every damage and healing computation; `death_save` is the exception,
-  writing `hp.current` directly (gap 11).
+  writing `hp.current` directly (gap 9).
 - Combat: initiative 1d20 + Dex; attack d20 + to-hit vs AC; natural 20 is an automatic hit and
   a crit; crits double the damage dice; an unconscious target gives advantage and a melee hit
   on it is an auto-crit; massive damage (at least remaining HP plus max HP) is instant death;
@@ -272,7 +277,7 @@ Deliberately left out (add as scenarios demand):
 - Saving throws other than death saves.
 - Spells, slots, concentration — data exists in the packs, no mechanics.
 - Opportunity attacks.
-- Mechanical effects of conditions — free-text strings (gap 15).
+- Mechanical effects of conditions — free-text strings (gap 13).
 - Movement, reach, the action economy, rests.
 
 ## Known gaps
@@ -284,19 +289,17 @@ Deliberately left out (add as scenarios demand):
 | 3 | Only HTTP 429 is retried; a timeout, network error, or 5xx fails the whole turn | `src/agent/llm.ts` |
 | 4 | Context items are bounded by count, not size: state excerpt, scenario block, individual turns have no cap | `src/agent/middleware/context-assembly.ts`, `src/agent/llm.ts` |
 | 5 | Facts: importance >= 4 bypasses the relevance filter; six high-importance facts can crowd out topical ones | `src/agent/memory.ts` |
-| 6 | JSON store rewrites the whole file with a plain `writeFile`, no temp-and-rename | `src/store/persist.ts` |
-| 7 | `list()` advertises legacy `.json` saves the SQLite store never updates | `src/store/sqlite-store.ts` |
-| 8 | Web: no origin check, authentication, or rate limit; no payload cap configured; any tab can swap the shared session for everyone; compose publishes 3000 on all interfaces | `src/server/gateway.ts`, `docker-compose.yml` |
-| 9 | TUI lacks `/load`, `/facts`, `/summary`, which the REPL has | `src/tui/app.tsx` |
-| 10 | `/facts` prints nothing when there are no facts | `src/repl.ts` |
-| 11 | `death_save` writes `hp.current` directly instead of `applyHpDelta` (values in range; consistency only) | `src/tools/combat.ts` |
-| 12 | `--port` is `Number()`-coerced and unvalidated; non-numeric input reaches `listen` as NaN | `src/main.ts` |
-| 13 | Test blind spots: `--resume` wiring (the "resume" test drives `--campaign`), `main.ts` parsing, end-of-input auto-save, browser client, debug log | `tests/` |
-| 14 | `rules_lookup` has no ranking; it pages 6 index hits and returns one full entry on request | `src/tools/rules.ts` |
-| 15 | Conditions are free text, never checked against `content/srd/conditions.json` | `src/tools/entities.ts` |
-| 16 | Scenario npc and ending fields are unvalidated; a missing name renders "undefined" in the injected block | `src/content/scenario.ts` |
-| 17 | Context-assembly imports presentation code — `characterStatusParts` from `src/cli/status.ts` — so agent middleware depends on a frontend package | `src/agent/middleware/context-assembly.ts` |
-| 18 | Each surface composes the turn separately: `runTurn` with its own `resolveStore()`, `buildTools()`, and `defaultPipeline()` appears in `src/repl.ts`, `src/tui/app.tsx`, and `src/server/gateway.ts`, so a new middleware unit, a per-round cap, or a store option must land in three places | `src/repl.ts`, `src/tui/app.tsx`, `src/server/gateway.ts` |
+| 6 | Web: no origin check, authentication, or rate limit; no payload cap configured; any tab can swap the shared session for everyone; compose publishes 3000 on all interfaces | `src/server/gateway.ts`, `docker-compose.yml` |
+| 7 | TUI lacks `/load`, `/facts`, `/summary`, which the REPL has | `src/tui/app.tsx` |
+| 8 | `/facts` prints nothing when there are no facts | `src/repl.ts` |
+| 9 | `death_save` writes `hp.current` directly instead of `applyHpDelta` (values in range; consistency only) | `src/tools/combat.ts` |
+| 10 | `--port` is `Number()`-coerced and unvalidated; non-numeric input reaches `listen` as NaN | `src/main.ts` |
+| 11 | Test blind spots: `--resume` wiring (the "resume" test drives `--campaign`), `main.ts` parsing, end-of-input auto-save, browser client, debug log | `tests/` |
+| 12 | `rules_lookup` has no ranking; it pages 6 index hits and returns one full entry on request | `src/tools/rules.ts` |
+| 13 | Conditions are free text, never checked against `content/srd/conditions.json` | `src/tools/entities.ts` |
+| 14 | Scenario npc and ending fields are unvalidated; a missing name renders "undefined" in the injected block | `src/content/scenario.ts` |
+| 15 | Context-assembly imports presentation code — `characterStatusParts` from `src/cli/status.ts` — so agent middleware depends on a frontend package | `src/agent/middleware/context-assembly.ts` |
+| 16 | Each surface composes the turn separately: `runTurn` with its own `resolveStore()`, `buildTools()`, and `defaultPipeline()` appears in `src/repl.ts`, `src/tui/app.tsx`, and `src/server/gateway.ts`, so a new middleware unit, a per-round cap, or a store option must land in three places | `src/repl.ts`, `src/tui/app.tsx`, `src/server/gateway.ts` |
 
 Rows are stable and are referred to by number from other sections: when a gap is fixed, mark it
 fixed in the table rather than deleting or renumbering it.
@@ -320,7 +323,7 @@ acceptance criteria are in the plan as first committed (675f005).
 
 ### Proposed next (a proposal — awaiting the owner's confirmation)
 
-1. Small fixes: natural-1 auto-miss, `/facts` feedback when empty, atomic JSON save, TUI
+1. Small fixes: natural-1 auto-miss, `/facts` feedback when empty, TUI
    command parity, `--port` validation.
 2. Loop robustness: a per-round tool-call cap; retries for timeouts and 5xx.
 3. Test blind spots: `--resume` wiring, argument parsing in `main.ts`, end-of-input auto-save,
@@ -343,7 +346,7 @@ acceptance criteria are in the plan as first committed (675f005).
 | Hallucinated mechanics | Prompt hard rules + validated tool mutations; `rules_lookup` as the escape hatch |
 | Long combat verbosity | Dice log and event stream keep numbers out of narration; the round budget caps the loop |
 | Provider failure mid-turn | Only 429 retries today (gap 3); timeout/5xx retries are proposed next |
-| Web exposure | Single shared session, no origin/auth/limit checks (gap 8) — local use only until hardened |
+| Web exposure | Single shared session, no origin/auth/limit checks (gap 6) — local use only until hardened |
 | Content drift vs the SRD | open5e deviations corrected post-ingest; reference text kept in-repo for spot checks |
 | Save corruption | Typed errors, never overwrite (the JSON store's non-atomic write, gap 6, is the exception to finish) |
 
@@ -363,7 +366,7 @@ warden/
     events/         # event bus
     server/         # web gateway + websocket protocol
     store/          # CampaignStore interface + resolveStore (campaign-store.ts); state,
-                    # sqlite/json stores, persist, paths, errors, lookup
+                    # sqlite store, memory index, paths, errors, lookup
     tools/          # 13 tools + dispatcher + error contract; buildTools in entities.ts
     tui/            # Ink app
   content/

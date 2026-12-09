@@ -1,20 +1,17 @@
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { resetUserConfigCache } from "../src/config.js";
 import { newState, recordTurn } from "../src/store/state.js";
-import { SqliteStore, } from "../src/store/sqlite-store.js";
-import { JsonFileStore } from "../src/store/json-file-store.js";
+import { SqliteStore } from "../src/store/sqlite-store.js";
 import { resolveStore } from "../src/store/campaign-store.js";
 import { CampaignCorruptError, CampaignNotFoundError, CampaignVersionError } from "../src/store/errors.js";
 import { runTurn } from "../src/agent/loop.js";
 import { defaultPipeline } from "../src/agent/middleware/index.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
-import { saveCampaign } from "../src/store/persist.js";
 import { saveDir } from "../src/store/paths.js";
 
 let dir: string;
@@ -37,7 +34,7 @@ function playedState(): ReturnType<typeof newState> {
   return state;
 }
 
-describe("sqlite campaign store", () => {
+describe("campaign store (one SQLite database per campaign)", () => {
   it("round-trips a campaign through save/load", async () => {
     const store = new SqliteStore();
     const state = playedState();
@@ -68,31 +65,13 @@ describe("sqlite campaign store", () => {
     expect(reloaded2.diceLog).toHaveLength(1);
   });
 
-  it("migrates a legacy JSON campaign on first load", async () => {
-    const state = playedState();
-    await saveCampaign(state); // legacy .json on disk, no .db yet
-    const loaded = await new SqliteStore().load("test-campaign");
-    expect(loaded.transcript).toHaveLength(1);
-    expect(existsSync(path.join(dir, "test-campaign.db"))).toBe(true);
-  });
-
-  it("load throws when neither db nor legacy json exists", async () => {
-    await expect(new SqliteStore().load("missing")).rejects.toThrow();
-  });
-
-  it("load types a missing campaign as CampaignNotFoundError", async () => {
+  it("a missing campaign is typed as not-found, and never creates a file", async () => {
     await expect(new SqliteStore().load("missing")).rejects.toBeInstanceOf(CampaignNotFoundError);
-    await expect(new JsonFileStore().load("missing")).rejects.toBeInstanceOf(CampaignNotFoundError);
+    expect(await new SqliteStore().list()).toEqual([]);
   });
 
-  it("a corrupt legacy JSON save is a real error, never a fresh start", async () => {
+  it("a corrupt database file is a real error, never a fresh start", async () => {
     // the hg87 trap: a corrupt save must abort, not be silently overwritten
-    await writeFile(path.join(dir, "broken.json"), "{not valid json");
-    await expect(new SqliteStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
-    await expect(new JsonFileStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
-  });
-
-  it("a corrupt database file is a real error", async () => {
     await writeFile(path.join(dir, "broken.db"), "this is not a sqlite file");
     await expect(new SqliteStore().load("broken")).rejects.toBeInstanceOf(CampaignCorruptError);
   });
@@ -102,19 +81,12 @@ describe("sqlite campaign store", () => {
     await expect(new SqliteStore().commitTurn(state, 99)).rejects.toThrow(/recorder middleware skipped/);
   });
 
-  it("list returns saved campaigns most-recent-first and dedupes legacy json + db", async () => {
+  it("list returns saved campaigns most-recent-first", async () => {
     const store = new SqliteStore();
-    const older = newState("older");
-    const newer = newState("newer");
-    await store.save(older);
+    await store.save(newState("older"));
     await new Promise((r) => setTimeout(r, 150)); // distinct mtimes (coarse under load)
-    await store.save(newer);
-    // legacy json for an already-migrated campaign: one entry, not two
-    await saveCampaign({ ...newer, campaignName: "newer" });
-    const names = await store.list();
-    expect(names[0]).toBe("newer");
-    expect(names).toContain("older");
-    expect(names.filter((n) => n === "newer")).toHaveLength(1);
+    await store.save(newState("newer"));
+    expect(await store.list()).toEqual(["newer", "older"]);
   });
 
   it("turns and dice_log projections are queryable SQL", async () => {
@@ -144,9 +116,57 @@ describe("sqlite campaign store", () => {
 
   it("an unsupported save version is a real error", async () => {
     const state = playedState();
-    const onDisk = { ...state, version: 99 };
-    await writeFile(path.join(dir, "future.json"), JSON.stringify(onDisk));
-    await expect(new SqliteStore().load("future")).rejects.toBeInstanceOf(CampaignVersionError);
+    const file = await new SqliteStore().save(state);
+    const db = new DatabaseSync(file);
+    const row = db.prepare("SELECT state_json FROM campaign WHERE id = 1").get() as { state_json: string };
+    db.prepare("UPDATE campaign SET state_json = ? WHERE id = 1").run(JSON.stringify({ ...JSON.parse(row.state_json), version: 99 }));
+    db.close();
+    await expect(new SqliteStore().load("test-campaign")).rejects.toBeInstanceOf(CampaignVersionError);
+  });
+
+  it("durable facts are a projection with an FTS index and their vectors; each commit keeps them current", async () => {
+    const store = new SqliteStore();
+    const state = playedState();
+    state.memories = [
+      { id: "1", fact: "the goblins serve the Red Wraith", importance: 5, turn: 1 },
+      { id: "2", fact: "Kael owes Bren a drink", importance: 2, turn: 1 },
+    ];
+    await store.commitTurn(state, 1);
+    const index = store.memoryIndex(state);
+    expect(index.search(["goblins"], 5).map((h) => h.id)).toEqual(["1"]);
+    index.setVector("1", "m", Float32Array.from([1, 0, 0]));
+
+    // Next turn: one fact edited, one added, one untouched.
+    state.memories[1]!.fact = "Kael owes Bren two drinks";
+    state.memories.push({ id: "3", fact: "The old tower has no door", importance: 2, turn: 2 });
+    recordTurn(state, "I look around.", "The tower looms.", []);
+    await store.commitTurn(state, 2);
+    expect(index.search(["two", "drinks"], 5).map((h) => h.id)).toEqual(["2"]); // reindexed under its new words
+    expect(index.search(["tower"], 5).map((h) => h.id)).toEqual(["3"]);
+    expect(index.vectors("m").map((v) => v.id)).toEqual(["1"]); // the untouched fact kept its vector
+
+    // An edited fact loses its vector — a vector describes the old text.
+    index.setVector("2", "m", Float32Array.from([0, 1, 0]));
+    state.memories[1]!.fact = "Kael owes Bren nothing";
+    await store.commitTurn(state, 2);
+    expect(index.vectors("m").map((v) => v.id)).toEqual(["1"]);
+
+    // A deleted fact leaves the index too.
+    state.memories = state.memories.slice(0, 1);
+    await store.commitTurn(state, 2);
+    expect(index.search(["two", "drinks", "tower", "goblins"], 5).map((h) => h.id)).toEqual(["1"]);
+  });
+
+  it("the snapshot carries no vectors — they belong to the index, not the save", async () => {
+    const store = new SqliteStore();
+    const state = playedState();
+    state.memories = [{ id: "1", fact: "the goblins serve the Red Wraith", importance: 5, turn: 1 }];
+    await store.save(state);
+    store.memoryIndex(state).setVector("1", "m", Float32Array.from([0.5, 0.5]));
+    await store.commitTurn(state, 1);
+    const loaded = await new SqliteStore().load("test-campaign");
+    expect(JSON.stringify(loaded.memories)).not.toContain("embedding");
+    expect(store.memoryIndex(state).vectors("m")).toHaveLength(1);
   });
 });
 
@@ -166,33 +186,34 @@ describe("real-time persistence through the pipeline", () => {
     expect(after.transcript[0]?.warden).toBe("The goblin falls.");
     expect(after.diceLog).toHaveLength(1);
   });
+
+  it("a fact added during a turn is searchable in the index after the commit", async () => {
+    const store = new SqliteStore();
+    const llm = new MockLlm([
+      { content: null, toolCalls: [{ id: "c1", name: "add_memory", args: '{"fact":"Magistrate Hale owes Kael ten gold","importance":3}' }] },
+      { content: "Noted.", toolCalls: [] },
+    ]);
+    const state = newState("fact-campaign");
+    state.character = playedState().character;
+    await runTurn(llm, buildTools(), { state }, "Remember this.", defaultPipeline(llm, { store }));
+    const index = store.memoryIndex(state);
+    expect(index.search(["hale"], 5).map((h) => h.fact)).toEqual(["Magistrate Hale owes Kael ten gold"]);
+  });
 });
 
 describe("resolveStore", () => {
-  it("defaults to sqlite and honors WARDEN_STORE", () => {
-    expect(resolveStore({} as NodeJS.ProcessEnv)).toBeInstanceOf(SqliteStore);
-    expect(resolveStore({ WARDEN_STORE: "json" } as NodeJS.ProcessEnv)).toBeInstanceOf(JsonFileStore);
-    expect(() => resolveStore({ WARDEN_STORE: "nope" } as NodeJS.ProcessEnv)).toThrow(/WARDEN_STORE/);
+  it("is the SQLite store — the one format", () => {
+    expect(resolveStore()).toBeInstanceOf(SqliteStore);
   });
 });
 
 describe("settings from the config file", () => {
   afterEach(() => resetUserConfigCache());
 
-  const fileEnv = (file: string, extra: Record<string, string> = {}): NodeJS.ProcessEnv =>
-    ({ WARDEN_CONFIG: file, ...extra }) as unknown as NodeJS.ProcessEnv;
-
-  it("saveDir and resolveStore take the file's value when the environment is silent", async () => {
+  it("the saves dir comes from the file when the environment is silent, and the environment beats the file", async () => {
     const file = path.join(dir, "settings.json");
-    await writeFile(file, JSON.stringify({ savesDir: "/tmp/cfg-saves", store: "json" }));
-    expect(saveDir(fileEnv(file))).toBe("/tmp/cfg-saves");
-    expect(resolveStore(fileEnv(file))).toBeInstanceOf(JsonFileStore);
-  });
-
-  it("the environment beats the file for the saves dir and the store", async () => {
-    const file = path.join(dir, "settings.json");
-    await writeFile(file, JSON.stringify({ savesDir: "/tmp/cfg-saves", store: "json" }));
-    expect(saveDir(fileEnv(file, { WARDEN_SAVES_DIR: "/tmp/env-saves" }))).toBe("/tmp/env-saves");
-    expect(resolveStore(fileEnv(file, { WARDEN_STORE: "sqlite" }))).toBeInstanceOf(SqliteStore);
+    await writeFile(file, JSON.stringify({ savesDir: "/tmp/cfg-saves" }));
+    expect(saveDir({ WARDEN_CONFIG: file } as NodeJS.ProcessEnv)).toBe("/tmp/cfg-saves");
+    expect(saveDir({ WARDEN_CONFIG: file, WARDEN_SAVES_DIR: "/tmp/env-saves" } as NodeJS.ProcessEnv)).toBe("/tmp/env-saves");
   });
 });

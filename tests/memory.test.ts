@@ -5,7 +5,9 @@ import { buildTools } from "../src/tools/entities.js";
 import { newState, migrate } from "../src/store/state.js";
 import { retrieveMemories, SUMMARY_THRESHOLD } from "../src/agent/memory.js";
 import { KEEP_RECENT_TURNS } from "../src/agent/llm.js";
-import { loadCampaign, saveCampaign } from "../src/store/persist.js";
+import { SqliteStore } from "../src/store/sqlite-store.js";
+import { MEMORY_SCHEMA, MemoryIndex } from "../src/store/memory-index.js";
+import { DatabaseSync } from "node:sqlite";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -86,34 +88,57 @@ function fakeEmbedder(table: Record<string, number[]>) {
   };
 }
 
+/** A real memory index over an in-memory database — the schema the campaign store creates. */
+function memoryIndex(): MemoryIndex {
+  const db = new DatabaseSync(":memory:");
+  db.exec(MEMORY_SCHEMA);
+  return new MemoryIndex(db);
+}
+
+/** A campaign holding the given facts, synced into the given index. */
+function withFacts(index: MemoryIndex, memories: { fact: string; importance: number }[]) {
+  const state = newState("test");
+  state.memories = memories.map((m, i) => ({ id: String(i + 1), fact: m.fact, importance: m.importance, turn: i + 1 }));
+  index.sync(state.memories);
+  return state;
+}
+
 describe("semantic fact recall", () => {
   const HALE = "Magistrate Hale owes Kael ten gold";
   const RAT = "The tavern keeper is secretly a wererat";
   const MINE = "The mine was sealed by the old duke";
+  const CLOSE = [0.70710678, 0.70710678, 0];
 
-  it("recalls a fact by meaning when no word is shared, and fills its vector in on first recall", async () => {
-    const state = newState("test");
-    state.memories = [
-      { id: "1", fact: HALE, importance: 2, turn: 1 },
-      { id: "2", fact: RAT, importance: 2, turn: 2 },
-      { id: "3", fact: MINE, importance: 1, turn: 3 },
-    ];
-    const embedder = fakeEmbedder({ [HALE]: [0.70710678, 0.70710678, 0], "who owes me money?": [0.70710678, 0.70710678, 0] });
-    expect(await retrieveMemories(state, "who owes me money?", embedder)).toEqual([HALE]);
-    // Backfilled, rounded, and persisted on the fact itself.
-    expect(state.memories[0]!.embedding).toEqual([0.70711, 0.70711, 0]);
-    expect(state.memories[2]!.embedding).toHaveLength(3);
-    // One call for the query, one batch for the facts that had no vector...
+  it("recalls a fact by meaning when no word is shared, and keeps its vector in the index", async () => {
+    const index = memoryIndex();
+    const state = withFacts(index, [
+      { fact: HALE, importance: 2 },
+      { fact: RAT, importance: 2 },
+      { fact: MINE, importance: 1 },
+    ]);
+    const embedder = fakeEmbedder({ [HALE]: CLOSE, "who owes me money?": CLOSE });
+    expect(await retrieveMemories(state, "who owes me money?", { embedder, index })).toEqual([HALE]);
+    expect(index.vectors("fake").map((v) => v.id)).toEqual(["1", "2", "3"]);
+    expect(Array.from(index.vectors("fake")[0]!.vector).map((x) => +x.toFixed(4))).toEqual([0.7071, 0.7071, 0]);
+    // One call for the query, one batch for the facts without a vector...
     expect(embedder.calls.map((c) => c.length)).toEqual([1, 3]);
-    await retrieveMemories(state, "who owes me money?", embedder);
-    // ...and none again on the next turn: the vectors are already there.
-    expect(embedder.calls).toHaveLength(3);
+    await retrieveMemories(state, "who owes me money?", { embedder, index });
+    // ...and only the query afterwards: the vectors are already in the index.
+    expect(embedder.calls.map((c) => c.length)).toEqual([1, 3, 1]);
+  });
+
+  it("still recalls by meaning without an index — embedding the facts each time, storing nothing", async () => {
+    const state = withFacts(memoryIndex(), [{ fact: HALE, importance: 2 }]);
+    const embedder = fakeEmbedder({ [HALE]: CLOSE, "who owes me money?": CLOSE });
+    expect(await retrieveMemories(state, "who owes me money?", { embedder })).toEqual([HALE]);
+    expect(await retrieveMemories(state, "who owes me money?", { embedder })).toEqual([HALE]);
+    expect(embedder.calls.map((c) => c.length)).toEqual([1, 1, 1, 1]);
   });
 
   it("takes only the closest few, and only when they are close enough", async () => {
-    const state = newState("test");
-    state.memories = ["a", "b", "c", "d", "e"].map((f, i) => ({ id: f, fact: `fact ${f}`, importance: 1, turn: i + 1 }));
-    // Query points along x. "a" and "b" are close, "c" is barely related, "d"/"e" are not.
+    const index = memoryIndex();
+    const state = withFacts(index, ["a", "b", "c", "d", "e"].map((f) => ({ fact: `fact ${f}`, importance: 1 })));
+    // The query points along x: "a" and "b" are close, "c" barely related, "d"/"e" are not.
     const embedder = fakeEmbedder({
       "what happened?": [1, 0, 0],
       "fact a": [0.9, 0.43588989, 0],
@@ -122,33 +147,96 @@ describe("semantic fact recall", () => {
       "fact d": [0, 0, 1],
       "fact e": [0.05, 0.99874922, 0],
     });
-    expect(await retrieveMemories(state, "what happened?", embedder)).toEqual(["fact a", "fact b"]);
+    expect(await retrieveMemories(state, "what happened?", { embedder, index })).toEqual(["fact a", "fact b"]);
   });
 
-  it("falls back to the keyword rule when the endpoint fails — the turn never breaks", async () => {
-    const state = newState("test");
-    state.memories = [
-      { id: "1", fact: HALE, importance: 2, turn: 1 },
-      { id: "2", fact: "Captain Ost owes Kael a favor", importance: 4, turn: 2 },
-    ];
+  it("falls back to keyword recall when the endpoint fails — the turn never breaks", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const broken = { model: "broken", embed: async () => { throw new Error("No models loaded"); } };
-    expect(await retrieveMemories(state, "who owes me money?", broken)).toEqual(["Captain Ost owes Kael a favor"]);
+    const facts = [
+      { fact: HALE, importance: 2 },
+      { fact: "Captain Ost owes Kael a favor", importance: 4 },
+    ];
+    // With an index, FTS takes over: both facts share "owes", returned in turn order.
+    const index = memoryIndex();
+    expect(await retrieveMemories(withFacts(index, facts), "who owes me money?", { embedder: broken, index })).toEqual([
+      HALE,
+      "Captain Ost owes Kael a favor",
+    ]);
+    // Without one, the plain rule: two shared words, or importance.
+    expect(await retrieveMemories(withFacts(memoryIndex(), facts), "who owes me money?", { embedder: broken })).toEqual([
+      "Captain Ost owes Kael a favor",
+    ]);
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0]![0]).toContain("No models loaded");
     error.mockRestore();
   });
 
-  it("re-embeds a fact whose stored vector no longer fits — or came from another model", async () => {
+  it("re-embeds a fact whose stored vector came from another model", async () => {
+    const index = memoryIndex();
+    const state = withFacts(index, [
+      { fact: HALE, importance: 2 },
+      { fact: RAT, importance: 2 },
+    ]);
+    index.setVector("1", "some other model", Float32Array.from([1, 0, 0]));
+    index.setVector("2", "some other model", Float32Array.from([0, 1, 0]));
     const embedder = fakeEmbedder({ [HALE]: [1, 0, 0], [RAT]: [1, 0, 0], "who owes me money?": [1, 0, 0] });
-    const state = newState("test");
-    state.memories = [
-      { id: "1", fact: HALE, importance: 2, turn: 1, embedding: [1, 0] }, // wrong shape
-      { id: "2", fact: RAT, importance: 2, turn: 2, embedding: [1, 0, 0], embeddingModel: "some other model" }, // right shape, wrong model
-    ];
-    await retrieveMemories(state, "who owes me money?", embedder);
-    expect(state.memories[0]!.embedding).toEqual([1, 0, 0]);
-    expect(state.memories.map((m) => m.embeddingModel)).toEqual(["fake", "fake"]);
+    await retrieveMemories(state, "who owes me money?", { embedder, index });
+    expect(index.vectors("fake").map((v) => v.id)).toEqual(["1", "2"]);
+    expect(index.vectors("some other model")).toEqual([]);
+  });
+});
+
+describe("FTS5 keyword recall — the fallback when meaning is unavailable", () => {
+  const HALE = "Magistrate Hale owes Kael ten gold";
+  const PROMISE = "Kael promised Bren to say nothing to the guard";
+  const BREN = "Bren is the stablehand at Hollow Bridge";
+  const TAVERN = "The tavern keeper is secretly a wererat";
+
+  it("one shared word is enough — and the stemmer matches 'promised' to 'promise'", async () => {
+    const index = memoryIndex();
+    const state = withFacts(index, [
+      { fact: HALE, importance: 2 },
+      { fact: PROMISE, importance: 2 },
+      { fact: "The mine was sealed by the old duke", importance: 2 },
+    ]);
+    expect(await retrieveMemories(state, "what did I promise?", { index })).toEqual([PROMISE]);
+    expect(await retrieveMemories(state, "who owes me money?", { index })).toEqual([HALE]);
+  });
+
+  it("a question's punctuation is just words to FTS5, never query syntax", async () => {
+    const index = memoryIndex();
+    const state = withFacts(index, [
+      { fact: BREN, importance: 2 },
+      { fact: TAVERN, importance: 2 },
+    ]);
+    expect(await retrieveMemories(state, '"NEAR" (goblin) OR bren*', { index })).toEqual([BREN]);
+    expect(await retrieveMemories(state, "who is the stablehand?", { index })).toEqual([BREN]);
+    expect(await retrieveMemories(state, "what is it?", { index })).toEqual([]);
+  });
+
+  it("ranks by relevance when the list is capped", async () => {
+    const index = memoryIndex();
+    const state = withFacts(index, [
+      { fact: "The old mill stands by the river", importance: 2 },
+      { fact: "The courier Sela went to the mill", importance: 2 },
+    ]);
+    // Two matching words beat one, even for the later fact — turn order only orders the result.
+    expect(await retrieveMemories(state, "courier mill", { index, limit: 1 })).toEqual(["The courier Sela went to the mill"]);
+  });
+
+  it("stays current with the campaign: an edited fact is found by its new words, a deleted one is gone", async () => {
+    const index = memoryIndex();
+    const state = withFacts(index, [
+      { fact: HALE, importance: 2 },
+      { fact: PROMISE, importance: 2 },
+    ]);
+    state.memories[1]!.fact = "Kael owes Bren a drink";
+    index.sync(state.memories);
+    expect(await retrieveMemories(state, "anything about a drink?", { index })).toEqual(["Kael owes Bren a drink"]);
+    state.memories = state.memories.slice(0, 1);
+    index.sync(state.memories);
+    expect(await retrieveMemories(state, "anything about a drink?", { index })).toEqual([]);
   });
 });
 
@@ -210,8 +298,9 @@ describe("mid-combat reload", () => {
       state.memories = [{ id: "1", fact: "the goblins serve the Red Wraith", importance: 5, turn: 3 }];
       state.summary = "Kael delved into the mine and was ambushed.";
       state.summaryUpTo = 3;
-      await saveCampaign(state);
-      const loaded = await loadCampaign("reload-test");
+      const store = new SqliteStore();
+      await store.save(state);
+      const loaded = await store.load("reload-test");
       expect(loaded.encounter?.round).toBe(2);
       expect(loaded.encounter?.deathSaves.Kael).toEqual({ successes: 1, failures: 0 });
       expect(loaded.character?.hp.current).toBe(0);

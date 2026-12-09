@@ -133,7 +133,7 @@ function sameModel(served: string, configured: string): boolean {
 }
 
 /** Cosine similarity of two equal-length vectors; 0 for anything unusable. */
-export function cosine(a: readonly number[], b: readonly number[]): number {
+export function cosine(a: ArrayLike<number>, b: ArrayLike<number>): number {
   if (a.length === 0 || a.length !== b.length) return 0;
   let dot = 0;
   let na = 0;

@@ -55,8 +55,8 @@ pnpm start --mock '<json>'      # scripted LLM for offline runs (see below)
 Campaigns save to `saves/` as SQLite — one `.db` file per campaign, committed
 in real time (each turn is durable the moment the Warden finishes speaking).
 Corrupt or unreadable saves abort instead of being overwritten; only a
-missing save starts a fresh campaign. Set `WARDEN_STORE=json` for the
-original flat JSON saves.
+missing save starts a fresh campaign. The same database carries the campaign's
+memory index (full-text search and fact vectors, see *Fact recall*).
 
 REPL commands: `/save`, `/load <name>`, `/facts` (durable memories),
 `/summary` (the rolling story summary), `/help`, `/quit`.
@@ -83,16 +83,23 @@ replies retry up to three times with backoff. Any OpenAI-compatible provider
 
 ### Fact recall
 
-Durable facts (`add_memory`) come back into context three ways: the Warden
-flagged them important, they share two words with the player's input, or —
-when an embedding model is configured — they *mean* something close to it.
-The last route is what makes a paraphrase work: "who owes me money?" shares
-one word with "Magistrate Hale owes Kael ten gold", and the keyword rule needs
-two. Set `embeddingProvider` + `embeddingModel` (or `WARDEN_EMBEDDING_PROVIDER`
-/ `WARDEN_EMBEDDING_MODEL`); the key, if any, comes from `WARDEN_EMBEDDING_API_KEY`,
-`WARDEN_API_KEY` or the provider's own variable. A different provider than the
-Warden's is fine and often right: a 500 MB local embedding model can serve a
-hosted Warden. `experiments/recall.ts` measures the difference.
+Durable facts (`add_memory`) come back into context by importance, by words,
+and — when an embedding model is configured — by meaning. Each route covers
+the one below it, and a turn never breaks on recall:
+
+| route | how | needs | seven paraphrased questions |
+|---|---|---|---|
+| words (FTS5) | SQLite full-text search over the facts, porter-stemmed, BM25-ranked: one shared word is enough | the campaign database — nothing to install | 5/7 |
+| meaning | the three nearest facts by cosine similarity, ≥ 0.2 | an embedding model | 6/7 |
+| ~~two shared words~~ | the original rule, only when there is no index at all | — | 0/7 |
+
+Meaning is what makes a paraphrase work: "am I hurt?" shares no stem with
+"Kael took 4 damage". Set `embeddingProvider` + `embeddingModel` (or
+`WARDEN_EMBEDDING_PROVIDER` / `WARDEN_EMBEDDING_MODEL`); the key, if any,
+comes from `WARDEN_EMBEDDING_API_KEY`, `WARDEN_API_KEY` or the provider's own
+variable. A different provider than the Warden's is fine and often right: a
+500 MB local embedding model can serve a hosted Warden. `experiments/recall.ts`
+measures all three routes.
 
 ```json
 { "provider": "deepseek", "model": "deepseek-flash",
@@ -102,10 +109,14 @@ hosted Warden. `experiments/recall.ts` measures the difference.
 With LM Studio, load the embedding model (`lms load <id>`). Its embeddings
 endpoint serves whichever embedding model is loaded and ignores the requested
 id, so Warden checks the model named in the response: if it differs, recall
-falls back to the keyword rule and says so, rather than mixing vectors from
-two models. The same fallback covers any endpoint failure — a turn never
-breaks on recall. Vectors are stored on the facts themselves (rounded, a few
-KB each) and filled in the first time a fact is recalled.
+falls back to the word route and says so, rather than mixing vectors from two
+models. Any endpoint failure degrades the same way.
+
+Vectors live in the campaign database — a `memories` table beside the state
+snapshot, kept in step with it on every commit, with each fact's vector as a
+BLOB tagged by the model that made it — not in the snapshot. They are filled
+in the first time a committed fact is recalled, and an edited fact loses its
+vector until it is embedded again.
 
 ### Configuration
 
@@ -125,7 +136,6 @@ optional; anything left out keeps its default:
 | `savesDir` | non-empty string | where campaigns save (a leading `~` expands to your home) |
 | `scenariosDir` | non-empty string | where scenario YAML lives (`~` expanded) |
 | `contentDir` | non-empty string | where the SRD packs live (`~` expanded) |
-| `store` | `"sqlite"` or `"json"` | save format |
 | `debug` | boolean | trace the turn cycle to stderr |
 | `host` | non-empty string | web surface bind address |
 | `port` | integer 1–65535 | web surface port |

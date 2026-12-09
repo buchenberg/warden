@@ -12,6 +12,7 @@ function storeWith(names: string[]): CampaignStore {
     },
     save: async () => "not used",
     commitTurn: async (_state, _turn) => {},
+    memoryIndex: () => { throw new Error("unused"); },
   };
 }
 

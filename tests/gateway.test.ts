@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { WebSocket } from "ws";
 import { startWebServer, type RunningWebServer } from "../src/server/gateway.js";
-import { JsonFileStore } from "../src/store/json-file-store.js";
+import { SqliteStore } from "../src/store/sqlite-store.js";
 import type { ServerMessage } from "../src/server/protocol.js";
 
 /**
@@ -18,7 +18,7 @@ let server: RunningWebServer | null = null;
 
 async function start(opts: { mockScript?: string }): Promise<RunningWebServer> {
   const dir = await mkdtemp(path.join(tmpdir(), "warden-gateway-"));
-  const store = new JsonFileStore();
+  const store = new SqliteStore();
   process.env.WARDEN_SAVES_DIR = dir;
   server = await startWebServer(0, "127.0.0.1", {
     store,
@@ -114,7 +114,7 @@ describe("web gateway", () => {
     const srv = await start({});
     // Save one campaign through the store the gateway uses.
     const { newState } = await import("../src/store/state.js");
-    const store = new JsonFileStore();
+    const store = new SqliteStore();
     const state = newState("marsh-run");
     state.turn = 4;
     await store.save(state);

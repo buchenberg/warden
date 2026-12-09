@@ -94,7 +94,7 @@ describe("bootstrapSession", () => {
   });
 
   it("propagates corrupt-save errors instead of starting fresh", async () => {
-    await writeFile(path.join(dir, "broken.json"), "{corrupt");
+    await writeFile(path.join(dir, "broken.db"), "this is not a sqlite file");
     await expect(
       bootstrapSession({ campaign: "broken", mockScript: "[]" }, new SqliteStore()),
     ).rejects.toThrow(/unreadable/);

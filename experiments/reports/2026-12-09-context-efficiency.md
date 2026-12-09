@@ -400,6 +400,46 @@ this touches the cached prefix (section 9). The summary was evaluated for the
 small chat model too and rejected: lfm2.5-1.2b kept 5/10 planted facts and
 swapped the actors; deepseek-flash kept 10/10.
 
+## 11. One store, and FTS5 as the fallback
+
+Two changes followed directly from section 10.
+
+**SQLite is the only store.** The JSON store, its persistence helpers, the
+legacy-import path and the `store` / `WARDEN_STORE` setting are gone. There
+was nothing on disk to migrate, and two formats meant every persistence
+feature existed twice.
+
+**The memory index lives in the campaign's own database.** A `memories`
+table beside the state snapshot — id, fact, importance, turn, embedding
+model, vector as a BLOB — and an external-content FTS5 table over the facts
+(porter-stemmed, BM25-ranked), kept in step by triggers and rebuilt from the
+snapshot on every commit. Vectors moved out of the snapshot, where section 10
+had put them: the save stays lean, and a projection that can disagree with
+the truth for at most one turn is a better home for derived data than the
+truth itself.
+
+**FTS5 is the fallback, and it is a large improvement on the word rule.**
+Node's bundled SQLite (3.54.1) has FTS5 built in — no extension, no native
+dependency. Same seven questions, each route alone:
+
+| route | needs | every wanted fact recalled |
+|---|---|---|
+| two shared words (the old rule) | nothing | **0/7** |
+| FTS5 keyword search | the campaign database | **5/7** |
+| meaning (nomic-embed-text-v2-moe, on top of FTS) | an embedding model | **6/7** |
+
+FTS misses the two questions with no shared stem — "am I hurt?" against
+"took 4 damage", "carrying" against "carries" — which is exactly where
+meaning earns its keep. It catches "what did I promise?" against "promised"
+via the stemmer, and it ignores stopwords and a question's punctuation (an
+FTS5 `MATCH` string gives meaning to quotes, parentheses and operators, so
+the question is reduced to words first).
+
+End to end, through a real turn on deepseek-flash with the index and the
+embedder wired through the store: the recalled fact reached the prompt, both
+facts' 768-dim vectors were in the `.db` after the commit, FTS found them,
+and the snapshot carried no vectors.
+
 ## What to do next
 
 1. Persona pass for liquid: B shows the model refusing to *act* at all. The

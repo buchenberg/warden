@@ -1,12 +1,12 @@
 /**
- * The campaign store interface (dependency inversion): the REPL, TUI, and
- * the turn-persister middleware depend on this abstraction, not on any
- * concrete persistence format.
+ * The campaign store (dependency inversion): the REPL, TUI, gateway and the
+ * turn-persister middleware depend on this interface, not on SQL, so a test
+ * can stand in for the real files. One implementation: a SQLite database per
+ * campaign, which also carries the memory index used for fact recall.
  */
 import type { CampaignState } from "./state.js";
-import { JsonFileStore } from "./json-file-store.js";
+import type { MemoryIndex } from "./memory-index.js";
 import { SqliteStore } from "./sqlite-store.js";
-import { userPref } from "../config.js";
 
 export interface CampaignStore {
   /**
@@ -26,18 +26,11 @@ export interface CampaignStore {
    * idempotent for the same turn.
    */
   commitTurn(state: CampaignState, turnNumber: number): Promise<void>;
+  /** The campaign's memory index — FTS5 keyword search and fact vectors — for recall. */
+  memoryIndex(state: Pick<CampaignState, "campaignName">): MemoryIndex;
 }
 
-/**
- * Pick the store from the environment, or the config file. Default: sqlite
- * (transactional, queryable, one .db file per campaign). Set WARDEN_STORE=json
- * or the file's "store": "json" for the original flat JSON documents.
- */
-export function resolveStore(env: NodeJS.ProcessEnv = process.env): CampaignStore {
-  // userPref owns the precedence (environment, then the config file, with an
-  // empty variable counting as unset); the default is the last resort.
-  const kind = userPref("store", "WARDEN_STORE", env) ?? "sqlite";
-  if (kind === "sqlite") return new SqliteStore();
-  if (kind === "json") return new JsonFileStore();
-  throw new Error(`unknown WARDEN_STORE '${kind}' — expected 'sqlite' or 'json'`);
+/** The store. A function, so callers never name the SQL and never choose a format. */
+export function resolveStore(): CampaignStore {
+  return new SqliteStore();
 }

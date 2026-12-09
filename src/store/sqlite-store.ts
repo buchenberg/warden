@@ -1,22 +1,20 @@
 /**
- * SQLite campaign store: one .db file per campaign under saves/ (still a
- * single portable file). The authoritative record is the state snapshot in
- * the `campaign` row — load reads it and gets exact fidelity; `turns` and
- * `dice_log` are append projections that make the transcript queryable with
- * SQL. Every write is a transaction, so a turn's narration, rolls, and
- * snapshot commit atomically.
- *
- * Falls back to the legacy JSON save on first load and migrates it, so
- * existing campaigns pick this store up transparently.
+ * Campaign store: one SQLite database per campaign under saves/. The
+ * authoritative record is the state snapshot in the `campaign` row — load
+ * reads it and gets exact fidelity. Alongside it sit projections that make
+ * the campaign queryable with SQL: `turns` and `dice_log` (append-only), and
+ * `memories` + `memories_fts`, the memory index that fact recall uses for
+ * keyword search and for fact vectors. Every write is a transaction, so a
+ * turn's narration, rolls, snapshot and memory rows commit atomically.
  */
-import { existsSync } from "node:fs";
-import { mkdir, readdir, stat } from "node:fs/promises";
+import { existsSync, mkdirSync } from "node:fs";
+import { readdir, stat } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
-import type { CampaignState } from "./state.js";
-import { migrate } from "./state.js";
+import { migrate, type CampaignState } from "./state.js";
 import type { CampaignStore } from "./campaign-store.js";
-import { CampaignCorruptError, CampaignVersionError } from "./errors.js";
+import { CampaignCorruptError, CampaignNotFoundError, CampaignVersionError } from "./errors.js";
+import { MEMORY_SCHEMA, MemoryIndex } from "./memory-index.js";
 import { saveDir } from "./paths.js";
 
 const SCHEMA = `
@@ -43,7 +41,7 @@ CREATE TABLE IF NOT EXISTS dice_log (
   rolls_json TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`;
+${MEMORY_SCHEMA}`;
 
 /** Run fn inside a transaction; rolls back if it throws. */
 function withTransaction(db: DatabaseSync, fn: () => void): void {
@@ -75,46 +73,32 @@ export class SqliteStore implements CampaignStore {
     return path.join(saveDir(), `${name}.db`);
   }
 
-  /** Open (and schema-init) the campaign's database lazily. */
+  /** Open (and schema-init) the campaign's database lazily, creating the saves dir if this is the first campaign. */
   private open(name: string): DatabaseSync {
     if (this.db && this.dbPath === this.fileFor(name)) return this.db;
     this.dbPath = this.fileFor(name);
+    mkdirSync(path.dirname(this.dbPath), { recursive: true });
     this.db = new DatabaseSync(this.dbPath);
     this.db.exec(SCHEMA);
     return this.db;
   }
 
-  /** Saved campaigns (.db plus migratable legacy .json), most recently modified first. */
+  /** Saved campaigns, most recently modified first. */
   async list(): Promise<string[]> {
     try {
       const entries = await Promise.all(
         (await readdir(saveDir()))
-          .filter((f) => f.endsWith(".db") || f.endsWith(".json"))
-          .map(async (f) => ({ name: f.replace(/\.(db|json)$/, ""), file: f, mtime: (await stat(path.join(saveDir(), f))).mtimeMs })),
+          .filter((f) => f.endsWith(".db"))
+          .map(async (f) => ({ name: f.slice(0, -".db".length), mtime: (await stat(path.join(saveDir(), f))).mtimeMs })),
       );
-      const seen = new Map<string, { mtime: number }>();
-      for (const e of entries) {
-        const prev = seen.get(e.name);
-        if (!prev || e.mtime > prev.mtime) seen.set(e.name, { mtime: e.mtime });
-      }
-      return [...seen.entries()]
-        .sort((a, b) => b[1].mtime - a[1].mtime)
-        .map(([name]) => name);
+      return entries.sort((a, b) => b.mtime - a.mtime).map((e) => e.name);
     } catch {
       return []; // no saves dir yet
     }
   }
 
   async load(name: string): Promise<CampaignState> {
-    const file = this.fileFor(name);
-    if (!existsSync(file)) {
-      // First run since the sqlite store shipped: migrate the legacy JSON
-      // save if one exists, otherwise report "no save" (typed) to the caller.
-      const { loadCampaign } = await import("./persist.js");
-      const state = await loadCampaign(name); // typed: not-found vs corrupt
-      await this.save(state);
-      return state;
-    }
+    if (!existsSync(this.fileFor(name))) throw new CampaignNotFoundError(name);
     let db: DatabaseSync;
     try {
       db = this.open(name);
@@ -140,7 +124,6 @@ export class SqliteStore implements CampaignStore {
   }
 
   async save(state: CampaignState): Promise<string> {
-    await mkdir(saveDir(), { recursive: true });
     const db = this.open(state.campaignName);
     withTransaction(db, () => {
       upsertSnapshot(db, state);
@@ -159,6 +142,7 @@ export class SqliteStore implements CampaignStore {
       for (const d of state.diceLog) {
         insertDice.run(d.turn, d.expression, d.reason, d.total, JSON.stringify(d.rolls));
       }
+      new MemoryIndex(db).sync(state.memories);
     });
     return this.dbPath;
   }
@@ -170,7 +154,6 @@ export class SqliteStore implements CampaignStore {
       // entry means it never ran — fail loudly instead of skipping the commit.
       throw new Error(`commitTurn: turn ${turnNumber} is not in the transcript — was the recorder middleware skipped?`);
     }
-    await mkdir(saveDir(), { recursive: true });
     const db = this.open(state.campaignName);
     withTransaction(db, () => {
       upsertSnapshot(db, state);
@@ -189,6 +172,12 @@ export class SqliteStore implements CampaignStore {
       for (const d of state.diceLog.filter((e) => e.turn === turnNumber)) {
         insertDice.run(d.turn, d.expression, d.reason, d.total, JSON.stringify(d.rolls));
       }
+      // Facts may have been added or edited during the turn.
+      new MemoryIndex(db).sync(state.memories);
     });
+  }
+
+  memoryIndex(state: Pick<CampaignState, "campaignName">): MemoryIndex {
+    return new MemoryIndex(this.open(state.campaignName));
   }
 }

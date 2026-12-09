@@ -3,7 +3,8 @@
  * rolling summary of turns that fall out of the recent-transcript window.
  */
 import { KEEP_RECENT_TURNS, type Llm } from "./llm.js";
-import { cosine, roundVector, type Embedder } from "./embeddings.js";
+import { cosine, type Embedder } from "./embeddings.js";
+import type { MemoryIndex } from "../store/memory-index.js";
 import type { CampaignState, Memory, Turn } from "../store/state.js";
 
 /** Summarize once this many new turns fall out of the verbatim window. */
@@ -51,14 +52,9 @@ function overlap(fact: string, query: string): number {
   return n;
 }
 
-/** Importance plus shared words: the keyword rule's ranking. */
+/** Importance plus shared words: the plain word-overlap rule's ranking. */
 function keywordScore(m: Memory, query: string): number {
   return overlap(m.fact, query) * 2 + m.importance;
-}
-
-/** A stored vector is usable only against a query vector of the same length, all finite. */
-function usableVector(v: number[] | undefined, dim: number): v is number[] {
-  return Array.isArray(v) && v.length === dim && v.every((x) => typeof x === "number" && Number.isFinite(x));
 }
 
 const warned = new Set<string>();
@@ -73,44 +69,84 @@ export const EMBEDDING_TOP_K = 3;
 /** ...provided each is at least this close (0..1 cosine; set from nomic-embed-text-v2-moe on seven paraphrases: true facts 0.21–0.61, nearest distractors ≤ 0.29 — a per-model heuristic, not a universal). */
 export const EMBEDDING_MIN_SIMILARITY = 0.2;
 
+export interface RecallOptions {
+  /** The semantic route; null keeps recall lexical. A failing endpoint degrades to the keyword route. */
+  embedder?: Embedder | null;
+  /**
+   * The campaign's memory index: FTS5 keyword search, and the place fact
+   * vectors are kept. Without one, the plain word-overlap rule stands in for
+   * keyword search and vectors are computed but not stored.
+   */
+  index?: MemoryIndex | null;
+  limit?: number;
+}
+
 /**
  * Pick the durable facts most relevant to what is happening right now.
- * Three routes in, one list out: importance (the Warden flagged it), shared
- * words with the input, and — when an embedder is configured — meaning. The
- * semantic route is what makes a paraphrase work: "who owes me money?" shares
- * no word with "Magistrate Hale owes Kael ten gold", and the keyword rule
- * needs two. Without an embedder, or when the endpoint fails, the keyword rule
- * alone decides, exactly as before: recall degrades, the turn never fails.
  *
- * Vectors are filled in on first recall rather than at write time, so facts
- * saved before an embedder existed — or added by a tool that knows nothing
- * about embeddings — are picked up on their next appearance.
+ * Three routes in, one list out. Importance: the Warden flagged it. Words:
+ * with an index, FTS5 ranks the facts that share a (stemmed) word with the
+ * input; without one, the old rule asks for two shared words. Meaning: with
+ * an embedding model, the closest facts by cosine — the route that makes a
+ * paraphrase work, since "who owes me money?" shares one word with
+ * "Magistrate Hale owes Kael ten gold", and the old rule needed two.
+ *
+ * Each route degrades to the one below it. Without an embedder, or when the
+ * endpoint fails or serves a different model than configured, recall is
+ * lexical; without an index it is the plain word rule. The turn never breaks
+ * on recall. Vectors are stored in the index the first time a committed fact
+ * is recalled, tagged with the model that made them, and never compared
+ * across models.
  */
 export async function retrieveMemories(
   state: Pick<CampaignState, "memories">,
   query: string,
-  embedder: Embedder | null = null,
-  limit = MAX_FACTS_IN_CONTEXT,
+  options: RecallOptions = {},
 ): Promise<string[]> {
+  const { embedder = null, index = null } = options;
+  const limit = options.limit ?? MAX_FACTS_IN_CONTEXT;
   const memories = state.memories;
+  const byId = new Map(memories.map((m) => [m.id, m]));
+
+  const lexical = new Map<Memory, number>();
+  if (index) {
+    for (const hit of index.search([...words(query)], limit)) {
+      const m = byId.get(hit.id);
+      if (m) lexical.set(m, hit.score);
+    }
+  } else {
+    for (const m of memories) if (overlap(m.fact, query) >= 2) lexical.set(m, keywordScore(m, query));
+  }
+
   const similarity = new Map<Memory, number>();
   if (embedder && memories.length) {
     try {
       const [queryVector] = await embedder.embed([query]);
-      // A vector counts only if this model made it: cosine across models means nothing.
-      const stale = memories.filter((m) => m.embeddingModel !== embedder.model || !usableVector(m.embedding, queryVector!.length));
-      if (stale.length) {
-        const vectors = await embedder.embed(stale.map((m) => m.fact));
-        stale.forEach((m, i) => {
-          m.embedding = roundVector(vectors[i]!);
-          m.embeddingModel = embedder.model;
-        });
+      if (index) {
+        const known = new Map(index.vectors(embedder.model).map((v) => [v.id, v.vector]));
+        // Only a vector from this model counts: cosine across models means nothing.
+        const stale = memories.filter((m) => !known.has(m.id));
+        if (stale.length) {
+          const vectors = await embedder.embed(stale.map((m) => m.fact));
+          stale.forEach((m, i) => {
+            const vector = Float32Array.from(vectors[i]!);
+            index.setVector(m.id, embedder.model, vector);
+            known.set(m.id, vector);
+          });
+        }
+        for (const m of memories) {
+          const vector = known.get(m.id);
+          if (vector) similarity.set(m, cosine(queryVector!, vector));
+        }
+      } else {
+        const vectors = await embedder.embed(memories.map((m) => m.fact));
+        memories.forEach((m, i) => similarity.set(m, cosine(queryVector!, vectors[i]!)));
       }
-      for (const m of memories) similarity.set(m, cosine(queryVector!, m.embedding!));
     } catch (err) {
       warnOnce(`fact recall: embedding failed (${err instanceof Error ? err.message : String(err)}) — using keyword recall`);
     }
   }
+
   const semantic = new Set(
     [...similarity]
       .sort((a, b) => b[1] - a[1])
@@ -118,9 +154,9 @@ export async function retrieveMemories(
       .filter(([, score]) => score >= EMBEDDING_MIN_SIMILARITY)
       .map(([m]) => m),
   );
-  const rank = (m: Memory) => keywordScore(m, query) + (similarity.get(m) ?? 0) * 5;
+  const rank = (m: Memory) => (lexical.get(m) ?? 0) + (similarity.get(m) ?? 0) * 5;
   return memories
-    .filter((m) => m.importance >= 4 || overlap(m.fact, query) >= 2 || semantic.has(m))
+    .filter((m) => m.importance >= 4 || lexical.has(m) || semantic.has(m))
     .sort((a, b) => rank(b) - rank(a))
     .slice(0, limit)
     .sort((a, b) => a.turn - b.turn)

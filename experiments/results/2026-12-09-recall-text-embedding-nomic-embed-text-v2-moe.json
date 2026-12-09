@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09T04:49:10.404Z",
+  "date": "2026-12-09T05:00:36.684Z",
   "model": "text-embedding-nomic-embed-text-v2-moe",
   "baseUrl": "",
   "temperature": 0,
@@ -10,69 +10,104 @@
     "rows": [
       {
         "question": "who owes me money?",
-        "keyword": [],
-        "semantic": [
+        "wanted": [
           "Magistrate Hale owes Kael ten gold."
         ],
-        "ok": true
+        "word": [],
+        "fts": [
+          "Magistrate Hale owes Kael ten gold."
+        ],
+        "semantic": [
+          "Magistrate Hale owes Kael ten gold."
+        ]
       },
       {
         "question": "what did I promise?",
-        "keyword": [],
-        "semantic": [
+        "wanted": [
           "Kael promised Bren to say nothing to the guard."
         ],
-        "ok": true
+        "word": [],
+        "fts": [
+          "Kael promised Bren to say nothing to the guard."
+        ],
+        "semantic": [
+          "Kael promised Bren to say nothing to the guard."
+        ]
       },
       {
         "question": "am I hurt?",
-        "keyword": [],
-        "semantic": [
+        "wanted": [
           "Kael took 4 damage from a goblin's dart in the left arm."
         ],
-        "ok": true
+        "word": [],
+        "fts": [],
+        "semantic": [
+          "Kael took 4 damage from a goblin's dart in the left arm."
+        ]
       },
       {
         "question": "what am I carrying?",
-        "keyword": [],
+        "wanted": [
+          "Kael carries a brass earring shaped like a fish.",
+          "Kael found a black iron key under the stable hay."
+        ],
+        "word": [],
+        "fts": [
+          "Kael carries a brass earring shaped like a fish."
+        ],
         "semantic": [
           "The stolen item is a silver locket belonging to Hale's mother.",
           "The courier Sela, red-haired, headed east to the mill, half a day along the river.",
           "Kael carries a brass earring shaped like a fish."
-        ],
-        "ok": false
+        ]
       },
       {
         "question": "where did the courier go?",
-        "keyword": [],
+        "wanted": [
+          "The courier Sela, red-haired, headed east to the mill, half a day along the river."
+        ],
+        "word": [],
+        "fts": [
+          "The courier Sela, red-haired, headed east to the mill, half a day along the river."
+        ],
         "semantic": [
           "The stolen item is a silver locket belonging to Hale's mother.",
           "Kael promised Bren to say nothing to the guard.",
           "The courier Sela, red-haired, headed east to the mill, half a day along the river."
-        ],
-        "ok": true
+        ]
       },
       {
         "question": "anything about the mill?",
-        "keyword": [],
+        "wanted": [
+          "The courier Sela, red-haired, headed east to the mill, half a day along the river."
+        ],
+        "word": [],
+        "fts": [
+          "The courier Sela, red-haired, headed east to the mill, half a day along the river."
+        ],
         "semantic": [
           "Magistrate Hale owes Kael ten gold.",
           "The courier Sela, red-haired, headed east to the mill, half a day along the river.",
           "Tracks behind the barn lead toward the Thornwood."
-        ],
-        "ok": true
+        ]
       },
       {
         "question": "who is the stablehand?",
-        "keyword": [],
+        "wanted": [
+          "Bren is the stablehand at Hollow Bridge."
+        ],
+        "word": [],
+        "fts": [
+          "Bren is the stablehand at Hollow Bridge."
+        ],
         "semantic": [
           "Bren is the stablehand at Hollow Bridge.",
           "Kael found a black iron key under the stable hay."
-        ],
-        "ok": true
+        ]
       }
     ],
-    "keywordHits": 0,
+    "wordHits": 0,
+    "ftsHits": 5,
     "semanticHits": 6
   }
 }

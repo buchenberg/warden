@@ -13,6 +13,7 @@ import { loadScenario, scenarioBlock } from "../../content/scenario.js";
 import { characterStatusParts } from "../../cli/status.js";
 import type { CampaignState } from "../../store/state.js";
 import type { Embedder } from "../embeddings.js";
+import type { MemoryIndex } from "../../store/memory-index.js";
 import { findEntity } from "../../store/lookup.js";
 
 /**
@@ -69,15 +70,21 @@ async function currentScenarioBlock(state: CampaignState): Promise<string> {
 }
 
 /**
- * @param embedder semantic fact recall when an embedding model is configured;
- * null keeps the keyword rule. A failing endpoint degrades to that rule.
+ * @param opts.embedder semantic fact recall when an embedding model is
+ * configured; null keeps recall lexical.
+ * @param opts.indexFor the campaign's memory index (FTS5, fact vectors) from
+ * the store; without one the plain word-overlap rule stands in.
  */
-export function contextAssembly(embedder: Embedder | null = null): TurnMiddleware {
+export function contextAssembly(
+  opts: { embedder?: Embedder | null; indexFor?: ((state: CampaignState) => MemoryIndex | null) | null } = {},
+): TurnMiddleware {
+  const embedder = opts.embedder ?? null;
   return {
     name: "context-assembly",
     async assemble(ctx) {
       const scenarioText = await currentScenarioBlock(ctx.state);
-      const memories = await retrieveMemories(ctx.state, ctx.input, embedder);
+      const index = opts.indexFor?.(ctx.state) ?? null;
+      const memories = await retrieveMemories(ctx.state, ctx.input, { embedder, index });
       const messages: ChatMessage[] = assembleMessages(
         unsummarizedTurns(ctx.state).map((t) => ({ player: t.player, warden: t.warden })),
         ctx.state.summary,

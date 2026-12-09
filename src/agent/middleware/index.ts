@@ -20,7 +20,10 @@ export function defaultPipeline(
   opts: { store?: CampaignStore; env?: NodeJS.ProcessEnv; embedder?: Embedder | null } = {},
 ): TurnMiddleware[] {
   const pipeline = [
-    contextAssembly(opts.embedder ?? null),
+    contextAssembly({
+      embedder: opts.embedder ?? null,
+      indexFor: opts.store ? (state) => opts.store!.memoryIndex(state) : null,
+    }),
     debugLog(opts.env ?? process.env),
     transcriptRecorder(),
   ];
