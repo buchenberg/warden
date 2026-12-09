@@ -16,7 +16,10 @@
   <div id="picker" class="panel">
     <p id="picker-title">resume a campaign, or start a new one:</p>
     <div id="picker-list"></div>
-    <button id="new-campaign" class="primary">start a new campaign</button>
+    <div id="new-campaign-row">
+      <select id="scenario-select" title="the scenario a new campaign starts with"></select>
+      <button id="new-campaign" class="primary">start a new campaign</button>
+    </div>
     <!-- Shown only when the server demands a table token. -->
     <div id="auth" class="auth" hidden>
       <div id="auth-msg" class="dim"></div>

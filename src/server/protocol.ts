@@ -12,8 +12,14 @@ export type EventEnvelope = {
 
 /** Everything the server may send to a connected client. */
 export type ServerMessage =
-  /** Greeting on connect: saved campaign names, plus a CLI-provided default. */
-  | { type: "hello"; campaigns: string[]; hint?: string }
+  /** Greeting on connect: saved campaign names, the scenarios a new
+   * campaign may attach, plus a CLI-provided default. */
+  | {
+      type: "hello";
+      campaigns: string[];
+      scenarios: { id: string; title: string }[];
+      hint?: string;
+    }
   /** Session snapshot: after open, after each committed turn, after /save. */
   | { type: "session"; campaign: string; turn: number; status: string | null; notices: string[] }
   /** A forwarded engine event, exactly as the bus saw it. */
@@ -30,7 +36,11 @@ export type ServerMessage =
 
 /** Everything a client may send to the gateway. */
 export type ClientMessage =
-  /** Start or resume a session. No name: the server default, else a fresh one. */
-  | { type: "open"; name?: string }
+  /**
+   * Start or resume a session. No name: the server default, else a fresh one.
+   * The scenario (by id, from hello) attaches to the campaign being started —
+   * a resumed campaign keeps the scenario it saved with.
+   */
+  | { type: "open"; name?: string; scenario?: string }
   /** One player line: free text to the Warden, or a /command. */
   | { type: "input"; text: string };

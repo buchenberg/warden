@@ -22,6 +22,7 @@ import { EventBus } from "../events/bus.js";
 import { bootstrapSession, type BootstrappedSession, type SessionOptions } from "../cli/session.js";
 import { buildTools } from "../tools/entities.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
+import { listScenarios } from "../content/scenario.js";
 import { runTurn } from "../agent/loop.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
 import { statusLine } from "../cli/status.js";
@@ -137,12 +138,12 @@ export async function startWebServer(
       detachSocket(socket);
     });
     socket.on("message", (raw) => void onMessage(socket, raw.toString()));
-    // Greet with the save list; the client picks a campaign and opens it.
-    void store
-      .list()
-      .then((campaigns) => {
+    // Greet with the save list and the scenarios a new campaign may attach;
+    // the client picks and opens. Neither listing may hang the handshake.
+    void Promise.all([store.list(), listScenarios()])
+      .then(([campaigns, scenarios]) => {
         const hint = opts.session?.campaign;
-        send(socket, { type: "hello", campaigns, ...(hint ? { hint } : {}) });
+        send(socket, { type: "hello", campaigns, scenarios, ...(hint ? { hint } : {}) });
       })
       .catch((err) => send(socket, { type: "error", message: `could not list saves: ${(err as Error).message}` }));
   });
@@ -172,7 +173,7 @@ export async function startWebServer(
     if (msg.type === "open") {
       creation = creation.then(async () => {
         try {
-          await attachOrOpen(socket, msg.name);
+          await attachOrOpen(socket, msg.name, msg.scenario);
         } catch (err) {
           send(socket, { type: "error", message: `could not open campaign: ${(err as Error).message}` });
         }
@@ -199,14 +200,17 @@ export async function startWebServer(
   }
 
   /** Join an existing live session, or bootstrap the campaign into one. */
-  async function attachOrOpen(socket: WebSocket, name?: string): Promise<void> {
+  async function attachOrOpen(socket: WebSocket, name?: string, scenario?: string): Promise<void> {
     const requested = name ?? opts.session?.campaign;
     let session = requested === undefined ? undefined : sessions.get(requested);
     let notices: string[] = [];
     if (!session) {
-      // Not live: bootstrap (load-or-fresh, like every other surface).
+      // Not live: bootstrap (load-or-fresh, like every other surface). The
+      // scenario rides along like --scenario on the CLI; a resumed campaign
+      // keeps the scenario it saved with, so clients send it only for new ones.
+      const defaults = scenario === undefined ? opts.session ?? {} : { ...opts.session, scenario };
       const boot = await bootstrapSession(
-        requested === undefined ? opts.session ?? {} : { ...opts.session, campaign: requested },
+        requested === undefined ? defaults : { ...defaults, campaign: requested },
         store,
       );
       const actual = boot.state.campaignName;

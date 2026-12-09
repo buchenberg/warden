@@ -112,3 +112,12 @@ footer { border-top: 1px solid #22262d; padding: 10px 0 14px; }
 #say input:focus { outline: none; border-color: var(--warden); }
 #say input:disabled, #say button:disabled { opacity: 0.5; }
 #say button { white-space: nowrap; }
+#new-campaign-row { display: flex; gap: 8px; }
+#new-campaign-row select {
+  flex: 1;
+  font: inherit;
+  color: var(--ink);
+  background: #1b1f26;
+  border: 1px solid #2c323b;
+  padding: 6px 8px;
+}

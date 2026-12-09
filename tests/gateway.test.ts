@@ -1,5 +1,5 @@
 import { describe, expect, it, afterEach } from "vitest";
-import { mkdtemp } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { WebSocket } from "ws";
@@ -16,10 +16,27 @@ const ONE_REPLY = JSON.stringify([{ content: "The reeds whisper of goblins.", to
 
 let server: RunningWebServer | null = null;
 
-async function start(opts: { mockScript?: string }): Promise<RunningWebServer> {
+/** The scenarios hello offers: a controlled one, so the test is deterministic. */
+const SCENARIO_YAML = `id: test-bounty
+title: A Test Bounty
+premise: Someone burned a barn.
+acts:
+  - title: The Search
+    goal: Find the arsonist.
+`;
+
+async function start(opts: { mockScript?: string; scenario?: boolean }): Promise<RunningWebServer> {
   const dir = await mkdtemp(path.join(tmpdir(), "warden-gateway-"));
   const store = new SqliteStore();
   process.env.WARDEN_SAVES_DIR = dir;
+  const scenariosDir = path.join(dir, "scenarios");
+  if (opts.scenario) {
+    await mkdir(scenariosDir);
+    await writeFile(path.join(scenariosDir, "test-bounty.yaml"), SCENARIO_YAML);
+    process.env.WARDEN_SCENARIOS_DIR = scenariosDir;
+  } else {
+    process.env.WARDEN_SCENARIOS_DIR = path.join(dir, "none"); // does not exist
+  }
   server = await startWebServer(0, "127.0.0.1", {
     store,
     session: { mockScript: opts.mockScript ?? ONE_REPLY },
@@ -29,6 +46,7 @@ async function start(opts: { mockScript?: string }): Promise<RunningWebServer> {
 
 afterEach(async () => {
   delete process.env.WARDEN_SAVES_DIR;
+  delete process.env.WARDEN_SCENARIOS_DIR;
   await server?.close();
   server = null;
 });
@@ -70,7 +88,7 @@ describe("web gateway", () => {
     const client = await connect(srv.port);
 
     const hello = await client.next();
-    expect(hello).toEqual({ type: "hello", campaigns: [], hint: undefined });
+    expect(hello).toEqual({ type: "hello", campaigns: [], scenarios: [], hint: undefined });
 
     client.send({ type: "open" });
     const session = await client.next();
@@ -134,6 +152,32 @@ describe("web gateway", () => {
     // A named load is silent by design (the snapshot carries campaign+turn);
     // only fresh starts and scenario changes produce notices.
     expect(session.notices).toEqual([]);
+
+    await client.close();
+  });
+
+  it("offers scenarios in hello and attaches one to a new campaign", async () => {
+    const srv = await start({ scenario: true });
+    const client = await connect(srv.port);
+    const hello = await client.next();
+    expect(hello.type).toBe("hello");
+    if (hello.type !== "hello") throw new Error("unreachable");
+    expect(hello.scenarios).toEqual([{ id: "test-bounty", title: "A Test Bounty" }]);
+
+    // A new campaign opened with the scenario: the session snapshot carries
+    // it as a notice, the scenario is part of the saved state.
+    client.send({ type: "open", scenario: "test-bounty" });
+    const session = await client.next();
+    expect(session.type).toBe("session");
+    if (session.type !== "session") throw new Error("unreachable");
+    expect(session.notices.join("\n")).toContain("A Test Bounty");
+
+    client.send({ type: "input", text: "/save" });
+    const saved = await client.next();
+    expect(saved.type).toBe("saved");
+    const { SqliteStore: Store } = await import("../src/store/sqlite-store.js");
+    const state = await new Store().load(session.campaign);
+    expect(state.scenarioId).toBe("test-bounty");
 
     await client.close();
   });

@@ -3,7 +3,7 @@
  * NPC motivations, and endings. The harness injects the current act into the
  * Warden's context so the story has a shape even across long sessions.
  */
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { load as loadYaml } from "js-yaml";
@@ -45,6 +45,32 @@ function scenariosDir(): string {
 }
 
 const cache = new Map<string, Scenario>();
+
+/** Enough for a picker: which scenarios exist and what they are called. */
+export interface ScenarioSummary {
+  id: string;
+  title: string;
+}
+
+/** Every scenario in the scenarios dir, title-sorted; an unreadable dir is no scenarios. */
+export async function listScenarios(): Promise<ScenarioSummary[]> {
+  let files: string[];
+  try {
+    files = await readdir(scenariosDir());
+  } catch {
+    return [];
+  }
+  const scenarios: ScenarioSummary[] = [];
+  for (const file of files.filter((f) => f.endsWith(".yaml")).sort()) {
+    try {
+      const { id, title } = await loadScenario(file.slice(0, -".yaml".length));
+      scenarios.push({ id, title });
+    } catch {
+      // A malformed scenario must not take the picker down with it.
+    }
+  }
+  return scenarios.sort((a, b) => a.title.localeCompare(b.title));
+}
 
 /** Load a scenario by id (file content/scenarios/<id>.yaml). */
 export async function loadScenario(id: string): Promise<Scenario> {

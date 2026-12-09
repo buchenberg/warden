@@ -66,6 +66,19 @@ function handle(msg) {
       b.onclick = () => open(name);
       list.appendChild(b);
     }
+    // Scenarios attach to a new campaign; a resumed one keeps what it saved with.
+    const select = $("scenario-select");
+    select.replaceChildren();
+    const freeform = document.createElement("option");
+    freeform.value = "";
+    freeform.textContent = "freeform — no scenario";
+    select.appendChild(freeform);
+    for (const s of msg.scenarios ?? []) {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.title;
+      select.appendChild(opt);
+    }
     if (msg.hint) open(msg.hint);
   } else if (msg.type === "session") {
     $("picker").hidden = true;
@@ -98,9 +111,9 @@ function handle(msg) {
   }
 }
 
-function open(name) {
+function open(name, scenario) {
   addEntry("player", name ? `(resume ${name})` : "(new campaign)");
-  send({ type: "open", ...(name ? { name } : {}) });
+  send({ type: "open", ...(name ? { name } : {}), ...(scenario ? { scenario } : {}) });
 }
 
 function addEntry(kind, text) {
@@ -129,7 +142,7 @@ $("say").onsubmit = (ev) => {
   send({ type: "input", text });
 };
 
-$("new-campaign").onclick = () => open(null);
+$("new-campaign").onclick = () => open(null, $("scenario-select").value || undefined);
 
 setBusy(false);
 connect();

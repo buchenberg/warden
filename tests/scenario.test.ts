@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { loadScenario, scenarioBlock, currentAct } from "../src/content/scenario.js";
+import { describe, expect, it, afterEach } from "vitest";
+import { loadScenario, listScenarios, scenarioBlock, currentAct } from "../src/content/scenario.js";
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
 import { newState } from "../src/store/state.js";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 describe("scenario loader", () => {
   it("loads the sample one-shot with acts, npcs, and endings", async () => {
@@ -17,6 +20,33 @@ describe("scenario loader", () => {
 
   it("rejects malformed scenarios", async () => {
     await expect(loadScenario("no-such-scenario")).rejects.toThrow();
+  });
+
+  it("lists scenarios title-sorted and skips malformed ones", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "warden-scenarios-"));
+    process.env.WARDEN_SCENARIOS_DIR = dir;
+    await writeFile(
+      path.join(dir, "zeta.yaml"),
+      "id: zeta\ntitle: Zeta Run\npremise: p\nacts:\n  - title: One\n    goal: g\n",
+    );
+    await writeFile(
+      path.join(dir, "alpha.yaml"),
+      "id: alpha\ntitle: Alpha Run\npremise: p\nacts:\n  - title: One\n    goal: g\n",
+    );
+    await writeFile(path.join(dir, "broken.yaml"), "title: no id or acts\n");
+    const listed = await listScenarios();
+    expect(listed).toEqual([
+      { id: "alpha", title: "Alpha Run" },
+      { id: "zeta", title: "Zeta Run" },
+    ]);
+    await rm(dir, { recursive: true, force: true });
+    // A missing dir is no scenarios, not an error.
+    expect(await listScenarios()).toEqual([]);
+    delete process.env.WARDEN_SCENARIOS_DIR;
+  });
+
+  afterEach(() => {
+    delete process.env.WARDEN_SCENARIOS_DIR;
   });
 
   it("clamps act lookups and renders the block with goal and stakes", async () => {
