@@ -353,6 +353,15 @@ window showing 8–15, turns 5–7 were in neither. The cap is now
 `KEEP_RECENT_TURNS + SUMMARY_THRESHOLD` (12), the most the cadence produces
 before a regeneration; it only bites if the summarizer keeps failing.
 
+**Does the new order change how the models play?** The state now sits last,
+nearest the input, so the scenario harness was re-run after the change (8 runs
+per cell; the pre-change files are kept alongside):
+
+| Model | before → after | cells that moved |
+|---|---|---|
+| liquid/lfm2.5-1.2b | 24/56 → 24/56 | none — same cells; fewer failed calls in C and E (16 vs 40, 8 vs 48) |
+| deepseek-flash | 49/56 → 51/56 | C 4→5, E 5→6 — within the noise of 8 runs, not a claim |
+
 The state block is therefore a *late* system message. Templates that allow a
 single leading system message (bonsai's) will need it folded into the
 following user turn — a provider-shape concern, separate from caching, and
@@ -398,6 +407,7 @@ still pending (next steps, item 6).
 | `results/2026-12-09-budget-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-tool-tuning-shipped-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-context-growth-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
+| `results/2026-12-09-tool-tuning-stable-first-{liquid-lfm2.5-1.2b,deepseek-flash}.json` | as above | re-run after the stable-first reorder (section 9) |
 | `results/2026-12-09-budget-prism-ml-bonsai-27b.json` | prism-ml/bonsai-27b | 65,536 |
 | `results/2026-12-09-{budget,tool-tuning-shipped}-deepseek-flash.json` | deepseek-flash (hosted) | not reported by the provider |
 | `results/2026-12-09-tool-tuning-shipped-recursive-flint-latest-free.json` | ~recursive/flint-latest:free (hosted) | smoke run only (D, 1/1) |
