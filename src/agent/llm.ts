@@ -267,7 +267,25 @@ export class MockLlm implements Llm {
   }
 }
 
-/** Assemble the message list: system prompt, state, scenario, summary, durable facts, recent transcript, new input. */
+/**
+ * The largest verbatim window the summarizer's cadence produces before it is
+ * truncated: KEEP_RECENT_TURNS recent turns plus the SUMMARY_THRESHOLD older
+ * ones that accumulate before the next regeneration. Normally never reached;
+ * it only bounds the context if the summarizer keeps failing.
+ */
+export const MAX_UNSUMMARIZED_TURNS = 12;
+
+/**
+ * Assemble the message list, stable first and dynamic last, so a provider's
+ * prefix cache holds across turns. Everything before the transcript is
+ * byte-identical from one turn to the next: the persona always, the scenario
+ * within an act, the summary until it is regenerated. The transcript that
+ * follows is append-only between regenerations (the caller passes the turns
+ * the summary does not cover yet). What changes every turn — the facts this
+ * input recalls and the current game state — comes after the transcript, so
+ * it costs a cache miss on itself alone, and sits closest to the player's
+ * input where the model reads it.
+ */
 export function assembleMessages(
   history: { player: string; warden: string }[],
   summary: string,
@@ -275,24 +293,24 @@ export function assembleMessages(
   scenarioBlock: string,
   memories: string[],
   playerInput: string,
-  maxTurns = KEEP_RECENT_TURNS,
+  maxTurns = MAX_UNSUMMARIZED_TURNS,
 ): ChatMessage[] {
   const messages: ChatMessage[] = [{ role: "system", content: SYSTEM_PROMPT }];
-  if (stateBlock.trim()) {
-    messages.push({ role: "system", content: `Current game state (authoritative — your narration must match it):\n${stateBlock}` });
-  }
   if (scenarioBlock.trim()) {
     messages.push({ role: "system", content: `Campaign script (steer the story toward the current act's goal):\n${scenarioBlock}` });
   }
   if (summary.trim()) {
     messages.push({ role: "system", content: `Story so far:\n${summary}` });
   }
-  if (memories.length) {
-    messages.push({ role: "system", content: `Durable facts of the campaign:\n${memories.map((f) => `- ${f}`).join("\n")}` });
-  }
   for (const t of history.slice(-maxTurns)) {
     messages.push({ role: "user", content: t.player });
     messages.push({ role: "assistant", content: t.warden });
+  }
+  if (memories.length) {
+    messages.push({ role: "system", content: `Durable facts of the campaign:\n${memories.map((f) => `- ${f}`).join("\n")}` });
+  }
+  if (stateBlock.trim()) {
+    messages.push({ role: "system", content: `Current game state (authoritative — your narration must match it):\n${stateBlock}` });
   }
   messages.push({ role: "user", content: playerInput });
   return messages;

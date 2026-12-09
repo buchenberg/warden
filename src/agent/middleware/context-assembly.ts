@@ -1,13 +1,14 @@
 /**
  * Context assembly: builds the Warden's message list for the turn — persona
- * prompt, authoritative state excerpt, scenario block, rolling summary,
- * relevant durable facts, and the pruned recent transcript. This is the
- * loop's `assemble` middleware; swapping it changes everything the model
- * sees without touching the cycle.
+ * prompt, scenario block, rolling summary, the transcript the summary does
+ * not cover yet, and — last, where they break no cached prefix — the
+ * durable facts this input recalls and the authoritative state excerpt.
+ * This is the loop's `assemble` middleware; swapping it changes everything
+ * the model sees without touching the cycle.
  */
 import type { TurnMiddleware } from "../pipeline.js";
 import { assembleMessages, type ChatMessage } from "../llm.js";
-import { retrieveMemories } from "../memory.js";
+import { retrieveMemories, unsummarizedTurns } from "../memory.js";
 import { loadScenario, scenarioBlock } from "../../content/scenario.js";
 import { characterStatusParts } from "../../cli/status.js";
 import type { CampaignState } from "../../store/state.js";
@@ -72,7 +73,7 @@ export function contextAssembly(): TurnMiddleware {
     async assemble(ctx) {
       const scenarioText = await currentScenarioBlock(ctx.state);
       const messages: ChatMessage[] = assembleMessages(
-        ctx.state.transcript.map((t) => ({ player: t.player, warden: t.warden })),
+        unsummarizedTurns(ctx.state).map((t) => ({ player: t.player, warden: t.warden })),
         ctx.state.summary,
         stateExcerpt(ctx.state),
         scenarioText,

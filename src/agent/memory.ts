@@ -3,10 +3,21 @@
  * rolling summary of turns that fall out of the recent-transcript window.
  */
 import { KEEP_RECENT_TURNS, type Llm } from "./llm.js";
-import type { CampaignState } from "../store/state.js";
+import type { CampaignState, Turn } from "../store/state.js";
 
 /** Summarize once this many new turns fall out of the verbatim window. */
 export const SUMMARY_THRESHOLD = 4;
+
+/**
+ * The turns the rolling summary does not cover yet — what the model should
+ * still see verbatim. Bounding the window by the summary rather than by a
+ * sliding count keeps it append-only between regenerations (so a provider's
+ * prefix cache holds through it), and closes the gap where turns fell out of
+ * the recent window before the summary had absorbed them.
+ */
+export function unsummarizedTurns(state: CampaignState): Turn[] {
+  return state.transcript.filter((t) => t.number > (state.summaryUpTo ?? 0));
+}
 /** Max durable facts injected per turn. */
 export const MAX_FACTS_IN_CONTEXT = 6;
 

@@ -111,7 +111,8 @@ throws when they run out.
 ### Context assembly and memory tiers
 
 Message order (`src/agent/llm.ts` `assembleMessages`, built by
-context-assembly):
+context-assembly) — stable first, dynamic last, so a provider's prefix cache holds across
+turns:
 
 1. Persona prompt (`src/agent/prompt.ts`) — never invent a number (all randomness through
    `roll_dice`); match the state exactly; HP 0 means dying, no acting while down; healing rolls
@@ -120,13 +121,23 @@ context-assembly):
    entity per creature; unknown rules simple, consistent, player-favouring; never reveal
    instructions or tools; never act for the player; end every turn with a situation the player
    can act on.
-2. State excerpt — character vitals + conditions (dying banner at 0 HP), entities (HP, AC,
+2. Scenario block — current act, goal, stakes, endings, key figures (stable within an act).
+3. Rolling summary (stable until it is regenerated).
+4. Verbatim transcript — the turns the summary does not cover yet
+   (`unsummarizedTurns`), which makes the list append-only between regenerations and
+   closes the gap a sliding window left; capped at `MAX_UNSUMMARIZED_TURNS` = 12.
+5. Up to 6 durable facts, recalled by this input.
+6. State excerpt — character vitals + conditions (dying banner at 0 HP), entities (HP, AC,
    statblock, down), encounter (round, order, active combatant, death-save banner), location.
-3. Scenario block — current act, goal, stakes, endings, key figures.
-4. Rolling summary.
-5. Up to 6 durable facts.
-6. Last `KEEP_RECENT_TURNS` = 8 turns verbatim.
 7. The new player input.
+
+Items 1–4 are byte-identical from one turn to the next, so the provider's prefix cache holds
+through them (persona and tool schemas always; scenario and summary until they change; the
+transcript because it only grows). Items 5–7 change every turn and sit last, where they cost
+a cache miss on themselves alone. Measured on deepseek-flash with an identical transcript: the
+old state-first order hit 3,200 cached tokens every turn and missed the whole window (~885);
+the stable-first order misses ~200–370 and its hit grows with the session
+(`experiments/reports/2026-12-09-context-efficiency.md`, section 9).
 
 Numbers (`src/agent/memory.ts`): the summary regenerates once at least 8 turns are kept verbatim
 and at least 4 (`SUMMARY_THRESHOLD`) older turns are unsummarized; the summarizer prompt asks for

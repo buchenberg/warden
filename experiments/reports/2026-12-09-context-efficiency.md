@@ -316,6 +316,48 @@ batch was cancelled by choice after 12 runs: ~2 minutes per turn on the free
 endpoint and one client-side timeout. A 0/3, B 2/3, C 3/3, D 3/3 is a pace
 problem, not a verdict.
 
+## 9. Prompt cache: stable first, dynamic last
+
+Switching the default to a hosted model made the cache a line item, so the
+request shape was measured against DeepSeek's own accounting
+(`prompt_cache_hit_tokens` / `prompt_cache_miss_tokens`, in 64-token blocks)
+rather than reasoned about.
+
+**Before.** The assembled list was persona, *state*, scenario, summary, facts,
+the last 8 transcript turns, the input. The state block changes nearly every
+turn and sat at message two, so the prefix broke right after the persona; and
+the transcript window slid by one pair every turn. On four real consecutive
+turns the first request of each turn hit a flat 3,200 tokens (persona + tool
+schemas) and missed everything else — 416, 792, 1,169 — so the whole history
+was re-billed in full every turn.
+
+**After.** Stable blocks first (persona, scenario, summary), then the turns the
+summary does not cover yet — append-only between regenerations — then the
+per-turn dynamics (facts recalled by this input, the state excerpt), then the
+input. Same fixed transcript, same provider, only the order differs:
+
+| First request of turn | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| state-first (old) — hit / miss | 3,200 / 886 | 3,200 / 885 | 3,200 / 884 | 3,200 / 884 |
+| stable-first (new) — hit / miss | 3,200 / 538 | 3,456 / 368 | 3,712 / 198 | 3,712 / 285 |
+
+The old order's miss is the entire window and never shrinks; the new one caches
+each turn's pair for the next and misses only the latest additions. The
+turn-1 prompt is also ~350 tokens smaller because the window no longer repeats
+turns the summary already covers.
+
+Two side effects of bounding the window by the summary instead of a count: the
+list is append-only between regenerations (which is what lets the cache hold),
+and a continuity gap closes — with the summary covering turns 1–4 and the old
+window showing 8–15, turns 5–7 were in neither. The cap is now
+`KEEP_RECENT_TURNS + SUMMARY_THRESHOLD` (12), the most the cadence produces
+before a regeneration; it only bites if the summarizer keeps failing.
+
+The state block is therefore a *late* system message. Templates that allow a
+single leading system message (bonsai's) will need it folded into the
+following user turn — a provider-shape concern, separate from caching, and
+still pending (next steps, item 6).
+
 ## What to do next
 
 1. Persona pass for liquid: B shows the model refusing to *act* at all. The
@@ -333,10 +375,11 @@ problem, not a verdict.
 5. If a session ever needs more than ~10k tokens of history, the next lever
    is retrieval from the state block (page facts and entities in) rather than
    a bigger window; nothing measured here needs one.
-6. Merge consecutive system messages at the request boundary. The persona
-   stays the stable prefix for prompt caching, and Warden becomes portable to
-   templates that allow a single system message (bonsai took zero exploration
-   turns without it).
+6. Request-shape portability: merge the leading system messages (persona,
+   scenario, summary — all stable, so the cache is unaffected) and fold the
+   late state message into the following user turn, for templates that allow
+   a single leading system message (bonsai took zero exploration turns
+   otherwise). Measure the cache again after, as this section did.
 7. Decide the declared-outcome rule, then re-score E: must the Warden apply
    what the player states ("5 damage, apply it") or adjudicate it? deepseek-flash
    loses C and E entirely to adjudicating; E's pass criterion encodes "apply
