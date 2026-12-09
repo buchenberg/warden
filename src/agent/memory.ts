@@ -3,7 +3,8 @@
  * rolling summary of turns that fall out of the recent-transcript window.
  */
 import { KEEP_RECENT_TURNS, type Llm } from "./llm.js";
-import type { CampaignState, Turn } from "../store/state.js";
+import { cosine, roundVector, type Embedder } from "./embeddings.js";
+import type { CampaignState, Memory, Turn } from "../store/state.js";
 
 /** Summarize once this many new turns fall out of the verbatim window. */
 export const SUMMARY_THRESHOLD = 4;
@@ -50,15 +51,77 @@ function overlap(fact: string, query: string): number {
   return n;
 }
 
-/** Pick the durable facts most relevant to what is happening right now. */
-export function retrieveMemories(
+/** Importance plus shared words: the keyword rule's ranking. */
+function keywordScore(m: Memory, query: string): number {
+  return overlap(m.fact, query) * 2 + m.importance;
+}
+
+/** A stored vector is usable only against a query vector of the same length, all finite. */
+function usableVector(v: number[] | undefined, dim: number): v is number[] {
+  return Array.isArray(v) && v.length === dim && v.every((x) => typeof x === "number" && Number.isFinite(x));
+}
+
+const warned = new Set<string>();
+function warnOnce(message: string): void {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.error(`[warden] ${message}`);
+}
+
+/** The semantic route takes at most this many of the closest facts... */
+export const EMBEDDING_TOP_K = 3;
+/** ...provided each is at least this close (0..1 cosine; set from nomic-embed-text-v2-moe on seven paraphrases: true facts 0.21–0.61, nearest distractors ≤ 0.29 — a per-model heuristic, not a universal). */
+export const EMBEDDING_MIN_SIMILARITY = 0.2;
+
+/**
+ * Pick the durable facts most relevant to what is happening right now.
+ * Three routes in, one list out: importance (the Warden flagged it), shared
+ * words with the input, and — when an embedder is configured — meaning. The
+ * semantic route is what makes a paraphrase work: "who owes me money?" shares
+ * no word with "Magistrate Hale owes Kael ten gold", and the keyword rule
+ * needs two. Without an embedder, or when the endpoint fails, the keyword rule
+ * alone decides, exactly as before: recall degrades, the turn never fails.
+ *
+ * Vectors are filled in on first recall rather than at write time, so facts
+ * saved before an embedder existed — or added by a tool that knows nothing
+ * about embeddings — are picked up on their next appearance.
+ */
+export async function retrieveMemories(
   state: Pick<CampaignState, "memories">,
   query: string,
+  embedder: Embedder | null = null,
   limit = MAX_FACTS_IN_CONTEXT,
-): string[] {
-  return [...state.memories]
-    .filter((m) => m.importance >= 4 || overlap(m.fact, query) >= 2)
-    .sort((a, b) => overlap(b.fact, query) * 2 + b.importance - (overlap(a.fact, query) * 2 + a.importance))
+): Promise<string[]> {
+  const memories = state.memories;
+  const similarity = new Map<Memory, number>();
+  if (embedder && memories.length) {
+    try {
+      const [queryVector] = await embedder.embed([query]);
+      // A vector counts only if this model made it: cosine across models means nothing.
+      const stale = memories.filter((m) => m.embeddingModel !== embedder.model || !usableVector(m.embedding, queryVector!.length));
+      if (stale.length) {
+        const vectors = await embedder.embed(stale.map((m) => m.fact));
+        stale.forEach((m, i) => {
+          m.embedding = roundVector(vectors[i]!);
+          m.embeddingModel = embedder.model;
+        });
+      }
+      for (const m of memories) similarity.set(m, cosine(queryVector!, m.embedding!));
+    } catch (err) {
+      warnOnce(`fact recall: embedding failed (${err instanceof Error ? err.message : String(err)}) — using keyword recall`);
+    }
+  }
+  const semantic = new Set(
+    [...similarity]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, EMBEDDING_TOP_K)
+      .filter(([, score]) => score >= EMBEDDING_MIN_SIMILARITY)
+      .map(([m]) => m),
+  );
+  const rank = (m: Memory) => keywordScore(m, query) + (similarity.get(m) ?? 0) * 5;
+  return memories
+    .filter((m) => m.importance >= 4 || overlap(m.fact, query) >= 2 || semantic.has(m))
+    .sort((a, b) => rank(b) - rank(a))
     .slice(0, limit)
     .sort((a, b) => a.turn - b.turn)
     .map((m) => m.fact);

@@ -65,6 +65,10 @@ export interface Memory {
   fact: string;
   importance: number; // 1..5
   turn: number;
+  /** The fact's embedding, for semantic recall; rounded, and filled in on first recall once an embedding model is configured. */
+  embedding?: number[] | undefined;
+  /** Which model produced `embedding`; vectors from different models are never compared. */
+  embeddingModel?: string | undefined;
 }
 
 export interface DiceLogEntry {

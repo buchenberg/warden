@@ -197,7 +197,7 @@ export async function startWebServer(
       buildTools(),
       { state: boot.state, events: session.bus },
       input,
-      defaultPipeline(boot.llm, { store }),
+      defaultPipeline(boot.llm, { store, embedder: boot.embedder }),
     );
     send(socket, sessionSnapshot());
   }

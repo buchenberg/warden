@@ -145,6 +145,14 @@ under 250 words. Facts are selected when importance >= 4 or stopword-filtered ke
 >= 2, ranked by 2·overlap + importance, top 6 (`MAX_FACTS_IN_CONTEXT`). Bounds are counts only —
 no per-item size cap (gap 4).
 
+Durable facts (`src/agent/memory.ts` `retrieveMemories`): a fact enters context if its
+importance is ≥ 4, or it shares two content words with the input, or — with an embedding
+model configured (`src/agent/embeddings.ts`) — it is among the three closest by cosine and
+at least 0.2 similar. The semantic route is what makes paraphrases work; without an
+embedder, or when the endpoint fails or serves a different model than configured (LM
+Studio embeds with whichever model is loaded), the keyword rule alone decides. Vectors
+live on the fact, tagged with the model that made them, and are filled in on first recall.
+
 ### Tool catalog
 
 | Tool | Purpose |

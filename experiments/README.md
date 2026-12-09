@@ -10,6 +10,7 @@ log — never from the prose. Token counts are the server's own `usage` numbers.
 |---|---|---|
 | `budget.ts` | The fixed cost of every turn **per phase of play** (creation, exploration, scenario, combat) plus the fully loaded baseline, with each tool's schema measured on its own | `results/<date>-budget-<model>.json` |
 | `tool-tuning.ts` | Whether the model gets seven mechanical scenarios right — setup + roll, implicit search, implicit combat, an explicit check, applying damage, remembering a fact, a named-skill call — across tool and persona variants | `results/<date>-tool-tuning-<variant>-<model>.json` |
+| `recall.ts` | Durable-fact recall on paraphrased questions: the keyword rule against the configured embedding model | `results/<date>-recall-<model>.json` |
 | `context-growth.ts` | Prompt size over one scripted 40-turn session: growth per turn, when the rolling summary starts, where the prompt settles | `results/<date>-context-growth-<model>.json` |
 
 `lib.ts` is the shared harness: usage capture, scenario scoring, the budget
@@ -21,6 +22,7 @@ probe, and the markdown tables the scripts print.
 pnpm exec tsx experiments/budget.ts
 pnpm exec tsx experiments/tool-tuning.ts --variant=shipped,shortprompt,core --task=A,B,C --runs=8 --temp=0.7
 pnpm exec tsx experiments/context-growth.ts --turns=40
+pnpm exec tsx experiments/recall.ts
 ```
 
 Each script prints a markdown report to stdout (progress goes to stderr) and

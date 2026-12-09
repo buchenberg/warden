@@ -10,6 +10,7 @@ import { CampaignNotFoundError } from "../store/errors.js";
 import type { CampaignStore } from "../store/campaign-store.js";
 import { nextCampaignName, pickCampaign } from "./campaign-picker.js";
 import { HttpLlm, MockLlm, resolveConfig, type Llm } from "../agent/llm.js";
+import { resolveEmbedder, type Embedder } from "../agent/embeddings.js";
 
 export interface SessionOptions {
   campaign?: string | undefined;
@@ -19,6 +20,8 @@ export interface SessionOptions {
 }
 
 export interface BootstrappedSession {
+  /** Semantic fact recall when an embedding model is configured; null keeps the keyword rule. */
+  embedder: Embedder | null;
   state: CampaignState;
   llm: Llm;
   /** Startup messages the surface should show the player. */
@@ -67,5 +70,10 @@ export async function bootstrapSession(opts: SessionOptions, store: CampaignStor
     ? new MockLlm(JSON.parse(opts.mockScript))
     : new HttpLlm(resolveConfig());
 
-  return { state, llm, notices };
+  // A scripted mock session must not reach out to a real embedding endpoint
+  // just because the user's config names one.
+  const embedder = opts.mockScript ? null : resolveEmbedder();
+  if (embedder) notices.push(`fact recall: semantic, via ${embedder.model}`);
+
+  return { state, llm, embedder, notices };
 }

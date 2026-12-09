@@ -126,7 +126,7 @@ export async function startRepl(opts: {
     }
 
     try {
-      await runTurn(boot.llm, tools, { state, events: opts.events }, input, defaultPipeline(boot.llm, { store }));
+      await runTurn(boot.llm, tools, { state, events: opts.events }, input, defaultPipeline(boot.llm, { store, embedder: boot.embedder }));
       printStatus(state);
     } catch (err) {
       console.error(`error: ${(err as Error).message}`);

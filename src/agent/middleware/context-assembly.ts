@@ -12,6 +12,7 @@ import { retrieveMemories, unsummarizedTurns } from "../memory.js";
 import { loadScenario, scenarioBlock } from "../../content/scenario.js";
 import { characterStatusParts } from "../../cli/status.js";
 import type { CampaignState } from "../../store/state.js";
+import type { Embedder } from "../embeddings.js";
 import { findEntity } from "../../store/lookup.js";
 
 /**
@@ -67,17 +68,22 @@ async function currentScenarioBlock(state: CampaignState): Promise<string> {
   }
 }
 
-export function contextAssembly(): TurnMiddleware {
+/**
+ * @param embedder semantic fact recall when an embedding model is configured;
+ * null keeps the keyword rule. A failing endpoint degrades to that rule.
+ */
+export function contextAssembly(embedder: Embedder | null = null): TurnMiddleware {
   return {
     name: "context-assembly",
     async assemble(ctx) {
       const scenarioText = await currentScenarioBlock(ctx.state);
+      const memories = await retrieveMemories(ctx.state, ctx.input, embedder);
       const messages: ChatMessage[] = assembleMessages(
         unsummarizedTurns(ctx.state).map((t) => ({ player: t.player, warden: t.warden })),
         ctx.state.summary,
         stateExcerpt(ctx.state),
         scenarioText,
-        retrieveMemories(ctx.state, ctx.input),
+        memories,
         ctx.input,
       );
       ctx.messages = messages;

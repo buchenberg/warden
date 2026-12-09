@@ -367,6 +367,39 @@ single leading system message (bonsai's) will need it folded into the
 following user turn — a provider-shape concern, separate from caching, and
 still pending (next steps, item 6).
 
+## 10. Semantic recall of durable facts
+
+**The keyword rule was nearly inert.** `retrieveMemories` surfaced a fact only
+if its importance was ≥ 4 or it shared *two* content words with the input. On
+seven questions phrased the way a player would phrase them, with the right
+fact stored each time, it recalled **0/7** — even "who is the stablehand?"
+against "Bren is the stablehand at Hollow Bridge" shares one word. In play,
+the only facts getting through were the importance-≥4 ones.
+
+**An embedding model fixes it, and it is the edge model's job.** One decision,
+no chaining, no numbers, and an error costs one wrong fact in context. With
+`text-embedding-nomic-embed-text-v2-moe` (768-dim, local) through the shipped
+`retrieveMemories` (top 3, minimum 0.2): **6/7**, every wanted fact recalled
+under a strict all-wanted criterion. The miss is "what am I carrying?" — the
+earring makes the top three, the key ranks fourth. `experiments/recall.ts`
+reproduces it.
+
+**A correction.** An earlier reading attributed 7/7 to `lfm2.5-embedding-350m`.
+It was nomic's: LM Studio's embeddings endpoint serves whichever embedding
+model is loaded and ignores the requested id — the response's own `model`
+field said so, and two different requested ids returned byte-identical
+vectors. The Liquid embedding model could not be served by this LM Studio
+build at all ("No models loaded" while it was the only embedding model
+resident). Warden now verifies the model named in the response and falls back
+to the keyword rule with a warning when it differs, rather than mixing vectors
+from two models; each stored vector is tagged with the model that made it.
+
+Vectors are stored on the facts (rounded, ~6 KB each) and filled in on first
+recall; the recalled facts sit in the late "Durable facts" message, so none of
+this touches the cached prefix (section 9). The summary was evaluated for the
+small chat model too and rejected: lfm2.5-1.2b kept 5/10 planted facts and
+swapped the actors; deepseek-flash kept 10/10.
+
 ## What to do next
 
 1. Persona pass for liquid: B shows the model refusing to *act* at all. The
@@ -408,6 +441,7 @@ still pending (next steps, item 6).
 | `results/2026-12-09-tool-tuning-shipped-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-context-growth-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-tool-tuning-stable-first-{liquid-lfm2.5-1.2b,deepseek-flash}.json` | as above | re-run after the stable-first reorder (section 9) |
+| `results/2026-12-09-recall-text-embedding-nomic-embed-text-v2-moe.json` | nomic-embed-text-v2-moe (LM Studio) | section 10 |
 | `results/2026-12-09-budget-prism-ml-bonsai-27b.json` | prism-ml/bonsai-27b | 65,536 |
 | `results/2026-12-09-{budget,tool-tuning-shipped}-deepseek-flash.json` | deepseek-flash (hosted) | not reported by the provider |
 | `results/2026-12-09-tool-tuning-shipped-recursive-flint-latest-free.json` | ~recursive/flint-latest:free (hosted) | smoke run only (D, 1/1) |

@@ -81,6 +81,32 @@ default model; set `WARDEN_MODEL` to carry a model across on purpose. Rate-limit
 replies retry up to three times with backoff. Any OpenAI-compatible provider
 (Mistral API, OpenRouter, DeepSeek, local llama.cpp/vLLM, …) works.
 
+### Fact recall
+
+Durable facts (`add_memory`) come back into context three ways: the Warden
+flagged them important, they share two words with the player's input, or —
+when an embedding model is configured — they *mean* something close to it.
+The last route is what makes a paraphrase work: "who owes me money?" shares
+one word with "Magistrate Hale owes Kael ten gold", and the keyword rule needs
+two. Set `embeddingProvider` + `embeddingModel` (or `WARDEN_EMBEDDING_PROVIDER`
+/ `WARDEN_EMBEDDING_MODEL`); the key, if any, comes from `WARDEN_EMBEDDING_API_KEY`,
+`WARDEN_API_KEY` or the provider's own variable. A different provider than the
+Warden's is fine and often right: a 500 MB local embedding model can serve a
+hosted Warden. `experiments/recall.ts` measures the difference.
+
+```json
+{ "provider": "deepseek", "model": "deepseek-flash",
+  "embeddingProvider": "lmstudio", "embeddingModel": "text-embedding-nomic-embed-text-v2-moe" }
+```
+
+With LM Studio, load the embedding model (`lms load <id>`). Its embeddings
+endpoint serves whichever embedding model is loaded and ignores the requested
+id, so Warden checks the model named in the response: if it differs, recall
+falls back to the keyword rule and says so, rather than mixing vectors from
+two models. The same fallback covers any endpoint failure — a turn never
+breaks on recall. Vectors are stored on the facts themselves (rounded, a few
+KB each) and filled in the first time a fact is recalled.
+
 ### Configuration
 
 Settings can live in `~/.warden/config.json` instead of environment
@@ -91,6 +117,8 @@ optional; anything left out keeps its default:
 |---|---|---|
 | `provider` | `"openai"`, `"deepseek"`, `"openrouter"` or `"lmstudio"` | selects the default base URL, model, and key variable |
 | `model` | non-empty string | model name sent to the provider |
+| `embeddingProvider` | a provider name | where the embedding model lives (default: the Warden's own provider) |
+| `embeddingModel` | non-empty string | a small embedding model for semantic fact recall; unset keeps keyword recall |
 | `baseUrl` | non-empty string | OpenAI-compatible endpoint |
 | `apiKeyEnv` | non-empty string | environment variable that holds the API key |
 | `timeoutMs` | positive number | per-request timeout (default 120s) |

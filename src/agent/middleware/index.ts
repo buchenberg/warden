@@ -6,6 +6,7 @@
  */
 import type { TurnMiddleware } from "../pipeline.js";
 import type { Llm } from "../llm.js";
+import type { Embedder } from "../embeddings.js";
 import type { CampaignStore } from "../../store/campaign-store.js";
 import { contextAssembly } from "./context-assembly.js";
 import { transcriptRecorder } from "./transcript-recorder.js";
@@ -16,10 +17,10 @@ import { gameEvents } from "./events.js";
 
 export function defaultPipeline(
   llm: Llm,
-  opts: { store?: CampaignStore; env?: NodeJS.ProcessEnv } = {},
+  opts: { store?: CampaignStore; env?: NodeJS.ProcessEnv; embedder?: Embedder | null } = {},
 ): TurnMiddleware[] {
   const pipeline = [
-    contextAssembly(),
+    contextAssembly(opts.embedder ?? null),
     debugLog(opts.env ?? process.env),
     transcriptRecorder(),
   ];

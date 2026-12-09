@@ -22,6 +22,9 @@ export type ProviderName = keyof typeof PROVIDERS;
 export interface WardenConfig {
   provider?: ProviderName | undefined;
   model?: string | undefined;
+  /** A second, small model for fact recall; optional — without one, recall is keyword-only. */
+  embeddingProvider?: ProviderName | undefined;
+  embeddingModel?: string | undefined;
   baseUrl?: string | undefined;
   /** Environment variable holding the API key — the key itself never lives here. */
   apiKeyEnv?: string | undefined;
@@ -49,6 +52,8 @@ const CONFIG_FILE = path.join(".warden", "config.json");
 const KNOWN_KEYS = [
   "provider",
   "model",
+  "embeddingProvider",
+  "embeddingModel",
   "baseUrl",
   "apiKeyEnv",
   "timeoutMs",
@@ -141,6 +146,15 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
         cfg.provider = value as ProviderName;
         break;
       }
+      case "embeddingProvider": {
+        if (typeof value !== "string" || !Object.hasOwn(PROVIDERS, value)) {
+          throw new ConfigError(
+            `${file}: unknown embeddingProvider '${String(value)}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
+          );
+        }
+        cfg.embeddingProvider = value as ProviderName;
+        break;
+      }
       case "store": {
         if (value !== "sqlite" && value !== "json") fail(file, key, "'sqlite' or 'json'");
         cfg.store = value as "sqlite" | "json";
@@ -174,6 +188,7 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
         break;
       }
       case "model":
+      case "embeddingModel":
       case "baseUrl":
       case "apiKeyEnv":
       case "host": {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
@@ -61,9 +61,94 @@ describe("memory tools and retrieval", () => {
       { id: "2", fact: "Captain Ost owes Kael a favor", importance: 4, turn: 2 },
       { id: "3", fact: "the mine was sealed by the old duke", importance: 1, turn: 3 },
     ];
-    const facts = retrieveMemories(state, "I go find Ost at the tavern");
+    const facts = await retrieveMemories(state, "I go find Ost at the tavern");
     expect(facts).toContain("Captain Ost owes Kael a favor"); // relevant + important
     expect(facts).not.toContain("the mine was sealed by the old duke"); // irrelevant, low importance
+  });
+
+  it("keyword recall alone needs two shared words, so a one-word question finds nothing", async () => {
+    const state = newState("test");
+    state.memories = [{ id: "1", fact: "Bren is the stablehand at Hollow Bridge", importance: 2, turn: 1 }];
+    expect(await retrieveMemories(state, "who is the stablehand?")).toEqual([]);
+  });
+});
+
+/** An embedder whose "meaning" is a lookup table, so the semantic route can be tested without a model. */
+function fakeEmbedder(table: Record<string, number[]>) {
+  const calls: string[][] = [];
+  return {
+    model: "fake",
+    calls,
+    embed: async (texts: string[]) => {
+      calls.push(texts);
+      return texts.map((t) => table[t] ?? [0, 0, 1]); // unrelated by construction
+    },
+  };
+}
+
+describe("semantic fact recall", () => {
+  const HALE = "Magistrate Hale owes Kael ten gold";
+  const RAT = "The tavern keeper is secretly a wererat";
+  const MINE = "The mine was sealed by the old duke";
+
+  it("recalls a fact by meaning when no word is shared, and fills its vector in on first recall", async () => {
+    const state = newState("test");
+    state.memories = [
+      { id: "1", fact: HALE, importance: 2, turn: 1 },
+      { id: "2", fact: RAT, importance: 2, turn: 2 },
+      { id: "3", fact: MINE, importance: 1, turn: 3 },
+    ];
+    const embedder = fakeEmbedder({ [HALE]: [0.70710678, 0.70710678, 0], "who owes me money?": [0.70710678, 0.70710678, 0] });
+    expect(await retrieveMemories(state, "who owes me money?", embedder)).toEqual([HALE]);
+    // Backfilled, rounded, and persisted on the fact itself.
+    expect(state.memories[0]!.embedding).toEqual([0.70711, 0.70711, 0]);
+    expect(state.memories[2]!.embedding).toHaveLength(3);
+    // One call for the query, one batch for the facts that had no vector...
+    expect(embedder.calls.map((c) => c.length)).toEqual([1, 3]);
+    await retrieveMemories(state, "who owes me money?", embedder);
+    // ...and none again on the next turn: the vectors are already there.
+    expect(embedder.calls).toHaveLength(3);
+  });
+
+  it("takes only the closest few, and only when they are close enough", async () => {
+    const state = newState("test");
+    state.memories = ["a", "b", "c", "d", "e"].map((f, i) => ({ id: f, fact: `fact ${f}`, importance: 1, turn: i + 1 }));
+    // Query points along x. "a" and "b" are close, "c" is barely related, "d"/"e" are not.
+    const embedder = fakeEmbedder({
+      "what happened?": [1, 0, 0],
+      "fact a": [0.9, 0.43588989, 0],
+      "fact b": [0.8, 0.6, 0],
+      "fact c": [0.15, 0.98868599, 0],
+      "fact d": [0, 0, 1],
+      "fact e": [0.05, 0.99874922, 0],
+    });
+    expect(await retrieveMemories(state, "what happened?", embedder)).toEqual(["fact a", "fact b"]);
+  });
+
+  it("falls back to the keyword rule when the endpoint fails — the turn never breaks", async () => {
+    const state = newState("test");
+    state.memories = [
+      { id: "1", fact: HALE, importance: 2, turn: 1 },
+      { id: "2", fact: "Captain Ost owes Kael a favor", importance: 4, turn: 2 },
+    ];
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = { model: "broken", embed: async () => { throw new Error("No models loaded"); } };
+    expect(await retrieveMemories(state, "who owes me money?", broken)).toEqual(["Captain Ost owes Kael a favor"]);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0]![0]).toContain("No models loaded");
+    error.mockRestore();
+  });
+
+  it("re-embeds a fact whose stored vector no longer fits — or came from another model", async () => {
+    const embedder = fakeEmbedder({ [HALE]: [1, 0, 0], [RAT]: [1, 0, 0], "who owes me money?": [1, 0, 0] });
+    const state = newState("test");
+    state.memories = [
+      { id: "1", fact: HALE, importance: 2, turn: 1, embedding: [1, 0] }, // wrong shape
+      { id: "2", fact: RAT, importance: 2, turn: 2, embedding: [1, 0, 0], embeddingModel: "some other model" }, // right shape, wrong model
+    ];
+    await retrieveMemories(state, "who owes me money?", embedder);
+    expect(state.memories[0]!.embedding).toEqual([1, 0, 0]);
+    expect(state.memories.map((m) => m.embeddingModel)).toEqual(["fake", "fake"]);
   });
 });
 
