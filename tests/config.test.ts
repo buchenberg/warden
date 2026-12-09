@@ -48,15 +48,19 @@ describe("config file discovery", () => {
     const home = path.join(dir, "home");
     await mkdir(path.join(home, ".warden"), { recursive: true });
     const cfgFile = path.join(home, ".warden", "config.json");
-    await writeFile(cfgFile, JSON.stringify({ warden: { model: "from-home" } }));
+    await writeFile(cfgFile, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "from-home", "apiKey": "" } }));
     expect(userConfigPath(homeEnv(home))).toBe(cfgFile);
-    expect(loadUserConfig(homeEnv(home))).toEqual({ warden: { model: "from-home" } });
+    expect(loadUserConfig(homeEnv(home))).toEqual({
+      warden: { baseUrl: "https://api.test/v1", model: "from-home", apiKey: "" },
+    });
   });
 
   it("WARDEN_CONFIG overrides the path (absolute or working-directory relative)", async () => {
-    await writeFile(file, JSON.stringify({ warden: { model: "override" } }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "override", "apiKey": "" } }));
     expect(userConfigPath(env({ WARDEN_CONFIG: file }))).toBe(file);
-    expect(loadUserConfig(env({ WARDEN_CONFIG: file }))).toEqual({ warden: { model: "override" } });
+    expect(loadUserConfig(env({ WARDEN_CONFIG: file }))).toEqual({
+      warden: { baseUrl: "https://api.test/v1", model: "override", apiKey: "" },
+    });
     expect(userConfigPath(env({ WARDEN_CONFIG: "relative.json" }))).toBe(path.join(process.cwd(), "relative.json"));
   });
 });
@@ -76,7 +80,6 @@ describe("config file loading", () => {
           baseUrl: "https://example.test/v1",
           model: "deepseek-reasoner",
           apiKey: "sk-literal",
-          timeoutMs: 5000,
         },
         savesDir: "~/saves",
         scenariosDir: "/data/scenarios",
@@ -92,7 +95,6 @@ describe("config file loading", () => {
         baseUrl: "https://example.test/v1",
         model: "deepseek-reasoner",
         apiKey: "sk-literal",
-        timeoutMs: 5000,
       },
       savesDir: path.join(home, "saves"),
       scenariosDir: "/data/scenarios",
@@ -105,7 +107,7 @@ describe("config file loading", () => {
 
   it("expands a bare ~ to the home directory", async () => {
     const home = path.join(dir, "home");
-    await writeFile(file, JSON.stringify({ savesDir: "~" }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "m", "apiKey": "" }, savesDir: "~" }));
     const cfg = loadUserConfig(homeEnv(home, { WARDEN_CONFIG: file }));
     expect(cfg.savesDir).toBe(home);
   });
@@ -121,7 +123,7 @@ describe("config file loading", () => {
   });
 
   it("a section's apiKey may be empty — the endpoint takes no key", async () => {
-    await writeFile(file, JSON.stringify({ embedder: { baseUrl: "http://localhost:1234/v1", model: "e", apiKey: "" } }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "m", "apiKey": "" }, embedder: { baseUrl: "http://localhost:1234/v1", model: "e", apiKey: "" } }));
     expect(loadUserConfig(env({ WARDEN_CONFIG: file })).embedder?.apiKey).toBe("");
   });
 
@@ -160,18 +162,37 @@ describe("config file loading", () => {
     expect(msg).toContain("port");
   });
 
-  it("a wrong number type is rejected", async () => {
-    await writeFile(file, JSON.stringify({ warden: { timeoutMs: "soon" } }));
+  it("a section missing any of the three fields names them", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", apiKey: "" } }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
-    expect(msg).toContain("timeoutMs");
-    expect(msg).toMatch(/positive finite number/);
+    expect(msg).toContain("missing model");
+  });
+
+  it("there is no timeout field — timeouts are built in", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", apiKey: "", timeoutMs: 5000 } }));
+    const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
+    expect(msg).toContain("warden.timeoutMs");
+    expect(msg).toContain("baseUrl, model, apiKey");
+  });
+
+  it("a baseUrl must be an http(s) URL", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "api.example.com", model: "m", apiKey: "" } }));
+    const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
+    expect(msg).toContain("warden.baseUrl");
+    expect(msg).toMatch(/http\(s\) URL/);
+  });
+
+  it("the file needs a warden section — validated when the file loads", async () => {
+    await writeFile(file, JSON.stringify({ savesDir: "~/saves" }));
+    const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
+    expect(msg).toMatch(/needs a "warden" section/);
   });
 
   it("a wrong string type is rejected", async () => {
-    await writeFile(file, JSON.stringify({ warden: { model: 42 } }));
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: 42, apiKey: "" } }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
     expect(msg).toContain("model");
-    expect(msg).toMatch(/a string/);
+    expect(msg).toMatch(/non-empty string/);
   });
 
   it.each(["apiKey", "api_key", "key", "token"])("moves a top-level key field '%s' into a model section", async (k) => {
@@ -191,7 +212,7 @@ describe("config file loading", () => {
   });
 
   it("an unknown key inside a section is named with the allowed keys", async () => {
-    await writeFile(file, JSON.stringify({ warden: { provider: "deepseek" } }));
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", apiKey: "", provider: "deepseek" } }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: file }));
     expect(msg).toContain("warden.provider");
     expect(msg).toContain("baseUrl");
@@ -199,7 +220,7 @@ describe("config file loading", () => {
 
   it.each([0, 70000, 3.5])("rejects the out-of-range port %d", async (p) => {
     const f = path.join(dir, `port-${p}.json`);
-    await writeFile(f, JSON.stringify({ port: p }));
+    await writeFile(f, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "m", "apiKey": "" }, port: p }));
     const msg = expectConfigError(env({ WARDEN_CONFIG: f }));
     expect(msg).toContain("port");
     expect(msg).toMatch(/integer between 1 and 65535/);
@@ -208,17 +229,17 @@ describe("config file loading", () => {
 
 describe("cache and userPref", () => {
   it("caches by path until resetUserConfigCache()", async () => {
-    await writeFile(file, JSON.stringify({ warden: { model: "first" } }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "first", "apiKey": "" } }));
     const e = env({ WARDEN_CONFIG: file });
     expect(loadUserConfig(e).warden?.model).toBe("first");
-    await writeFile(file, JSON.stringify({ warden: { model: "second" } }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "second", "apiKey": "" } }));
     expect(loadUserConfig(e).warden?.model).toBe("first");
     resetUserConfigCache();
     expect(loadUserConfig(e).warden?.model).toBe("second");
   });
 
   it("the cache keys by home too — ~ expands against each load's home", async () => {
-    await writeFile(file, JSON.stringify({ savesDir: "~/saves" }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "m", "apiKey": "" }, savesDir: "~/saves" }));
     const homeA = path.join(dir, "home-a");
     const homeB = path.join(dir, "home-b");
     expect(loadUserConfig(homeEnv(homeA, { WARDEN_CONFIG: file })).savesDir).toBe(path.join(homeA, "saves"));
@@ -226,7 +247,7 @@ describe("cache and userPref", () => {
   });
 
   it("userPref prefers the environment, then the file value as a string", async () => {
-    await writeFile(file, JSON.stringify({ host: "file.example", port: 9999 }));
+    await writeFile(file, JSON.stringify({ warden: { "baseUrl": "https://api.test/v1", "model": "m", "apiKey": "" }, host: "file.example", port: 9999 }));
     expect(userPref("host", "WARDEN_HOST", env({ WARDEN_CONFIG: file }))).toBe("file.example");
     expect(userPref("host", "WARDEN_HOST", env({ WARDEN_CONFIG: file, WARDEN_HOST: "env.example" }))).toBe("env.example");
     expect(userPref("port", "WARDEN_PORT", env({ WARDEN_CONFIG: file }))).toBe("9999");

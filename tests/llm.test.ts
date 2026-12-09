@@ -78,7 +78,7 @@ describe("HttpLlm output truncation", () => {
   });
 });
 
-describe("resolveConfig — three fields, three sources", () => {
+describe("resolveConfig — the warden section is the whole config", () => {
   const env = (o: Record<string, string>) => o as unknown as NodeJS.ProcessEnv;
   let dir: string;
   let file: string;
@@ -91,46 +91,47 @@ describe("resolveConfig — three fields, three sources", () => {
 
   afterEach(() => resetUserConfigCache());
 
-  it("the file's warden section is the endpoint: baseUrl, model, apiKey", async () => {
+  it("uses the section verbatim — all three fields, no defaults", async () => {
     await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "sk-literal" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file }));
-    expect(cfg).toEqual({ baseUrl: "https://api.deepseek.com/v1", model: "deepseek-flash", apiKey: "sk-literal" });
+    expect(resolveConfig(env({ WARDEN_CONFIG: file }))).toEqual({
+      apiKey: "sk-literal",
+      baseUrl: "https://api.deepseek.com/v1",
+      model: "deepseek-flash",
+    });
   });
 
-  it("each of the three falls back to its WARDEN_* variable when the file is silent", () => {
-    const cfg = resolveConfig(env({ WARDEN_API_BASE: "https://x.test/v1", WARDEN_MODEL: "m1", WARDEN_API_KEY: "sk" }));
-    expect(cfg).toEqual({ baseUrl: "https://x.test/v1", model: "m1", apiKey: "sk" });
-  });
-
-  it("the file beats the environment, and an empty environment value counts as unset", async () => {
-    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://file.test/v1", model: "file-model" } }));
-    const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_API_BASE: "https://env.test/v1", WARDEN_MODEL: "env-model", WARDEN_API_KEY: "" }));
-    expect(cfg.baseUrl).toBe("https://file.test/v1");
-    expect(cfg.model).toBe("file-model");
-    expect(cfg.apiKey).toBe("");
-  });
-
-  it("no key is fine — the request simply carries no Authorization header", async () => {
-    const cfg = resolveConfig(env({ WARDEN_API_BASE: "http://localhost:1234/v1", WARDEN_MODEL: "liquid/lfm2.5-1.2b" }));
-    expect(cfg.apiKey).toBe("");
-  });
-
-  it("a missing baseUrl and a missing model each name the field to set", () => {
-    expect(() => resolveConfig(env({ WARDEN_MODEL: "m" }))).toThrow(/No baseUrl.*warden\.baseUrl/);
-    expect(() => resolveConfig(env({ WARDEN_API_BASE: "https://x.test/v1" }))).toThrow(/No model.*warden\.model/);
-  });
-
-  it("timeoutMs comes from the file and WARDEN_TIMEOUT_MS beats it", async () => {
-    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", timeoutMs: 1234 } }));
-    expect(resolveConfig(env({ WARDEN_CONFIG: file })).timeoutMs).toBe(1234);
-    expect(resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TIMEOUT_MS: "250" })).timeoutMs).toBe(250);
-  });
-
-  it("a ${VAR} apiKey reads the environment without the key ever living in the file", async () => {
+  it("${VAR} reads the key from the environment, and an unset variable is an error", async () => {
     await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", model: "m", apiKey: "${WARDEN_TEST_KEY}" } }));
     expect(resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_TEST_KEY: "sk" })).apiKey).toBe("sk");
-    resetUserConfigCache(); // the parse (where ${VAR} resolves) is cached
+    resetUserConfigCache();
     expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/WARDEN_TEST_KEY/);
+  });
+
+  it("an empty apiKey is a deliberate no-key endpoint", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "http://localhost:1234/v1", model: "liquid/lfm2.5-1.2b", apiKey: "" } }));
+    expect(resolveConfig(env({ WARDEN_CONFIG: file })).apiKey).toBe("");
+  });
+
+  it("the environment does not override or fill the section", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://file.test/v1", model: "file-model", apiKey: "file-key" } }));
+    const cfg = resolveConfig(
+      env({ WARDEN_CONFIG: file, WARDEN_API_BASE: "https://env.test/v1", WARDEN_MODEL: "env-model", WARDEN_API_KEY: "env-key" }),
+    );
+    expect(cfg).toEqual({ baseUrl: "https://file.test/v1", model: "file-model", apiKey: "file-key" });
+  });
+
+  it("no config file is an error that says what to add", () => {
+    expect(() => resolveConfig(env({ WARDEN_CONFIG: path.join(dir, "missing.json") }))).toThrow(/No warden configured.*baseUrl/);
+  });
+
+  it("a file without a warden section is rejected when it loads", async () => {
+    await writeFile(file, JSON.stringify({ savesDir: "~/saves" }));
+    expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/needs a "warden" section/);
+  });
+
+  it("an incomplete section names the missing field", async () => {
+    await writeFile(file, JSON.stringify({ warden: { baseUrl: "https://x.test/v1", apiKey: "" } }));
+    expect(() => resolveConfig(env({ WARDEN_CONFIG: file }))).toThrow(/missing model/);
   });
 });
 

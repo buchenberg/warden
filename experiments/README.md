@@ -1,10 +1,10 @@
 # Experiments
 
 Reproducible runs against a real model, with their results kept in this
-directory. Every script uses the provider and model configured in
-`~/.warden/config.json` (override with `WARDEN_MODEL`, `WARDEN_API_BASE`, …),
-drives the real agent loop, and scores outcomes from game state and the tool
-log — never from the prose. Token counts are the server's own `usage` numbers.
+directory. Every script uses the `warden` section of `~/.warden/config.json`
+(set `WARDEN_CONFIG` to point at another file), drives the real agent loop,
+and scores outcomes from game state and the tool log — never from the prose.
+Token counts are the server's own `usage` numbers.
 
 | Script | Measures | Results |
 |---|---|---|
@@ -51,12 +51,11 @@ Tool-tuning variants combine with `+`:
 
 ## Hosted providers
 
-The same scripts run against any OpenAI-compatible endpoint: point
-`WARDEN_API_BASE` and `WARDEN_MODEL` at it (and `WARDEN_API_KEY` at its key),
-or put the same three fields in the `warden` section of
-`~/.warden/config.json`. Results carry the model's listed context when the
-server reports one, and `WARDEN_MIN_INTERVAL_MS=3200` spaces requests for a
-per-minute free tier.
+The same scripts run against any OpenAI-compatible endpoint: write its
+`baseUrl`, `model` and `apiKey` into the `warden` section of
+`~/.warden/config.json` (or a file named by `WARDEN_CONFIG`). Results carry
+the model's listed context when the server reports one, and
+`WARDEN_MIN_INTERVAL_MS=3200` spaces requests for a per-minute free tier.
 
 ## Reports
 

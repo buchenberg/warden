@@ -61,18 +61,18 @@ memory index (full-text search and fact vectors, see *Fact recall*).
 REPL commands: `/save`, `/load <name>`, `/facts` (durable memories),
 `/summary` (the rolling story summary), `/help`, `/quit`.
 
-The Warden talks to any OpenAI-compatible chat API with tool calling. It
-needs two things — a base URL and a model id:
+The Warden talks to any OpenAI-compatible chat API with tool calling. It is
+configured entirely by `~/.warden/config.json`, whose `warden` section names
+the server, the model and the key:
 
-```bash
-WARDEN_API_BASE=https://api.deepseek.com/v1 WARDEN_MODEL=deepseek-flash \
-WARDEN_API_KEY=$DEEPSEEK_API_KEY pnpm start
+```json
+{ "warden": { "baseUrl": "https://api.deepseek.com/v1",
+              "model": "deepseek-flash", "apiKey": "${DEEPSEEK_API_KEY}" } }
 ```
 
-or the same three fields in the config file's `warden` section. The key is
-optional: `apiKey: ""` sends no `Authorization` header, which is what a local
-LM Studio, Ollama or llama.cpp server wants. Rate-limited (429) replies retry
-up to three times with backoff.
+`apiKey: ""` sends no `Authorization` header, which is what a local LM Studio,
+Ollama or llama.cpp server wants. Rate-limited (429) replies retry up to
+three times with backoff.
 
 ### Fact recall
 
@@ -131,14 +131,14 @@ optional; anything left out keeps its default:
 | `port` | integer 1–65535 | web surface port |
 
 The three model sections share one shape, and it is the whole contract — no
-provider table lives in code, so any OpenAI-compatible server works:
+provider table lives in code, so any OpenAI-compatible server works. Every
+field is required in every section that exists:
 
 | Field | Type | Meaning |
 |---|---|---|
 | `baseUrl` | non-empty string | the endpoint, e.g. `https://api.deepseek.com/v1`; `http://localhost:1234/v1` for LM Studio |
 | `model` | non-empty string | the model id sent there |
 | `apiKey` | string | sent as a bearer token; `""` means no key. `"${VAR}"` is replaced with that environment variable |
-| `timeoutMs` | positive number | per-request timeout (default 120 s for the Warden, 30 s bookkeeper, 20 s embedder) |
 
 `"${VAR}"` is the one indirection: it is substituted when the file loads and
 never written back, so `"apiKey": "${DEEPSEEK_API_KEY}"` keeps the file free
@@ -146,22 +146,24 @@ of the secret while a literal key still works. A reference to an unset
 variable is an error naming it, not a silent empty key. (There is no `.env`
 file — set the variable in your shell.)
 
-Every setting resolves the same way: the role's environment variable beats
-the config file, which beats the built-in default. `bookkeeper` and
-`embedder` may leave `baseUrl`/`apiKey` out and borrow the Warden's — naming
-just a `model` points the role at the Warden's server with the Warden's key.
-A section's empty `apiKey` is a deliberate "no key" and stops the borrow.
+`warden` is required; `bookkeeper` and `embedder` are optional, and a
+missing section means that role is off. A section that is present but
+incomplete is an error naming the missing fields, and nothing is inherited
+from another section — if the embedder runs on the same server as the Warden,
+it says so with its own three fields. Timeouts are built in (120 s for the
+Warden, 30 s bookkeeper, 20 s embedder) and are not configurable.
 
-Environment names mirror the sections: `WARDEN_API_BASE`, `WARDEN_MODEL`,
-`WARDEN_API_KEY`, `WARDEN_TIMEOUT_MS`, and the same with `BOOKKEEPER_` or
-`EMBEDDER_` in front.
+The file is validated when it loads, before any surface starts, so a broken
+or incomplete config exits with a message naming the section and field rather
+than failing mid-turn. `WARDEN_CONFIG` may point at a different file — that
+is the only environment variable the config reads.
 
 ```json
 {
   "warden": { "baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-flash",
               "apiKey": "${DEEPSEEK_API_KEY}" },
   "embedder": { "baseUrl": "http://localhost:1234/v1",
-                "model": "text-embedding-nomic-embed-text-v2-moe" },
+                "model": "text-embedding-nomic-embed-text-v2-moe", "apiKey": "" },
   "savesDir": "~/dnd/saves",
   "port": 8080
 }
@@ -171,7 +173,7 @@ A local LM Studio server — its model must be named, because it serves
 whichever model you loaded:
 
 ```json
-{ "warden": { "baseUrl": "http://localhost:1234/v1", "model": "liquid/lfm2.5-1.2b" } }
+{ "warden": { "baseUrl": "http://localhost:1234/v1", "model": "liquid/lfm2.5-1.2b", "apiKey": "" } }
 ```
 
 ### The bookkeeper split (optional)
@@ -195,16 +197,16 @@ breaking the turn.
 {
   "warden": { "baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-flash",
               "apiKey": "${DEEPSEEK_API_KEY}" },
-  "bookkeeper": { "model": "qwen/qwen3.7-flash" }
+  "bookkeeper": { "baseUrl": "https://api.deepseek.com/v1", "model": "qwen/qwen3.7-flash",
+                  "apiKey": "${DEEPSEEK_API_KEY}" }
 }
 ```
 
-The `bookkeeper` section takes exactly the same fields as `warden` and, with
-`baseUrl`/`apiKey` left out, borrows the Warden's. Its timeout defaults to
-30 s (it runs after the narration, holding the commit open). Environment
-overrides: `BOOKKEEPER_API_BASE`, `BOOKKEEPER_MODEL`, `BOOKKEEPER_API_KEY`,
-`BOOKKEEPER_TIMEOUT_MS`. Without a bookkeeper model, warden behaves exactly
-as before — the Warden does its own bookkeeping through tools.
+The `bookkeeper` section takes exactly the same three required fields as
+`warden` — repeating the server and key when it uses the same one. Its
+timeout is built in at 30 s (it runs after the narration, holding the commit
+open). Without a bookkeeper section, warden behaves exactly as before — the
+Warden does its own bookkeeping through tools.
 
 ### Offline / scripted runs
 
@@ -248,14 +250,15 @@ engine (`src/server/gateway.ts`).
 ### Docker
 
 ```bash
-docker compose up --build       # needs WARDEN_API_KEY in the environment or .env
+cp warden.config.json.example warden.config.json   # point it at your endpoint
+WARDEN_API_KEY=sk-... docker compose up --build
 ```
 
 Builds the image (node:24-slim, runs the same `tsx` entrypoint), maps
 port 3000, and keeps campaigns on a named `warden-data` volume
-(`/data/saves` inside the container). `WARDEN_API_KEY` passes through the
-environment — it is never baked into the image. For a custom API endpoint,
-set `WARDEN_API_BASE`/`WARDEN_MODEL` in the compose environment block.
+(`/data/saves` inside the container). The config file is mounted read-only
+at `/root/.warden/config.json`; its `"apiKey": "${WARDEN_API_KEY}"` resolves
+from the container environment, so the key is never baked into the image.
 
 ## Develop
 

@@ -1,9 +1,9 @@
 /**
  * User configuration file: ~/.warden/config.json holds one section per model
- * endpoint — `warden`, `bookkeeper`, `embedder` — and each section has the
- * same four optional fields: baseUrl, model, apiKey and timeoutMs. Nothing
- * about a provider lives in code: point `baseUrl` at any OpenAI-compatible
- * server and it works. The key may sit in the file as a literal, and the
+ * endpoint — `warden`, `bookkeeper`, `embedder` — and every section has the
+ * same three required fields: baseUrl, model and apiKey. Nothing about a
+ * provider lives in code: point `baseUrl` at any OpenAI-compatible server
+ * and it works. The key may sit in the file as a literal, and the
  * conventional form is a reference — `"${DEEPSEEK_API_KEY}"` — substituted
  * from the environment (and never written back), so the file itself can be
  * shared without carrying a credential.
@@ -12,19 +12,17 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 /**
- * One model endpoint. Every section has exactly these fields, and every
- * field is optional: what a section leaves out falls back to the role's
- * environment variable, then (for bookkeeper/embedder) the Warden's section.
+ * One model endpoint. Every section has exactly these three fields, all
+ * required, and nothing is filled in from anywhere else — a section names
+ * the server, the model and the key it uses, or it is an error.
  */
 export interface EndpointSection {
   /** OpenAI-compatible base URL, e.g. "https://api.deepseek.com/v1". */
-  baseUrl?: string | undefined;
+  baseUrl: string;
   /** The model id sent to the endpoint. */
-  model?: string | undefined;
+  model: string;
   /** Sent as a bearer token; "" means none. "${VAR}" reads VAR from the environment. */
-  apiKey?: string | undefined;
-  /** Per-request timeout in milliseconds. */
-  timeoutMs?: number | undefined;
+  apiKey: string;
 }
 
 /** The three roles a config section can configure, and the environment prefix each answers to. */
@@ -81,8 +79,8 @@ const LEGACY_TOP_LEVEL_KEYS = [
   "store",
 ] as const;
 
-/** The fields every endpoint section accepts — one shape for all three roles. */
-const ENDPOINT_KEYS = ["baseUrl", "model", "apiKey", "timeoutMs"] as const;
+/** The fields every endpoint section requires — one shape for all three roles. */
+const ENDPOINT_KEYS = ["baseUrl", "model", "apiKey"] as const;
 
 /** A `${VAR}` reference inside a string value. */
 const ENV_REF = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
@@ -144,24 +142,36 @@ function parseEndpointSection(file: string, role: ConfigRole, value: unknown, en
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     fail(file, role, `an object with ${ENDPOINT_KEYS.join(", ")}`);
   }
-  const section: EndpointSection = {};
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+  const given = value as Record<string, unknown>;
+  const missing = ENDPOINT_KEYS.filter((k) => !Object.hasOwn(given, k));
+  if (missing.length > 0) {
+    throw new ConfigError(
+      `${file}: the "${role}" section is missing ${missing.join(", ")} — every model section has ` +
+        `baseUrl, model and apiKey (apiKey may be "")`,
+    );
+  }
+  for (const k of Object.keys(given)) {
     if (!(ENDPOINT_KEYS as readonly string[]).includes(k)) {
       throw new ConfigError(`${file}: unknown config key '${role}.${k}' — allowed keys: ${ENDPOINT_KEYS.join(", ")}`);
     }
-    if (k === "timeoutMs") {
-      // JSON users write a bare number; a numeric string from a hand-edited file is accepted too.
-      const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
-      if (!Number.isFinite(n) || n <= 0) fail(file, `${role}.timeoutMs`, "a positive finite number");
-      section.timeoutMs = n;
-    } else {
-      if (typeof v !== "string") fail(file, `${role}.${k}`, "a string");
-      // apiKey may be "" — "this endpoint takes no key"; the others may not.
-      if (k !== "apiKey" && v === "") fail(file, `${role}.${k}`, "a non-empty string");
-      section[k as "baseUrl" | "model" | "apiKey"] = interpolate(file, `${role}.${k}`, v, env);
-    }
   }
-  return section;
+
+  const baseUrl = given.baseUrl;
+  if (!nonEmptyString(baseUrl)) fail(file, `${role}.baseUrl`, "a non-empty string");
+  try {
+    const url = new URL(baseUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("protocol");
+  } catch {
+    fail(file, `${role}.baseUrl`, "an http(s) URL, e.g. https://api.example.com/v1");
+  }
+  if (!nonEmptyString(given.model)) fail(file, `${role}.model`, "a non-empty string");
+  if (typeof given.apiKey !== "string") fail(file, `${role}.apiKey`, 'a string — "" when the endpoint takes no key');
+
+  return {
+    baseUrl: interpolate(file, `${role}.baseUrl`, baseUrl, env),
+    model: interpolate(file, `${role}.model`, given.model, env),
+    apiKey: interpolate(file, `${role}.apiKey`, given.apiKey, env),
+  };
 }
 
 /** Read and validate one config file. A missing or empty file is no settings. */
@@ -197,7 +207,9 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
             ? `use the "embedder" section: {"embedder": {"baseUrl": ..., "model": ...}}`
             : key === "provider"
               ? `there is no provider name — every model section carries its own baseUrl, model and apiKey, e.g. {"warden": {"baseUrl": ..., "model": ...}}`
-              : `use a model section: {"warden": {"${key === "apiKeyEnv" ? "apiKey" : key}": ...}}`;
+              : key === "timeoutMs"
+                ? "timeouts are built in (120 s warden, 30 s bookkeeper, 20 s embedder) — remove 'timeoutMs'"
+                : `use a model section: {"warden": {"${key === "apiKeyEnv" ? "apiKey" : key}": ...}}`;
       throw new ConfigError(`${file}: '${key}' is no longer a top-level setting — ${where}`);
     }
     if (!(KNOWN_KEYS as readonly string[]).includes(key)) {
@@ -236,6 +248,12 @@ function parseConfig(file: string, env: NodeJS.ProcessEnv): WardenConfig {
         break;
       }
     }
+  }
+  if (cfg.warden === undefined) {
+    throw new ConfigError(
+      `${file}: the config file needs a "warden" section — ` +
+        `{"warden": {"baseUrl": ..., "model": ..., "apiKey": ...}}`,
+    );
   }
   return cfg;
 }

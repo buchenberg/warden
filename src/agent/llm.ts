@@ -59,27 +59,16 @@ const DEFAULT_BACKOFF_MS = 1_000;
 
 export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
   const file = loadUserConfig(env);
-  const configPath = userConfigPath(env);
-  const section = file.warden ?? {};
-  const where = configPath ? `in ${configPath}` : "in the config file";
-
-  // Three fields, three sources, one order: the section, then the role's
-  // environment variable, then nothing. An empty environment value counts as
-  // unset; a section's empty apiKey means "this endpoint takes no key".
-  const baseUrl = section.baseUrl ?? (env.WARDEN_API_BASE || undefined);
-  const model = section.model ?? (env.WARDEN_MODEL || undefined);
-  const apiKey = section.apiKey ?? (env.WARDEN_API_KEY || undefined) ?? "";
-  if (baseUrl === undefined) {
-    throw new Error(`No baseUrl for the warden — set "warden.baseUrl" ${where}, or WARDEN_API_BASE.`);
+  const section = file.warden;
+  if (section === undefined) {
+    const where = userConfigPath(env) ?? "~/.warden/config.json";
+    throw new Error(
+      `No warden configured — add {"warden": {"baseUrl": ..., "model": ..., "apiKey": ...}} to ${where} ` +
+        `(or set WARDEN_CONFIG to a file that has one).`,
+    );
   }
-  if (model === undefined) {
-    throw new Error(`No model for the warden — set "warden.model" ${where}, or WARDEN_MODEL.`);
-  }
-
-  const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : section.timeoutMs;
-  const cfg: LlmConfig = { apiKey, baseUrl, model };
-  if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
-  return cfg;
+  // The section is the whole answer: no environment fallback, no defaults.
+  return { apiKey: section.apiKey, baseUrl: section.baseUrl, model: section.model };
 }
 
 /** Real client against an OpenAI-compatible /chat/completions endpoint. */

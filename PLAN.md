@@ -359,9 +359,9 @@ mid-turn combat needs; durable facts (`add_memory`) stayed with the Warden. The 
 (744c06c) landed after Milestone 5 (a94ab82), in this later work. Then fact recall grew a
 meaning route on top of FTS5 (an `embedder` model; 6/7 paraphrases instead of 5/7), and the
 config file was normalized into one endpoint shape for all three model roles — `warden`,
-`bookkeeper`, `embedder` (a413323): identical fields, the role's environment variable beating
-its section, and the bookkeeper/embedder borrowing the Warden's provider, base URL and key
-when they name only a model. The original per-step
+`bookkeeper`, `embedder`: identical required fields (baseUrl, model, apiKey), no provider
+table in code, `"${VAR}"` for keys, no inheritance between sections, and the whole file
+validated when it loads. The original per-step
 acceptance criteria are in the plan as first committed (675f005).
 
 ### Proposed next (a proposal — awaiting the owner's confirmation)
