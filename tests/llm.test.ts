@@ -90,7 +90,7 @@ describe("resolveConfig — provider/model/baseUrl must agree", () => {
   it("DEEPSEEK_API_KEY defaults to DeepSeek base and model", () => {
     const cfg = resolveConfig(env({ DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-chat");
+    expect(cfg.model).toBe("deepseek-flash");
   });
 
   it("OPENROUTER_API_KEY defaults to OpenRouter base and model", () => {
@@ -140,7 +140,7 @@ describe("resolveConfig — provider/model/baseUrl must agree", () => {
     const cfg = resolveConfig(env({ WARDEN_API_KEY: "", DEEPSEEK_API_KEY: "ds-sk" }));
     expect(cfg.apiKey).toBe("ds-sk");
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-chat");
+    expect(cfg.model).toBe("deepseek-flash");
   });
 });
 
@@ -185,7 +185,7 @@ describe("resolveConfig — the config file", () => {
     await writeFile(file, JSON.stringify({ provider: "openai" }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "deepseek", DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-chat");
+    expect(cfg.model).toBe("deepseek-flash");
   });
 
   it("apiKeyEnv wins over WARDEN_API_KEY and the provider's variable", async () => {
@@ -259,7 +259,7 @@ describe("resolveConfig — the config file", () => {
     await writeFile(file, JSON.stringify({ provider: "deepseek" }));
     const cfg = resolveConfig(env({ WARDEN_CONFIG: file, WARDEN_PROVIDER: "", DEEPSEEK_API_KEY: "sk" }));
     expect(cfg.baseUrl).toBe("https://api.deepseek.com/v1");
-    expect(cfg.model).toBe("deepseek-chat");
+    expect(cfg.model).toBe("deepseek-flash");
   });
 });
 

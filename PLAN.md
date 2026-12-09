@@ -101,7 +101,7 @@ store is attached), events, rolling-summary. A throwing hook aborts the remainin
 
 The LLM client (`src/agent/llm.ts`) is a thin OpenAI-compatible chat client, no streaming. Key
 precedence `WARDEN_API_KEY` → `DEEPSEEK_API_KEY` → `OPENROUTER_API_KEY`; base URL and default
-model follow the key (`gpt-4o-mini`, `deepseek-chat`, `mistralai/mistral-small-3.2-24b-instruct`),
+model follow the key (`gpt-4o-mini`, `deepseek-flash`, `mistralai/mistral-small-3.2-24b-instruct`),
 overridden by `WARDEN_API_BASE` and `WARDEN_MODEL`. Requests time out at `WARDEN_TIMEOUT_MS`
 (default 120 s). Only HTTP 429 is retried — 3 times, exponential backoff from 1 s; a timeout,
 network error, or 5xx fails the whole turn (gap 3). A reply cut by finish_reason "length" with

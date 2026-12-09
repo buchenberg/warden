@@ -9,7 +9,9 @@ import path from "node:path";
 
 export const PROVIDERS = {
   openai:     { baseUrl: "https://api.openai.com/v1",    model: "gpt-4o-mini",                               keyEnv: "OPENAI_API_KEY",     keyRequired: true },
-  deepseek:   { baseUrl: "https://api.deepseek.com/v1",  model: "deepseek-chat",                             keyEnv: "DEEPSEEK_API_KEY",   keyRequired: true },
+  // "deepseek-chat" is still served, but only as an alias the API reports back as
+  // deepseek-flash. Name the real id, so a repoint is a visible change and not a silent one.
+  deepseek:   { baseUrl: "https://api.deepseek.com/v1",  model: "deepseek-flash",                             keyEnv: "DEEPSEEK_API_KEY",   keyRequired: true },
   openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "mistralai/mistral-small-3.2-24b-instruct", keyEnv: "OPENROUTER_API_KEY", keyRequired: true },
   lmstudio:   { baseUrl: "http://localhost:1234/v1",     model: undefined,                                   keyEnv: "LMSTUDIO_API_KEY",   keyRequired: false },
 } as const;

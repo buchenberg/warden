@@ -52,7 +52,7 @@ const DEFAULT_BACKOFF_MS = 1_000;
 
 /** The default model must match the provider behind the base URL. */
 function defaultModelFor(baseUrl: string): string {
-  if (baseUrl.includes("deepseek")) return "deepseek-chat";
+  if (baseUrl.includes("deepseek")) return "deepseek-flash";
   if (baseUrl.includes("openrouter")) return "mistralai/mistral-small-3.2-24b-instruct";
   return "gpt-4o-mini"; // plain OpenAI-compatible endpoint
 }

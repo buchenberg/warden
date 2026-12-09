@@ -69,7 +69,7 @@ your rate limits, not a shared pool):
 |---|---|---|
 | `WARDEN_PROVIDER` | the provider's own base URL | the provider's own model |
 | `WARDEN_API_KEY` | `https://api.openai.com/v1` | `gpt-4o-mini` |
-| `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-flash` |
 | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/v1` | `mistralai/mistral-small-3.2-24b-instruct` |
 | `LMSTUDIO_API_KEY` (optional) | `http://localhost:1234/v1` | none — you name the loaded model |
 
@@ -113,7 +113,7 @@ set `model` in the file or `WARDEN_MODEL`.
 ```json
 {
   "provider": "deepseek",
-  "model": "deepseek-chat",
+  "model": "deepseek-flash",
   "savesDir": "~/dnd/saves",
   "port": 8080
 }
