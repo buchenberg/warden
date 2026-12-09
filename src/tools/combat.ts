@@ -73,9 +73,9 @@ const beginCombat: Tool = {
   spec: {
     name: "begin_combat",
     description:
-      "Start a structured encounter: call when a fight breaks out, listing EVERY participant " +
-      "(the player character plus each enemy). The tool rolls initiative for everyone (1d20 + " +
-      "dexterity modifier) and returns the turn order. Narrate order and whose turn it is, in-world.",
+      "Start a structured encounter when a fight breaks out, listing EVERY participant " +
+      "(the character and each enemy). Rolls initiative for all and returns the turn order; " +
+      "narrate whose turn it is.",
     parameters: {
       type: "object",
       properties: {
@@ -86,7 +86,7 @@ const beginCombat: Tool = {
             type: "object",
             properties: {
               name: { type: "string" },
-              dexterityScore: { type: "integer", description: "the combatant's DEX score if not the player character" },
+              dexterityScore: { type: "integer", description: "its DEX score, if not the player character" },
             },
             required: ["name"],
           },
@@ -143,26 +143,23 @@ const attackTool: Tool = {
   spec: {
     name: "attack",
     description:
-      "Resolve one attack completely: to-hit vs AC, crits, damage, and HP are computed and applied " +
-      "by the engine. attacker is the player character name (weapon required, e.g. 'longsword') " +
-      "or an entity with a statblock (attack name from its block, e.g. 'scimitar'). " +
-      "For a unique creature without a statblock, pass its attack line yourself via toHit, " +
-      "damageDice, damageMod (and range 'melee'/'ranged') — the engine still resolves everything. " +
-      "Use this for EVERY attack in combat — do not roll attack or damage dice yourself. " +
-      "During an encounter only the combatant whose turn it is may attack (the result names whose turn it is; " +
-      "call next_combatant to pass initiative). Attackers outside the initiative order — reactions, " +
-      "ambushes — are allowed and flagged in the result. " +
-      "Narrate exactly what it returns.",
+      "Resolve one attack completely: to-hit vs AC, crits, damage applied to HP. " +
+      "Use for EVERY attack in combat — never roll these yourself. " +
+      "attacker: the character's name with a weapon (e.g. 'longsword'), or an entity with a " +
+      "statblock with an attack name from its block (e.g. 'scimitar'); a unique creature without " +
+      "a statblock needs toHit, damageDice and damageMod. Only the combatant whose turn it is may " +
+      "attack (out-of-order reactions and ambushes are allowed and flagged); call next_combatant " +
+      "to pass the turn. Narrate exactly what it returns.",
     parameters: {
       type: "object",
       properties: {
         attacker: { type: "string" },
-        weapon: { type: "string", description: "player: weapon name; monster: attack name; unique creature: a short label" },
+        weapon: { type: "string", description: "weapon or attack name; a short label for a unique creature" },
         target: { type: "string" },
-        toHit: { type: "integer", description: "unique creatures without a statblock: the attack's to-hit bonus" },
-        damageDice: { type: "string", description: "unique creatures without a statblock: damage dice, e.g. '1d8'" },
-        damageMod: { type: "number", description: "unique creatures without a statblock: damage modifier" },
-        range: { type: "string", enum: ["melee", "ranged"], description: "unique creatures without a statblock" },
+        toHit: { type: "integer", description: "no statblock: the attack's to-hit bonus" },
+        damageDice: { type: "string", description: "no statblock: damage dice, e.g. '1d8'" },
+        damageMod: { type: "number", description: "no statblock: damage modifier" },
+        range: { type: "string", enum: ["melee", "ranged"], description: "no statblock only" },
       },
       required: ["attacker", "weapon", "target"],
     },
@@ -334,8 +331,8 @@ const nextCombatant: Tool = {
   spec: {
     name: "next_combatant",
     description:
-      "Pass initiative to the next combatant (wraps to a new round at the end of the order). " +
-      "Call it when a combatant's turn ends; the tool returns whose turn is next.",
+      "Pass initiative to the next combatant (a new round after the last). " +
+      "Call it when a combatant's turn ends; returns whose turn is next.",
     parameters: { type: "object", properties: {} },
   },
   run(_args, ctx) {
@@ -356,7 +353,7 @@ const nextCombatant: Tool = {
 const endCombat: Tool = {
   spec: {
     name: "end_combat",
-    description: "End the active encounter (fight over, combatants fled, or a lull). Initiative tracking stops.",
+    description: "End the active encounter (fight over, fled, or a lull).",
     parameters: { type: "object", properties: {} },
   },
   run(_args, ctx) {

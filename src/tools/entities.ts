@@ -3,7 +3,7 @@
  * tracked beings. All validation happens here, not in the model.
  */
 import type { Entity, Item } from "../store/state.js";
-import { applyHpDelta, createSheet } from "../engine/character.js";
+import { ABILITY_KEYS, STANDARD_ARRAY, applyHpDelta, createSheet, CLASS_HIT_DICE } from "../engine/character.js";
 import type { Tool, ToolContext, ToolResult } from "./index.js";
 import { rollDice } from "./index.js";
 import { ToolError, type ToolErrorCode } from "./errors.js";
@@ -22,42 +22,67 @@ function num(args: Record<string, unknown>, key: string): number | undefined {
   return typeof v === "number" ? v : undefined;
 }
 
+/** An ability score as a model may send it: a number, or a numeric string. */
+function score(value: unknown): unknown {
+  return typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+}
+
 const setCharacter: Tool = {
   spec: {
     name: "set_character",
     description:
-      "Create (or fully replace) the player character. Call once, after the player has chosen " +
-      "name and class and the six ability scores are settled (standard array 15,14,13,12,10,8 " +
-      "unless the player asks otherwise). The tool computes HP, AC and proficiency bonus; " +
-      "narrate those numbers from the tool result only.",
+      "Create (or fully replace) the player character, once the player has a name and a class. " +
+      "Omit abilities to use the standard array (15,14,13,12,10,8). " +
+      "Returns the sheet: narrate its HP and AC exactly as reported.",
     parameters: {
       type: "object",
       properties: {
         name: { type: "string" },
-        class: { type: "string", description: "one of: barbarian, bard, cleric, druid, fighter, monk, paladin, ranger, rogue, sorcerer, warlock, wizard" },
+        // The class list comes from the rules table, so the schema cannot drift from it.
+        class: { type: "string", enum: Object.keys(CLASS_HIT_DICE) },
         level: { type: "integer", description: "default 1" },
         abilities: {
           type: "object",
-          description: "the six scores",
+          description:
+            'optional: all six scores, e.g. {"str":15,"dex":14,"con":13,"int":12,"wis":10,"cha":8}; omit for the standard array',
           properties: {
             str: { type: "integer" }, dex: { type: "integer" }, con: { type: "integer" },
             int: { type: "integer" }, wis: { type: "integer" }, cha: { type: "integer" },
           },
-          required: ["str", "dex", "con", "int", "wis", "cha"],
+          required: [...ABILITY_KEYS],
         },
-        hpMax: { type: "integer", description: "override max HP (default: class hit die + con modifier)" },
-        ac: { type: "integer", description: "override AC (default: 10 + dex modifier, unarmored)" },
+        hpMax: { type: "integer", description: "optional override of max HP" },
+        ac: { type: "integer", description: "optional override of AC" },
       },
-      required: ["name", "class", "abilities"],
+      required: ["name", "class"],
     },
   },
   run(args, ctx) {
+    // No scores at all: the standard array, so a model that knows only the
+    // name and class can still create the sheet. Some-but-not-all scores is
+    // an error: filling the gaps silently would hand the player a spread
+    // they never chose.
+    const given = args.abilities as Record<string, unknown> | null | undefined;
+    const hasAny = !!given && Object.keys(given).length > 0;
+    if (hasAny) {
+      const missing = ABILITY_KEYS.filter((k) => typeof score(given[k]) !== "number");
+      if (missing.length > 0) {
+        throw new ToolError(
+          `set_character got only some ability scores (missing: ${missing.join(", ")}). ` +
+            `Send all six — "abilities": ${JSON.stringify(STANDARD_ARRAY)} — or omit abilities to use the standard array.`,
+          "invalid_args",
+        );
+      }
+    }
     try {
       ctx.state.character = createSheet({
         name: String(args.name ?? ""),
         class: String(args.class ?? ""),
         level: num(args, "level"),
-        abilities: (args.abilities as Record<string, number>) ?? {},
+        // All six were checked above, and createSheet validates each again.
+        abilities: hasAny
+          ? (Object.fromEntries(ABILITY_KEYS.map((k) => [k, score(given![k])])) as Record<string, number>)
+          : { ...STANDARD_ARRAY },
         hpMax: num(args, "hpMax"),
         ac: num(args, "ac"),
       });
@@ -94,15 +119,15 @@ const updateEntity: Tool = {
   spec: {
     name: "update_entity",
     description:
-      "Apply a change to the character or a tracked entity: damage/healing (hp_delta), " +
-      "inventory (add_items/remove_items), gold (gold_delta), conditions (add_conditions/remove_conditions), " +
-      "or register a new NPC/creature (create with kind and description). " +
-      "Every mechanical consequence in your narration must have gone through this tool first.",
+      "Apply one change to the character or a tracked entity: hp_delta (damage/healing), " +
+      "add_items, remove_items, gold_delta, add_conditions, remove_conditions, set_notes, " +
+      "or create to register a new NPC, creature, object, or place (a statblock derives its AC and HP). " +
+      "Every mechanical change goes through this before you narrate it.",
     parameters: {
       type: "object",
       properties: {
         name: { type: "string" },
-        hp_delta: { type: "number", description: "negative for damage, positive for healing" },
+        hp_delta: { type: "number", description: "negative = damage, positive = healing" },
         add_items: { type: "array", items: { type: "object", properties: { name: { type: "string" }, qty: { type: "integer" }, description: { type: "string" } }, required: ["name"] } },
         remove_items: { type: "array", items: { type: "object", properties: { name: { type: "string" }, qty: { type: "integer" } }, required: ["name"] } },
         gold_delta: { type: "number" },
@@ -111,13 +136,13 @@ const updateEntity: Tool = {
         set_notes: { type: "object", description: "freeform notes for entities, e.g. {\"mood\": \"suspicious\"}" },
         create: {
           type: "object",
-          description: "register a new entity if it does not exist",
+          description: "register a new entity under this name if it does not exist",
           properties: {
             kind: { type: "string", enum: ["npc", "creature", "object", "place"] },
-            description: { type: "string" },
-            hpMax: { type: "integer" },
-            ac: { type: "integer", description: "armor class (required for creatures that fight)" },
-            statblock: { type: "string", description: "SRD monster id, e.g. 'goblin', 'wolf', 'skeleton'" },
+            description: { type: "string", description: "what it is, in a phrase" },
+            hpMax: { type: "integer", description: "max HP, if there is no statblock" },
+            ac: { type: "integer", description: "AC, if there is no statblock" },
+            statblock: { type: "string", description: "SRD monster id, e.g. 'goblin'" },
           },
           required: ["kind", "description"],
         },

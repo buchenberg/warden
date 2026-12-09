@@ -59,7 +59,12 @@ export async function dispatchTool(
 ): Promise<ToolDispatchResult> {
   const tool = tools.get(call.name);
   if (!tool) {
-    return { ok: false, json: { error: `unknown tool: ${call.name}` } };
+    // Name the alternatives: a model that guessed a tool name can recover
+    // in one round instead of guessing again.
+    return {
+      ok: false,
+      json: { error: `unknown tool: ${call.name}. available: ${[...tools.keys()].join(", ")}` },
+    };
   }
   let args: Record<string, unknown>;
   try {
@@ -123,14 +128,14 @@ export const rollDice: Tool = {
   spec: {
     name: "roll_dice",
     description:
-      "Roll dice. Use for every check, attack, save, damage, or random table. " +
-      "Never invent a roll result: if a roll is needed, call this tool first, then narrate its actual result. " +
-      "Supports expressions like '1d20+5', '2d6', '4d6kh3' (keep highest 3), '1d20-2+1d4'.",
+      "Roll dice for any check, save, damage roll, or random table — call it first, then narrate the " +
+      "actual result; never invent a number. In structured combat, attacks go through the attack tool. " +
+      "Expressions like '1d20+5', '2d6', '4d6kh3' (keep highest 3), '1d20-2+1d4'.",
     parameters: {
       type: "object",
       properties: {
-        expression: { type: "string", description: "Dice expression, e.g. '1d20+3'" },
-        reason: { type: "string", description: "Why the roll is made, e.g. 'perception check'" },
+        expression: { type: "string", description: "e.g. '1d20+3'" },
+        reason: { type: "string", description: "what the roll is for, e.g. 'perception check'" },
       },
       required: ["expression", "reason"],
     },

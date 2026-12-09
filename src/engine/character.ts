@@ -22,6 +22,16 @@ export const CLASS_HIT_DICE: Record<string, number> = {
 
 export const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"] as const;
 
+/** The standard array (SRD 5.1): the scores a sheet gets when none were chosen. */
+export const STANDARD_ARRAY: Readonly<Record<(typeof ABILITY_KEYS)[number], number>> = {
+  str: 15,
+  dex: 14,
+  con: 13,
+  int: 12,
+  wis: 10,
+  cha: 8,
+};
+
 export function abilityModifier(score: number): number {
   return Math.floor((score - 10) / 2);
 }

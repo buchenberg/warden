@@ -10,14 +10,12 @@ const rulesLookup: Tool = {
   spec: {
     name: "rules_lookup",
     description:
-      "Search the SRD rules data: conditions (blinded, prone, unconscious...), monsters " +
-      "(goblin, wolf, skeleton... with AC, HP, attacks), weapons (damage dice, properties), " +
-      "spells (fireball, healing word... with casting stats), and magic items (bag of holding...). " +
+      "Search the SRD: conditions, monsters (with AC, HP, attacks), weapons, spells, magic items. " +
       "Use it before adjudicating a condition, statting a creature, casting a spell, or equipping " +
       "an item — cite the data, don't improvise it.",
     parameters: {
       type: "object",
-      properties: { query: { type: "string", description: "name or keyword, e.g. 'unconscious', 'goblin', 'fireball'" } },
+      properties: { query: { type: "string", description: "name or keyword, e.g. 'prone', 'goblin', 'fireball'" } },
       required: ["query"],
     },
   },

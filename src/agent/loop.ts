@@ -13,6 +13,17 @@ import { runHook, runBeforeRound, runAfterToolCall, type TurnMiddleware, type Tu
 
 export const MAX_TOOL_ROUNDS = 10;
 
+/**
+ * The forced final round, once the tool budget is spent. It asks for an
+ * honest pause, not an outcome: anything that still needed a tool call
+ * stays unresolved, because narrating it here would mean inventing it.
+ */
+export const FORCED_NARRATION_PROMPT =
+  "(Your tool budget for this turn is used up, so no more tool calls are possible. " +
+  "Do not resolve or decide anything that would have needed one: leave any unresolved roll, " +
+  "attack, or check open. Narrate the scene exactly as it stands from the tool results so far, " +
+  "then hand the turn back to the player.)";
+
 export interface TurnOutcome {
   narration: string;
   toolCalls: { name: string; args: string; result: string }[];
@@ -79,7 +90,7 @@ export async function runTurn(
   await runBeforeRound(middlewares, turn, MAX_TOOL_ROUNDS);
   turn.rounds = MAX_TOOL_ROUNDS + 1;
   const forced = await llm.chat(
-    [...turn.messages, { role: "user", content: "(Resolve the scene now and narrate the outcome without further rolls.)" }],
+    [...turn.messages, { role: "user", content: FORCED_NARRATION_PROMPT }],
     [],
   );
   turn.narration = forced.content?.trim() ?? "";

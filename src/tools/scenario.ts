@@ -10,10 +10,8 @@ const advanceAct: Tool = {
   spec: {
     name: "advance_act",
     description:
-      "Move the story to the next act of the scenario. Call it as soon as the current act's " +
-      "goal is genuinely met (the camp found, the confrontation settled...). Returns the new " +
-      "act's goal and stakes, which you then steer toward. Do not call it if the goal is " +
-      "still open.",
+      "Move the story to the scenario's next act. Call it only once the current act's goal is " +
+      "genuinely met; returns the new act's goal and stakes to steer toward.",
     parameters: { type: "object", properties: {} },
   },
   async run(_args, ctx) {

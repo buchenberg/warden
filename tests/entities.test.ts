@@ -3,7 +3,7 @@ import { abilityModifier, applyHpDelta, createSheet, proficiencyBonus } from "..
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
-import { migrate, newState, type LegacySave } from "../src/store/state.js";
+import { migrate, newState, type CharacterSheet, type LegacySave } from "../src/store/state.js";
 
 describe("character engine", () => {
   it("derives level-1 stats from the standard array", () => {
@@ -204,5 +204,52 @@ describe("update_entity atomicity (validate before mutate)", () => {
     await expect(
       updateEntity().run({ name: "goblin", add_items: [{ name: "sword" }] }, { state }),
     ).rejects.toMatchObject({ code: "invalid_args", message: /only apply to the player character/ });
+  });
+});
+
+describe("set_character", () => {
+  const setCharacter = () => buildTools().get("set_character")!;
+  const sheetOf = (r: { json: unknown }) => (r.json as { character: CharacterSheet }).character;
+
+  it("uses the standard array when no abilities are given", async () => {
+    const state = newState("test");
+    const sheet = sheetOf(await setCharacter().run({ name: "Kael", class: "fighter" }, { state }));
+    expect(sheet.abilities).toEqual({ str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 });
+    expect(sheet.hp).toEqual({ current: 11, max: 11 }); // d10 hit die + con +1
+    expect(sheet.ac).toBe(12); // 10 + dex +2
+    expect(state.character?.name).toBe("Kael");
+  });
+
+  it("treats an empty abilities object as no scores", async () => {
+    const sheet = sheetOf(await setCharacter().run({ name: "Kael", class: "rogue", abilities: {} }, { state: newState("test") }));
+    expect(sheet.abilities.str).toBe(15);
+  });
+
+  it("does not require abilities in its schema, but requires all six when present", () => {
+    const params = setCharacter().spec.parameters as { required: string[]; properties: { abilities: { required: string[] } } };
+    expect(params.required).toEqual(["name", "class"]);
+    expect(params.properties.abilities.required).toEqual(["str", "dex", "con", "int", "wis", "cha"]);
+  });
+
+  it("accepts scores a model sent as numeric strings", async () => {
+    const sheet = sheetOf(
+      await setCharacter().run(
+        { name: "Kael", class: "fighter", abilities: { str: "15", dex: 14, con: 13, int: 12, wis: 10, cha: 8 } },
+        { state: newState("test") },
+      ),
+    );
+    expect(sheet.abilities.str).toBe(15);
+  });
+
+  it("refuses some-but-not-all scores, naming what is missing and how to recover", async () => {
+    const state = newState("test");
+    // run() throws synchronously here, so this is toThrow rather than rejects.
+    expect(() =>
+      setCharacter().run(
+        { name: "Kael", class: "fighter", abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10 } },
+        { state },
+      ),
+    ).toThrow(/missing: cha\).*standard array/);
+    expect(state.character).toBeNull();
   });
 });

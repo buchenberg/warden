@@ -88,8 +88,9 @@ One player turn (`src/agent/loop.ts`):
 2. Up to `MAX_TOOL_ROUNDS` = 10 model rounds; each round runs `beforeRound` hooks and one chat
    call; a reply with no tool calls is the narration. Every tool call in a reply executes — no
    per-round cap (gap 2).
-3. At the limit, one forced final call runs with an empty tool list and the message "(Resolve
-   the scene now and narrate the outcome without further rolls.)".
+3. At the limit, one forced final call runs with an empty tool list and `FORCED_NARRATION_PROMPT`,
+   which asks for an honest pause: anything that still needed a roll stays unresolved (the old
+   wording, "resolve the scene now and narrate the outcome", invited an invented outcome).
 4. The `finalize` hooks record the turn and commit it.
 
 The loop is pure control flow; everything else is middleware (`src/agent/pipeline.ts`) with
@@ -138,7 +139,7 @@ no per-item size cap (gap 4).
 | Tool | Purpose |
 |---|---|
 | `roll_dice(expression, reason)` | The only source of randomness; every narrated number comes from here |
-| `set_character(name, class, abilities, level?, hpMax?, ac?)` | Create or replace the PC; engine derives HP, AC, proficiency |
+| `set_character(name, class, abilities?, level?, hpMax?, ac?)` | Create or replace the PC; abilities default to the standard array; engine derives HP, AC, proficiency |
 | `query_entity(name)` | Read the PC or a tracked entity before describing it |
 | `update_entity(name, hp_delta?, add_items?, remove_items?, gold_delta?, add_conditions?, remove_conditions?, set_notes?, create?)` | The validated, all-or-nothing mutation path for the character sheet and tracked entities outside combat |
 | `add_memory(fact, importance, key?)` | Durable fact, importance 1–5; `key` updates an existing fact |

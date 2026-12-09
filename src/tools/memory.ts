@@ -24,15 +24,14 @@ const addMemory: Tool = {
     name: "add_memory",
     description:
       "Record a durable campaign fact that must never be forgotten: NPC identities and dispositions, " +
-      "promises, debts, secrets the player learned, quest hooks, oaths, aliases, or major story beats. " +
-      "Use it whenever something permanent happens. importance 5 = campaign-defining, 1 = color. " +
-      "The fact is written in your own words; a key lets you correct or refine an existing fact.",
+      "promises, debts, secrets, oaths, quest hooks, major story beats. Record the fact, not transient " +
+      "state like HP. importance 5 = campaign-defining, 1 = color; a key updates an existing fact.",
     parameters: {
       type: "object",
       properties: {
-        fact: { type: "string", description: "the durable fact, in plain words" },
+        fact: { type: "string", description: "in plain words" },
         importance: { type: "integer", description: "1 (color) .. 5 (campaign-defining)" },
-        key: { type: "string", description: "optional short key to update an existing fact (e.g. 'villain')" },
+        key: { type: "string", description: "optional: short key of an existing fact to update, e.g. 'villain'" },
       },
       required: ["fact", "importance"],
     },
