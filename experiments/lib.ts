@@ -319,8 +319,16 @@ export async function measureBudget(
   };
   const hi = await probe([{ role: "user", content: "hi" }], false);
   const hiTools = await probe([{ role: "user", content: "hi" }], true);
-  const personaTokens = await probe([{ role: "system", content: persona }], false);
-  const fixedTokens = await probe([{ role: "system", content: persona }], true);
+  // The persona is measured with a one-word user turn after it, never alone:
+  // a real turn always has one, and some templates (bonsai's) cannot render a
+  // system-only message list at all. Both probes carry the same user turn, so
+  // their difference is still exactly the schema cost.
+  const personaProbe: { role: string; content: string }[] = [
+    { role: "system", content: persona },
+    { role: "user", content: "hi" },
+  ];
+  const personaTokens = await probe(personaProbe, false);
+  const fixedTokens = await probe(personaProbe, true);
   // Each tool measured alone (probe overhead is identical for all, so the
   // ranking is exact even if each carries a few tokens of framing).
   const perToolTokens: { name: string; tokens: number }[] = [];

@@ -5,7 +5,7 @@ the same harness run on `liquid/lfm2.5-1.2b` and `google/gemma-4-e4b`, both
 loaded at 65,536. The short version:
 
 - **Lazy tool loading removes ~19% of the fixed cost of an exploration turn**
-  (3,930 → 3,198 tokens) and 503 tokens in combat, by not sending the schema
+  (3,936 → 3,204 tokens) and 503 tokens in combat, by not sending the schema
   of tools that cannot be used in the current phase. The saving comes from
   structure, not prose: `update_entity` (539), `set_character` (441) and
   `attack` (354) alone are 1,334 of the 2,637 schema tokens, and two of those
@@ -52,11 +52,16 @@ model cannot see *and* cannot call in that phase.
 
 | Phase | Tools | Hidden | liquid schemas / fixed | gemma schemas / fixed |
 |---|---|---|---|---|
-| character creation | 9 | `death_save`, `next_combatant`, `end_combat`, `advance_act` | 2,336 / **3,629** | 2,064 / **3,356** |
-| exploration | 8 | + `set_character` | 1,905 / **3,198** | 1,674 / **2,966** |
-| exploration, scenario | 9 | `set_character`, encounter tools | 1,977 / **3,270** | 1,733 / **3,025** |
-| combat | 11 | `set_character`, `advance_act` | 2,134 / **3,427** | 1,856 / **3,148** |
-| everything loaded (baseline) | 13 | — | 2,637 / **3,930** | 2,305 / **3,597** |
+| character creation | 9 | `death_save`, `next_combatant`, `end_combat`, `advance_act` | 2,336 / **3,635** | 2,064 / **3,362** |
+| exploration | 8 | + `set_character` | 1,905 / **3,204** | 1,674 / **2,972** |
+| exploration, scenario | 9 | `set_character`, encounter tools | 1,977 / **3,276** | 1,733 / **3,031** |
+| combat | 11 | `set_character`, `advance_act` | 2,134 / **3,433** | 1,856 / **3,154** |
+| everything loaded (baseline) | 13 | — | 2,637 / **3,936** | 2,305 / **3,603** |
+
+The persona is measured with a one-word user turn after it, never alone: a
+real turn always has one, and some templates cannot render a system-only list.
+Adopting that moved every fixed cost by +6 tokens (schema counts unchanged);
+the files were regenerated for both models so they stay comparable.
 
 Where the schema tokens are, measured one tool at a time (liquid / gemma):
 `update_entity` 539/466, `set_character` 441/390, `attack` 354/312,
@@ -209,6 +214,48 @@ then confirm `loaded_context_length` is 65536 for the plain name and that no
 - `tests/` — `skills`, `exposure`, `rules` test files; loop/scenario/entities
   tests updated. 222 tests, typecheck clean.
 
+## 7. Addendum — `prism-ml/bonsai-27b`
+
+27B in 4.41 GiB (an aggressive quantization), ceiling 262,144, loaded at
+65,536. It is a reasoning model (`reasoning_content` on every reply).
+
+**Budget**: creation 3,683 / exploration **3,277** / scenario 3,348 / combat
+3,506 / everything loaded 3,983 — schemas 2,711 fully loaded. Per-tool-alone
+numbers read ~180 tokens high on this tokenizer (each carries the tool-call
+wrapper framing), so use them for ranking only.
+
+**It could not take a single exploration turn at first.** Every scenario
+with a character already created failed on its first model call:
+
+```
+Jinja Exception: System message must be at the beginning.
+```
+
+Warden sends the persona and the state block as **two system messages**;
+liquid and gemma's templates accept that, bonsai's allows exactly one. That is
+the whole cause — the tool list, the phase gating and the schemas all render
+(verified by bisect). Replacing the template is one fix; the better one is in
+Warden: merge consecutive system messages at the request boundary, which keeps
+the persona as the stable prefix for prompt caching. Not yet in the tree.
+
+**With that merge applied as a shim** (4 runs per scenario, temperature 0.7):
+
+| Scenario | bonsai | calls ok / failed | tools |
+|---|---|---|---|
+| A setup + explicit roll | 2/4 | 5 / 2 | `set_character`, `skill_check` |
+| B implicit search | **4/4** | 6 / 0 | `skill_check`, `query_entity` |
+| C implicit combat | 3/4 | 16 / 7 | `update_entity` → `attack`, `rules_lookup` |
+| D explicit check | **4/4** | 6 / 0 | `skill_check` |
+| E apply damage | 2/4 | 7 / 9 | `update_entity` |
+| F memory | **4/4** | 6 / 0 | `add_memory` |
+| G named skill | **4/4** | 5 / 0 | `skill_check` |
+
+19/24 on a first attempt, in gemma's class on mechanics and ahead of it in one
+respect: C shows it **registering the goblin before attacking it** — the
+two-step chain liquid never manages. A is unstable for the same reason as on
+gemma. Not judged here: prose quality at this quantization, which the harness
+deliberately does not score, and the reasoning-token cost per turn.
+
 ## What to do next
 
 1. Persona pass for liquid: B shows the model refusing to *act* at all. The
@@ -237,7 +284,8 @@ then confirm `loaded_context_length` is 65536 for the plain name and that no
 | `results/2026-12-09-budget-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-tool-tuning-shipped-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
 | `results/2026-12-09-context-growth-google-gemma-4-e4b.json` | google/gemma-4-e4b | 65,536 |
-| `results/2026-12-09-{budget,tool-tuning-shipped}-before.json` | liquid/lfm2.5-1.2b | 65,536 (pre-change baseline) |
+| `results/2026-12-09-budget-prism-ml-bonsai-27b.json` | prism-ml/bonsai-27b | 65,536 |
+| `results/2026-12-09-{budget,tool-tuning-shipped}-before.json` | liquid/lfm2.5-1.2b | 65,536 (pre-change baseline; recorded before the persona probe carried a user turn) |
 
 At the end of this session liquid is loaded at 65,536 under its plain name and
 gemma is not loaded.
