@@ -7,6 +7,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { load as loadYaml } from "js-yaml";
+import { userPref } from "../config.js";
 
 export interface ScenarioAct {
   title: string;
@@ -38,7 +39,9 @@ export interface Scenario {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 function scenariosDir(): string {
-  return process.env.WARDEN_SCENARIOS_DIR ?? path.join(ROOT, "content", "scenarios");
+  // userPref owns the precedence (environment, then the config file, with an
+  // empty variable counting as unset); the in-repo default is the last resort.
+  return userPref("scenariosDir", "WARDEN_SCENARIOS_DIR") ?? path.join(ROOT, "content", "scenarios");
 }
 
 const cache = new Map<string, Scenario>();

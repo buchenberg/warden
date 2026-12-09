@@ -3,6 +3,7 @@
  * similar providers). Tool calling is the core of the harness.
  */
 import { SYSTEM_PROMPT } from "./prompt.js";
+import { loadUserConfig, PROVIDERS, userConfigPath, type ProviderName } from "../config.js";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";
@@ -56,24 +57,96 @@ function defaultModelFor(baseUrl: string): string {
   return "gpt-4o-mini"; // plain OpenAI-compatible endpoint
 }
 
+function isProviderName(value: string): value is ProviderName {
+  // hasOwn, not `in`: prototype-chain keys ("toString", "constructor") are not providers.
+  return Object.hasOwn(PROVIDERS, value);
+}
+
+/** A loopback base URL is a server on this machine (LM Studio, Ollama,
+ * llama.cpp): it needs no API key and no cloud default model. */
+function isLoopback(baseUrl: string): boolean {
+  try {
+    // URL.hostname keeps the brackets on an IPv6 literal ("[::1]"); strip
+    // them, and count every 127.x.x.x address as this machine.
+    const host = new URL(baseUrl).hostname.replace(/^\[|\]$/g, "");
+    return host === "localhost" || host === "::1" || host.startsWith("127.");
+  } catch {
+    return false; // an unparseable URL is not loopback; the request fails on its own
+  }
+}
+
 export function resolveConfig(env: NodeJS.ProcessEnv = process.env): LlmConfig {
-  // Prefer the user's own provider key (own rate limits) over shared keys.
-  const apiKey = env.WARDEN_API_KEY ?? env.DEEPSEEK_API_KEY ?? env.OPENROUTER_API_KEY ?? "";
-  const baseUrl =
-    env.WARDEN_API_BASE ??
-    (env.WARDEN_API_KEY
-      ? "https://api.openai.com/v1"
-      : env.DEEPSEEK_API_KEY
-        ? "https://api.deepseek.com/v1"
-        : "https://openrouter.ai/api/v1");
-  const model = env.WARDEN_MODEL ?? defaultModelFor(baseUrl);
-  if (!apiKey) {
+  const file = loadUserConfig(env);
+  const configPath = userConfigPath(env);
+
+  // A provider explicitly picks its preset; the environment wins over the
+  // file (an empty value counts as unset), and an unknown name is a hard
+  // error, not a silent fallback.
+  const providerName = env.WARDEN_PROVIDER || file.provider;
+  if (providerName !== undefined && !isProviderName(providerName)) {
     throw new Error(
-      "No API key found. Set WARDEN_API_KEY, or export DEEPSEEK_API_KEY / OPENROUTER_API_KEY.",
+      `unknown provider '${providerName}' — expected one of: ${Object.keys(PROVIDERS).join(", ")}`,
     );
   }
-  const cfg: LlmConfig = { apiKey, baseUrl, model };
-  const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : undefined;
+  const provider = providerName !== undefined && isProviderName(providerName) ? PROVIDERS[providerName] : undefined;
+
+  // The key always comes from the environment, never the file. Most specific
+  // source first: the file's apiKeyEnv override, the shared WARDEN_API_KEY,
+  // then the provider's own variable (or the well-known fallbacks when no
+  // provider was named). Remember which variable answered so the preset
+  // below keeps matching the key to the provider.
+  const checked: string[] = [];
+  let apiKey: string | undefined;
+  let keySource: string | undefined;
+  const findKey = (name: string): void => {
+    checked.push(name);
+    const value = env[name];
+    if (apiKey === undefined && value) {
+      apiKey = value;
+      keySource = name;
+    }
+  };
+  if (file.apiKeyEnv) findKey(file.apiKeyEnv);
+  findKey("WARDEN_API_KEY");
+  if (provider) findKey(provider.keyEnv);
+  else {
+    findKey("DEEPSEEK_API_KEY");
+    findKey("OPENROUTER_API_KEY");
+  }
+
+  // The preset supplies the defaults; with no provider named, the preset
+  // follows the key that answered (the same base URLs as before the
+  // config file existed).
+  const preset =
+    provider ??
+    (keySource === "DEEPSEEK_API_KEY"
+      ? PROVIDERS.deepseek
+      : keySource === "OPENROUTER_API_KEY"
+        ? PROVIDERS.openrouter
+        : PROVIDERS.openai);
+  const baseUrl = env.WARDEN_API_BASE ?? file.baseUrl ?? preset.baseUrl;
+
+  // Local servers run without keys (the request then carries no
+  // Authorization header at all); a cloud provider without a key is still a
+  // hard error naming every variable that was checked.
+  if (!apiKey && (provider?.keyRequired ?? true) && !isLoopback(baseUrl)) {
+    throw new Error(`No API key found. Set one of: ${checked.join(", ")}.`);
+  }
+
+  // A loopback endpoint has no meaningful default (defaultModelFor would
+  // send a cloud model name to a local server), so the model must be
+  // resolved explicitly — checked before any named provider, whose cloud
+  // default would be just as wrong against a local server.
+  const model = env.WARDEN_MODEL ?? file.model ?? (isLoopback(baseUrl) ? undefined : provider ? preset.model : defaultModelFor(baseUrl));
+  if (model === undefined) {
+    const where = configPath
+      ? `the 'model' field of ${configPath} or WARDEN_MODEL`
+      : "the config file's 'model' field or WARDEN_MODEL";
+    throw new Error(`No model set for ${baseUrl} — choose one via ${where}.`);
+  }
+
+  const cfg: LlmConfig = { apiKey: apiKey ?? "", baseUrl, model };
+  const timeoutMs = env.WARDEN_TIMEOUT_MS ? Number(env.WARDEN_TIMEOUT_MS) : file.timeoutMs;
   if (Number.isFinite(timeoutMs)) cfg.timeoutMs = timeoutMs;
   return cfg;
 }
@@ -89,13 +162,14 @@ export class HttpLlm implements Llm {
   ): Promise<{ content: string | null; toolCalls: NonNullable<LlmReply["toolCalls"]>; finishReason: string | null }> {
     const timeoutMs = this.cfg.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const backoffMs = this.cfg.backoffMs ?? DEFAULT_BACKOFF_MS;
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    // A keyless local server (LM Studio, Ollama) gets no Authorization at
+    // all — some reject an empty bearer token.
+    if (this.cfg.apiKey) headers.authorization = `Bearer ${this.cfg.apiKey}`;
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${this.cfg.apiKey}`,
-        },
+        headers,
         body: JSON.stringify({
           model: this.cfg.model,
           messages,
@@ -117,7 +191,7 @@ export class HttpLlm implements Llm {
         throw new Error(
           `LLM request failed (${res.status}): ${body}\n` +
             `  provider: ${this.cfg.baseUrl}  model: ${this.cfg.model}\n` +
-            `  tip: set WARDEN_MODEL / WARDEN_API_BASE / WARDEN_API_KEY to switch providers`,
+            `  tip: set WARDEN_MODEL / WARDEN_API_BASE / WARDEN_API_KEY, or ~/.warden/config.json, to switch providers`,
         );
       }
       const data = (await res.json()) as {

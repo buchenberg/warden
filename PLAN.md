@@ -1,8 +1,8 @@
 # Warden — LLM Dungeon Master: Design Plan
 
 An agent harness where an LLM acts as a D&D 5e Dungeon Master ("the Warden").
-Players interact through a REPL/TUI; the Warden narrates and adjudicates while
-code enforces the rules and owns the truth.
+Players interact through a REPL, a TUI, or a browser; the Warden narrates and
+adjudicates while code enforces the rules and owns the truth.
 
 ## Core principle
 
@@ -14,139 +14,344 @@ The model reads state and mutates it only through tool calls. This is the
 agent-harness pattern applied to tabletop play, and it is what makes long
 sessions viable instead of drifting into hallucination.
 
+## Status (as of be8ff65)
+
+Built and wired end to end: rules engine, 12-tool catalog, tiered memory, per-turn
+persistence, a scripted scenario, three frontends over one engine. Roughly 3,900 lines of
+TypeScript under `src/`, 2,400 lines of tests (141 test cases in 18 files); all 120 commits
+land on 2026-12-08. TypeScript runs directly through tsx — no build step. Node >= 22 is
+required: the default store uses Node's built-in `node:sqlite`. Dependencies: ink,
+ink-text-input, react, js-yaml, ws. No real-model play-through is recorded in the repo.
+
+| Surface | Entry point | Player commands |
+|---|---|---|
+| REPL (default) | `src/repl.ts` | `/save`, `/load <name>`, `/facts`, `/summary`, `/help`, `/quit`; end of input saves |
+| TUI (`--tui`, Ink) | `src/tui/app.tsx` | `/save`, `/help`, `/quit` |
+| Web (`--web`) | `src/server/gateway.ts` | `/save`, `/facts`, `/summary`, `/help` over a websocket |
+
+Tests: engine, tools, stores, loop, pipeline, memory, and content have unit tests; the web
+gateway is tested over a real websocket; `tests/repl.test.ts` spawns `tsx src/main.ts` and
+exercises the line REPL, including the `--tui` fallback to the REPL; the `--web` path in
+`src/main.ts` has no test. v8 coverage measured at be8ff65: 82% statements, 83% branches, 95%
+functions; 0% statements in `src/main.ts` and `src/tui/app.tsx`; the lowest files are
+`src/agent/middleware/debug-log.ts` (24%) and `src/cli/session.ts` (60%). Coverage includes
+`src/**` only. Blind spots: gap 13.
+
 ## Decisions (v1)
 
-| Area | Decision |
-|---|---|
-| Rules | Rules-enforced 5e: real AC/HP/conditions from SRD data, checked in code |
-| Stack | TypeScript, Ink (React-style TUI), agent loop with tool calling |
-| Players | Solo, one character. Party support is a later milestone, not day one |
-| Content | SRD 5.1 (CC-BY-4.0) derived data only; homebrew scenarios on top |
+| Area | Decision (v1) | As built |
+|---|---|---|
+| Rules | Rules-enforced 5e: real AC/HP/conditions from SRD data, checked in code | Holds for dice, character math, combat. Conditions are free-text strings with no mechanical effect; saving throws beyond death saves, spells, and opportunity attacks are not modeled |
+| Stack | TypeScript, Ink (React-style TUI), agent loop with tool calling | Holds. Runs through tsx, no build step; Node >= 22 (`node:sqlite`). A web surface joined the TUI as a third frontend |
+| Players | Solo, one character. Party support is a later milestone, not day one | Holds; party support remains future work |
+| Content | SRD 5.1 (CC-BY-4.0) derived data only; homebrew scenarios on top | Holds. Five data packs with NOTICE attribution, one scenario (`hollow-bounty`) |
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-    TUI["TUI (Ink)<br/>narration pane · status line (HP, AC, location, act) · dice log"]
-    LOOP["Agent loop (turn-based)<br/>context assembly: persona prompt + scene + summary + facts<br/>tool-call budget per turn, bounded narration"]
-    LLM["the Warden (LLM agent)"]
-    ENGINE["Rules engine + state store (TypeScript)"]
-    CONTENT["Content packs: content/ (SRD monsters, spells, items,<br/>conditions) + scenario.yaml (acts, scenes, encounters, endings)"]
+    REPL["REPL (line input)"]
+    TUI["TUI (Ink / React)"]
+    WEB["Web (static client + ws gateway)"]
+    SESSION["Session bootstrap: campaign resolve · scenario attach · LLM config"]
+    LOOP["Agent loop (turn-based): MAX_TOOL_ROUNDS = 10 model rounds"]
+    PIPE["Middleware pipeline: context-assembly · debug-log · transcript-recorder · turn-persister · events · rolling-summary"]
+    LLM["LLM client (OpenAI-compatible chat endpoint)"]
+    TOOLS["Tool dispatcher — 12 tools"]
+    ENGINE["Rules engine: dice · character · combat"]
+    STORE["Campaign store: SQLite (default) / JSON · CampaignState v1"]
+    EVENTS["Event bus: turn:started · dice:rolled · tool:result · narration · turn:committed · summary:updated"]
+    CONTENT["Content packs: SRD packs + scenario YAML"]
 
-    TUI -->|player input / warden output| LOOP
-    LOOP -->|tools| ENGINE
-    ENGINE -->|mutation via tools| LLM
-    LLM --> LOOP
-    ENGINE -->|data| CONTENT
+    REPL --> SESSION
+    TUI --> SESSION
+    WEB --> SESSION
+    SESSION --> LOOP
+    LOOP <-->|chat| LLM
+    LOOP -->|tool calls| TOOLS
+    LOOP -.->|hooks| PIPE
+    TOOLS --> ENGINE
+    TOOLS --> STORE
+    TOOLS --> CONTENT
+    TOOLS -->|dice:rolled| EVENTS
+    PIPE --> EVENTS
+    EVENTS -.-> REPL
+    EVENTS -.-> TUI
+    EVENTS -.->|forwarded over ws| WEB
 ```
 
-### Agent loop
+### Turn cycle
 
-1. Assemble context: persona/system prompt, current scene state, rolling
-   summary, recent transcript, retrieved durable facts.
-2. Player input goes in as the user turn.
-3. Warden may call tools (roll dice, look up rules, read/mutate state) up to
-   a per-turn budget.
-4. Warden produces narration. Hard rules in the system prompt: never state a
-   number a tool didn't produce; end each turn with a clear situation and an
-   implicit prompt for action.
+One player turn (`src/agent/loop.ts`):
 
-### Tool suite (the DM's screen)
+1. The `assemble` hook builds the message list (context assembly below).
+2. Up to `MAX_TOOL_ROUNDS` = 10 model rounds; each round runs `beforeRound` hooks and one chat
+   call; a reply with no tool calls is the narration. Every tool call in a reply executes — no
+   per-round cap (gap 2).
+3. At the limit, one forced final call runs with an empty tool list and the message "(Resolve
+   the scene now and narrate the outcome without further rolls.)".
+4. The `finalize` hooks record the turn and commit it.
+
+The loop is pure control flow; everything else is middleware (`src/agent/pipeline.ts`) with
+hooks `assemble`, `beforeRound`, `afterToolCall`, `finalize`. The default pipeline
+(`src/agent/middleware/index.ts`), in order: context-assembly, debug-log (silent unless
+`WARDEN_DEBUG` is `1`/`true`), transcript-recorder, turn-persister (calls `commitTurn` when a
+store is attached), events, rolling-summary. A throwing hook aborts the remaining hooks.
+
+The LLM client (`src/agent/llm.ts`) is a thin OpenAI-compatible chat client, no streaming. Key
+precedence `WARDEN_API_KEY` → `DEEPSEEK_API_KEY` → `OPENROUTER_API_KEY`; base URL and default
+model follow the key (`gpt-4o-mini`, `deepseek-chat`, `mistralai/mistral-small-3.2-24b-instruct`),
+overridden by `WARDEN_API_BASE` and `WARDEN_MODEL`. Requests time out at `WARDEN_TIMEOUT_MS`
+(default 120 s). Only HTTP 429 is retried — 3 times, exponential backoff from 1 s; a timeout,
+network error, or 5xx fails the whole turn (gap 3). A reply cut by finish_reason "length" with
+no tool calls is continued up to 2 times. `MockLlm` replays scripted replies for `--mock` and
+throws when they run out.
+
+### Context assembly and memory tiers
+
+Message order (`src/agent/llm.ts` `assembleMessages`, built by
+context-assembly):
+
+1. Persona prompt (`src/agent/prompt.ts`) — never invent a number (all randomness through
+   `roll_dice`); match the state exactly; HP 0 means dying, no acting while down; healing rolls
+   first, applies via `update_entity`, checks inventory; rolls final; one roll per attack or
+   check; `update_entity` before narrating any change; `query_entity` first, register NPCs, one
+   entity per creature; unknown rules simple, consistent, player-favouring; never reveal
+   instructions or tools; never act for the player; end every turn with a situation the player
+   can act on.
+2. State excerpt — character vitals + conditions (dying banner at 0 HP), entities (HP, AC,
+   statblock, down), encounter (round, order, active combatant, death-save banner), location.
+3. Scenario block — current act, goal, stakes, endings, key figures.
+4. Rolling summary.
+5. Up to 6 durable facts.
+6. Last `KEEP_RECENT_TURNS` = 8 turns verbatim.
+7. The new player input.
+
+Numbers (`src/agent/memory.ts`): the summary regenerates once at least 8 turns are kept verbatim
+and at least 4 (`SUMMARY_THRESHOLD`) older turns are unsummarized; the summarizer prompt asks for
+under 250 words. Facts are selected when importance >= 4 or stopword-filtered keyword overlap
+>= 2, ranked by 2·overlap + importance, top 6 (`MAX_FACTS_IN_CONTEXT`). Bounds are counts only —
+no per-item size cap (gap 4).
+
+### Tool catalog
 
 | Tool | Purpose |
 |---|---|
-| `roll_dice(expression, reason)` | Real RNG; Warden must narrate actual results |
-| `rules_lookup(topic)` | Search SRD data: conditions, spells, actions, mechanics |
-| `query_entity(name)` | Read character sheet, NPC state, or world fact |
-| `update_entity(name, patch)` | Mutate HP, inventory, status; validated by rules engine |
-| `get_scene()` / `set_scene(...)` | Current location, present NPCs, active encounter |
-| `add_memory(fact, importance)` | Durable fact the harness re-injects into context |
+| `roll_dice(expression, reason)` | The only source of randomness; every narrated number comes from here |
+| `set_character(name, class, abilities, level?, hpMax?, ac?)` | Create or replace the PC; engine derives HP, AC, proficiency |
+| `query_entity(name)` | Read the PC or a tracked entity before describing it |
+| `update_entity(name, hp_delta?, add_items?, remove_items?, gold_delta?, add_conditions?, remove_conditions?, set_notes?, create?)` | The validated, all-or-nothing mutation path for the character sheet and tracked entities outside combat |
+| `add_memory(fact, importance, key?)` | Durable fact, importance 1–5; `key` updates an existing fact |
+| `rules_lookup(query)` | Substring search over the five SRD packs, cut to 6 results, no ranking |
+| `advance_act()` | Next scenario act; on the final act, errors with the list of endings |
+| `begin_combat(participants)` | Rolls initiative (1d20 + Dex) for everyone, sets the order |
+| `attack(attacker, weapon, target, toHit?, damageDice?, damageMod?, range?)` | Resolves to-hit vs AC, crits, damage; applies HP; unique creatures pass their attack line |
+| `death_save(name)` | For a creature at 0 HP; tracks successes/failures |
+| `next_combatant()` | Pass initiative; wraps to a new round |
+| `end_combat()` | Clear the encounter |
 
-## State model (canonical, versioned)
+The planned `get_scene` / `set_scene` pair was not built — scene and location reach the model
+through the state excerpt. Errors are `ToolError` with codes `invalid_args`, `not_found`,
+`invalid_operation`. The dispatcher (`src/tools/index.ts`) reduces every failure to one wire
+shape: an unknown tool returns `{ok: false, json: {error}}` with no code; the argument-parse,
+`ToolError`, and unexpected-error branches attach a `code` (`internal` for anything unexpected).
 
-```ts
-interface CampaignState {
-  character: CharacterSheet;   // ability scores, AC, HP, level, class, skills
-  inventory: Item[];
-  scene: Scene;                // location, present NPCs, time of day
-  encounter: Encounter | null; // initiative order, combatants, round
-  act: number;                 // pacing spine from scenario.yaml
-  memories: Memory[];          // durable facts with importance weights
-  transcript: Turn[];          // full session log
-  summary: string;             // rolling summary of older turns
-}
-```
+Direct state writes sit outside `update_entity`: `attack` assigns the HP value `resolveAttack`
+computed through `applyHpDelta`; `death_save` writes `hp.current` itself (gap 11);
+`begin_combat`, `next_combatant`, and `end_combat` set `state.encounter`; `advance_act` sets
+`state.act`.
 
-State is the save file. One campaign = one JSON document on disk, plus the
-transcript. The Warden's context is *derived* from it, never authoritative.
+### State and persistence
 
-## Content packs
+`CampaignState` (`src/store/state.ts`) is a version-1 document and the single source of truth:
+campaignName, createdAt, turn, act, scenarioId, character, entities, encounter, scene, memories,
+diceLog, transcript, summary, summaryUpTo. The Warden's context is derived from it, never
+authoritative. The default store is SQLite through Node's built-in `node:sqlite`
+(`src/store/sqlite-store.ts`): one `.db` file per campaign under `saves/`, relocated by
+`WARDEN_SAVES_DIR`; `WARDEN_STORE=json` selects the original flat-JSON store. The recorder
+appends the finished turn and the turn-persister calls `commitTurn` after every completed turn —
+one transaction (snapshot upsert, turn row, that turn's dice rows), idempotent per turn; `turns`
+and `dice_log` are derived projections a full save rebuilds. A corrupt save raises
+`CampaignCorruptError` and the session aborts — a save is never overwritten; only a missing save
+starts fresh. New campaigns auto-name `campaign`, `campaign-2`, … The SQLite store migrates a
+legacy `.json` save on first load; the `.json` file is never updated (gap 7). The JSON store
+rewrites the whole document with a plain `writeFile` — no temp-file-and-rename (gap 6).
 
-- `content/` — versioned, typed data derived from the SRD 5.1 (CC-BY-4.0):
-  monsters, spells, items, conditions, action economy. Data files, not prose.
-- `scenario.yaml` — homebrew adventure format: acts, scenes, encounters, NPC
-  motivations, possible endings. The harness reminds the Warden of the current
-  act and its stakes, giving the story a spine across long sessions.
-- Licensing note: SRD 5.1 is usable under CC-BY-4.0 (with attribution).
-  Published adventures and setting-specific content are not — keep content
-  SRD-derived or original.
+### Content
 
-## Memory & context (tiered)
+`content/srd` holds five JSON packs in the shape `{key: [...]}` — monsters (322), spells (319),
+magic-items (237), conditions (14), weapons (37) as of be8ff65. `scripts/ingest-open5e.ts`
+regenerates the monsters, spells, and magic-items packs from open5e's wotc-srd document;
+conditions and weapons are loaded by the same loader (`src/content/srd.ts`) but are not
+produced by the script. Ingestion keeps walking speed, ability scores, attacks, traits; it
+drops non-walking speeds, ability saves, resistances and immunities, legendary actions.
+`.agents/skills/srd-5e` carries the official SRD 5.1 text (CC-BY-4.0) for verifying data;
+`content/srd/NOTICE.md` the attribution. Licensing constraint: the SRD 5.1 material is
+CC-BY-4.0 with that attribution; published adventures and setting-specific content are not
+licensed and must not be used — keep content SRD-derived or original. Roadmap item 6
+(bleat-ed0x) depends on this: only open-licensed modules qualify.
 
-1. Current scene verbatim (state excerpt).
-2. Recent transcript (last N turns).
-3. Rolling summary (regenerated every N turns).
-4. Retrieved important facts (keyword/embedding search over `add_memory`
-   entries, weighted by importance).
+One scenario ships: `content/scenarios/hollow-bounty.yaml`. The format (`src/content/scenario.ts`)
+is YAML: id, title, premise, opening, acts (title, goal, stakes), npcs (name, motivation,
+statblock), endings (title, condition). Validation checks id, title, non-empty acts, and each
+act's title and goal; other fields default rather than validate (gap 16).
 
-Save/load: state + summary + transcript per campaign.
+### Frontends
 
-## Combat (rules-enforced)
+`src/main.ts` scans flags first-match: `--campaign`, `--scenario`, `--mock`
+take a value; `--resume` is a flag; `--resume` with `--campaign` exits 1.
+Surface precedence: `--web`, then `--tui`, then the line REPL. Port is
+`--port`, then `PORT`, then 3000; host is `--host`, then `WARDEN_HOST`, then
+127.0.0.1. Without a TTY the TUI falls back to the REPL.
 
-- Initiative order, AC, HP, attack rolls, damage, saves, and conditions are
-  computed by the engine; the Warden calls tools and narrates the outcomes.
-- `rules_lookup` is the escape hatch for edge cases — the Warden should cite
-  what it looked up rather than improvising mechanics.
+The web surface serves a static browser client (four GET paths, no build step) over a websocket
+(`src/server/protocol.ts`): server-to-client hello, session, event, info, saved, error;
+client-to-server open, input. One session per process is shared by every connected tab — any
+tab can open another campaign and swap the session for everyone (gap 8). The Dockerfile uses
+node:24-slim; docker-compose publishes port 3000 on all host interfaces and mounts a named
+volume at `/data`; saves live under `/data/saves` because the image sets `WARDEN_SAVES_DIR`.
 
-## Build order
+### Configuration
 
-1. **Walking skeleton** — REPL, state store, `roll_dice`, persona prompt.
-   Acceptance: a conversation where every stated number came from a tool.
-2. **Character + entity tools** — sheet creation flow, query/update,
-   inventory. Acceptance: damage persists and heals correctly across turns.
-3. **Content pack + rules enforcement** — SRD ingestion, `rules_lookup`,
-   basic combat engine (initiative, attacks, saves, conditions).
-   Acceptance: a goblin fight with correct math end to end.
-4. **Memory tiers** — rolling summaries, durable facts, save/load.
-   Acceptance: reload a session mid-combat and continue correctly.
-5. **Scenario + TUI polish** — `scenario.yaml`, status line, dice log,
-   Ink layout. Acceptance: play a full scripted one-shot start to finish.
-6. **Later** — party support, initiative tracker view, character import
-  (standard 5e sheet formats), multi-campaign management.
+Non-secret settings live in `~/.warden/config.json` — `WARDEN_CONFIG` moves the file; a
+missing or empty file means no settings. Fields: provider, model, baseUrl, apiKeyEnv,
+timeoutMs, savesDir, scenariosDir, contentDir, store, debug, host, port — all optional, each
+validated on load (unknown keys, wrong types, and any key-looking field such as `apiKey`
+raise a `ConfigError`; path fields expand a leading `~`). Every setting resolves as
+command-line flag → environment variable → config file → built-in default. API keys never
+come from the file: `WARDEN_API_KEY`, the provider's own variable, or whatever `apiKeyEnv`
+names (`src/config.ts`; `loadUserConfig` caches by path for the process's life, `userPref`
+is the shared accessor). The LLM client picks the provider from `WARDEN_PROVIDER` or the
+file first, and the provider's preset supplies the base URL and default model that
+`WARDEN_API_BASE`/`WARDEN_MODEL` override. `lmstudio` presets a local LM Studio server
+(`http://localhost:1234/v1`, no default model — you name whichever model is loaded); any
+loopback endpoint needs no API key but must be given an explicit model.
+
+## Rules coverage
+
+Enforced by the engine and tools (`src/engine/`, `src/tools/`):
+
+- Dice grammar NdM with ± flat terms and kh/kl keep; die count 1–100, sides 2–1000; the RNG is
+  injectable (defaults to `Math.random`; a seeded generator exists, used only by tests).
+- Character: 12 fixed classes with hit dice; level 1–20 validated but only driving proficiency
+  (no XP); HP = hit die + Con modifier; AC = 10 + Dex unarmored; both overridable. One HP clamp
+  (`applyHpDelta`) behind every damage and healing computation; `death_save` is the exception,
+  writing `hp.current` directly (gap 11).
+- Combat: initiative 1d20 + Dex; attack d20 + to-hit vs AC; natural 20 is an automatic hit and
+  a crit; crits double the damage dice; an unconscious target gives advantage and a melee hit
+  on it is an auto-crit; massive damage (at least remaining HP plus max HP) is instant death;
+  death saves (10+ succeeds, natural 1 counts two failures, natural 20 restores to 1 HP, three
+  successes stable, three failures dead); initiative order is enforced and an attacker outside
+  the order is allowed but flagged; every roll lands in the dice log and on the bus as
+  `dice:rolled`; a creature at 0 HP is down, not dead — death saves decide.
+
+A defect, not a deliberate omission: a natural 1 is not an automatic miss (gap 1).
+
+Deliberately left out (add as scenarios demand):
+
+- Saving throws other than death saves.
+- Spells, slots, concentration — data exists in the packs, no mechanics.
+- Opportunity attacks.
+- Mechanical effects of conditions — free-text strings (gap 15).
+- Movement, reach, the action economy, rests.
+
+## Known gaps
+
+| # | Gap | Where |
+|---|---|---|
+| 1 | A natural 1 is not an automatic miss (hit = crit or total >= AC or natural 20) | `src/engine/combat.ts` `resolveAttack` |
+| 2 | No per-round cap on tool calls: every call in a reply executes | `src/agent/loop.ts` |
+| 3 | Only HTTP 429 is retried; a timeout, network error, or 5xx fails the whole turn | `src/agent/llm.ts` |
+| 4 | Context items are bounded by count, not size: state excerpt, scenario block, individual turns have no cap | `src/agent/middleware/context-assembly.ts`, `src/agent/llm.ts` |
+| 5 | Facts: importance >= 4 bypasses the relevance filter; six high-importance facts can crowd out topical ones | `src/agent/memory.ts` |
+| 6 | JSON store rewrites the whole file with a plain `writeFile`, no temp-and-rename | `src/store/persist.ts` |
+| 7 | `list()` advertises legacy `.json` saves the SQLite store never updates | `src/store/sqlite-store.ts` |
+| 8 | Web: no origin check, authentication, or rate limit; no payload cap configured; any tab can swap the shared session for everyone; compose publishes 3000 on all interfaces | `src/server/gateway.ts`, `docker-compose.yml` |
+| 9 | TUI lacks `/load`, `/facts`, `/summary`, which the REPL has | `src/tui/app.tsx` |
+| 10 | `/facts` prints nothing when there are no facts | `src/repl.ts` |
+| 11 | `death_save` writes `hp.current` directly instead of `applyHpDelta` (values in range; consistency only) | `src/tools/combat.ts` |
+| 12 | `--port` is `Number()`-coerced and unvalidated; non-numeric input reaches `listen` as NaN | `src/main.ts` |
+| 13 | Test blind spots: `--resume` wiring (the "resume" test drives `--campaign`), `main.ts` parsing, end-of-input auto-save, browser client, debug log | `tests/` |
+| 14 | `rules_lookup` has no ranking and silently cuts to 6 results | `src/tools/rules.ts` |
+| 15 | Conditions are free text, never checked against `content/srd/conditions.json` | `src/tools/entities.ts` |
+| 16 | Scenario npc and ending fields are unvalidated; a missing name renders "undefined" in the injected block | `src/content/scenario.ts` |
+| 17 | Context-assembly imports presentation code — `characterStatusParts` from `src/cli/status.ts` — so agent middleware depends on a frontend package | `src/agent/middleware/context-assembly.ts` |
+| 18 | Each surface composes the turn separately: `runTurn` with its own `resolveStore()`, `buildTools()`, and `defaultPipeline()` appears in `src/repl.ts`, `src/tui/app.tsx`, and `src/server/gateway.ts`, so a new middleware unit, a per-round cap, or a store option must land in three places | `src/repl.ts`, `src/tui/app.tsx`, `src/server/gateway.ts` |
+
+Rows are stable and are referred to by number from other sections: when a gap is fixed, mark it
+fixed in the table rather than deleting or renumbering it.
+
+## Roadmap
+
+### Done (original build order, steps 1–5)
+
+1. Walking skeleton — REPL, store, `roll_dice`, persona prompt; every stated number from a tool.
+2. Character + entity tools — sheet validation, `query_entity`, all-or-nothing `update_entity`.
+3. Content pack + rules enforcement — SRD packs, `rules_lookup`, combat engine and tools.
+4. Memory tiers — rolling summary, durable facts, save/load.
+5. Scenario + TUI — `hollow-bounty.yaml`, Ink layout, status line, dice log.
+
+Beyond the original plan: open5e ingestion and the srd-5e skill; auto-continue of cut replies;
+the middleware pipeline; the SQLite store; the resume picker; the typed event bus; typed load
+errors and the `ToolError` contract; stable combatant ids; the combat audit trail; the engine
+purity pass; then the web gateway, browser client, and Docker image. The SQLite store
+(744c06c) landed after Milestone 5 (a94ab82), in this later work. The original per-step
+acceptance criteria are in the plan as first committed (675f005).
+
+### Proposed next (a proposal — awaiting the owner's confirmation)
+
+1. Small fixes: natural-1 auto-miss, `/facts` feedback when empty, atomic JSON save, TUI
+   command parity, `--port` validation.
+2. Loop robustness: a per-round tool-call cap; retries for timeouts and 5xx.
+3. Test blind spots: `--resume` wiring, argument parsing in `main.ts`, end-of-input auto-save,
+   a browser-client smoke test, the debug log.
+4. Web hardening before any non-local hosting: origin check, payload limit, explicit behaviour
+   when a tab takes over the session.
+5. Rules depth as scenarios demand: saving throws, condition effects, spells.
+6. Content pipeline: bleat-ed0x — a converter that turns an open-licensed one-shot into a
+   scenario file; acceptance is that one module plays through without manual edits.
+7. Later, unchanged: party support, an initiative tracker view, character import from standard
+   5e sheet formats, multi-campaign management.
 
 ## Known risks
 
 | Risk | Mitigation |
 |---|---|
-| Prompt drift (railroading, surrealism) | Persona prompt iteration; act reminders from scenario |
-| SRD data quality/effort | Start with the subset needed for a level-1 one-shot; grow it |
-| Context growth | Tiered memory + summaries from day one, tested in milestone 4 |
-| Hallucinated mechanics | System-prompt hard rules + validated tool mutations |
-| Long combat verbosity | Turn budget + dice log moves numbers out of narration |
+| Prompt drift (railroading, surrealism) | Persona prompt iteration; act reminders from the scenario block |
+| SRD data quality/effort | Ingest the subset a level-1 one-shot needs; verify against the SRD text in `.agents/skills/srd-5e`; grow as scenarios demand |
+| Context growth | Tiered memory + summaries; per-item size is still unbounded (gap 4) |
+| Hallucinated mechanics | Prompt hard rules + validated tool mutations; `rules_lookup` as the escape hatch |
+| Long combat verbosity | Dice log and event stream keep numbers out of narration; the round budget caps the loop |
+| Provider failure mid-turn | Only 429 retries today (gap 3); timeout/5xx retries are proposed next |
+| Web exposure | Single shared session, no origin/auth/limit checks (gap 8) — local use only until hardened |
+| Content drift vs the SRD | open5e deviations corrected post-ingest; reference text kept in-repo for spot checks |
+| Save corruption | Typed errors, never overwrite (the JSON store's non-atomic write, gap 6, is the exception to finish) |
 
-## Repository layout (proposed)
+## Repository layout
 
 ```
 warden/
+  PLAN.md, README.md
+  package.json, tsconfig.json, vitest.config.ts, pnpm-lock.yaml, pnpm-workspace.yaml
+  Dockerfile, docker-compose.yml                  # web surface image (node:24-slim); tsx runtime, vitest; no build step
   src/
-    agent/        # loop, context assembly, prompts
-    tools/        # tool definitions wired to engine + store
-    engine/       # rules: dice, combat, character math
-    store/        # campaign state, save/load
-    content/      # SRD loaders, scenario parsing
-    tui/          # Ink app
+    main.ts, repl.ts  # flag scan + surface selection; line REPL
+    agent/          # loop, pipeline, middleware/, llm client, prompt, memory
+    cli/            # session bootstrap, campaign picker, status line, colors
+    content/        # SRD pack loader, scenario loader
+    engine/         # dice, character, combat
+    events/         # event bus
+    server/         # web gateway + websocket protocol
+    store/          # CampaignStore interface + resolveStore (campaign-store.ts); state,
+                    # sqlite/json stores, persist, paths, errors, lookup
+    tools/          # 12 tools + dispatcher + error contract; buildTools in entities.ts
+    tui/            # Ink app
   content/
-    srd/          # data packs
-    scenarios/
-  PLAN.md
+    srd/            # 5 data packs + NOTICE.md (CC-BY-4.0 attribution)
+    scenarios/      # hollow-bounty.yaml
+  public/           # index.html, client.js, style.css (no build step)
+  scripts/          # ingest-open5e.ts
+  tests/            # 18 test files + helpers
+  doc/              # component diagram
+  .agents/skills/srd-5e/   # official SRD 5.1 text for verifying data
 ```

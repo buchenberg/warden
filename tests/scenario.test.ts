@@ -75,7 +75,7 @@ describe("advance_act tool", () => {
 
   it("resolves attacks for unique creatures via caller-supplied attack lines", async () => {
     const state = newState("test");
-    // Player sheet (AC 11, HP 11 from fighter defaults) and a unique boss entity.
+    // Player sheet (fighter defaults: AC 12, HP 11) and a unique boss entity.
     const { setCharacterDirect, registerEntityDirect } = await import("./helpers.js");
     setCharacterDirect(state, { name: "Kael", class: "fighter" });
     registerEntityDirect(state, {
@@ -104,9 +104,12 @@ describe("advance_act tool", () => {
     const result = JSON.parse(state.transcript[0]?.toolCalls[0]?.result ?? "{}");
     expect(result.error).toBeUndefined();
     expect(result.attacker).toBe("Hollow Maddock's pickaxe");
-    expect(result.hit).toBe(result.total >= 11 || result.attackRoll === 20);
+    // Hit when the total meets the sheet's own AC (or a natural 20); damage
+    // comes off the sheet's own max HP — not hard-coded numbers.
+    const sheet = state.character!;
+    expect(result.hit).toBe(result.total >= sheet.ac || result.attackRoll === 20);
     if (result.hit) {
-      expect(state.character?.hp.current).toBe(Math.max(0, 11 - (result.damageRoll + result.damageMod)));
+      expect(state.character?.hp.current).toBe(Math.max(0, sheet.hp.max - (result.damageRoll + result.damageMod)));
     }
   });
 });

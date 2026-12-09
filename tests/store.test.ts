@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { resetUserConfigCache } from "../src/config.js";
 import { newState, recordTurn } from "../src/store/state.js";
 import { SqliteStore, } from "../src/store/sqlite-store.js";
 import { JsonFileStore } from "../src/store/json-file-store.js";
@@ -14,6 +15,7 @@ import { defaultPipeline } from "../src/agent/middleware/index.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
 import { saveCampaign } from "../src/store/persist.js";
+import { saveDir } from "../src/store/paths.js";
 
 let dir: string;
 
@@ -171,5 +173,26 @@ describe("resolveStore", () => {
     expect(resolveStore({} as NodeJS.ProcessEnv)).toBeInstanceOf(SqliteStore);
     expect(resolveStore({ WARDEN_STORE: "json" } as NodeJS.ProcessEnv)).toBeInstanceOf(JsonFileStore);
     expect(() => resolveStore({ WARDEN_STORE: "nope" } as NodeJS.ProcessEnv)).toThrow(/WARDEN_STORE/);
+  });
+});
+
+describe("settings from the config file", () => {
+  afterEach(() => resetUserConfigCache());
+
+  const fileEnv = (file: string, extra: Record<string, string> = {}): NodeJS.ProcessEnv =>
+    ({ WARDEN_CONFIG: file, ...extra }) as unknown as NodeJS.ProcessEnv;
+
+  it("saveDir and resolveStore take the file's value when the environment is silent", async () => {
+    const file = path.join(dir, "settings.json");
+    await writeFile(file, JSON.stringify({ savesDir: "/tmp/cfg-saves", store: "json" }));
+    expect(saveDir(fileEnv(file))).toBe("/tmp/cfg-saves");
+    expect(resolveStore(fileEnv(file))).toBeInstanceOf(JsonFileStore);
+  });
+
+  it("the environment beats the file for the saves dir and the store", async () => {
+    const file = path.join(dir, "settings.json");
+    await writeFile(file, JSON.stringify({ savesDir: "/tmp/cfg-saves", store: "json" }));
+    expect(saveDir(fileEnv(file, { WARDEN_SAVES_DIR: "/tmp/env-saves" }))).toBe("/tmp/env-saves");
+    expect(resolveStore(fileEnv(file, { WARDEN_STORE: "sqlite" }))).toBeInstanceOf(SqliteStore);
   });
 });

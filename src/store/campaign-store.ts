@@ -6,6 +6,7 @@
 import type { CampaignState } from "./state.js";
 import { JsonFileStore } from "./json-file-store.js";
 import { SqliteStore } from "./sqlite-store.js";
+import { userPref } from "../config.js";
 
 export interface CampaignStore {
   /**
@@ -28,12 +29,14 @@ export interface CampaignStore {
 }
 
 /**
- * Pick the store from the environment. Default: sqlite (transactional,
- * queryable, one .db file per campaign). Set WARDEN_STORE=json for the
- * original flat JSON documents.
+ * Pick the store from the environment, or the config file. Default: sqlite
+ * (transactional, queryable, one .db file per campaign). Set WARDEN_STORE=json
+ * or the file's "store": "json" for the original flat JSON documents.
  */
 export function resolveStore(env: NodeJS.ProcessEnv = process.env): CampaignStore {
-  const kind = env.WARDEN_STORE ?? "sqlite";
+  // userPref owns the precedence (environment, then the config file, with an
+  // empty variable counting as unset); the default is the last resort.
+  const kind = userPref("store", "WARDEN_STORE", env) ?? "sqlite";
   if (kind === "sqlite") return new SqliteStore();
   if (kind === "json") return new JsonFileStore();
   throw new Error(`unknown WARDEN_STORE '${kind}' — expected 'sqlite' or 'json'`);

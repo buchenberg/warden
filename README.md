@@ -67,14 +67,64 @@ your rate limits, not a shared pool):
 
 | Env var | Default base | Default model |
 |---|---|---|
+| `WARDEN_PROVIDER` | the provider's own base URL | the provider's own model |
 | `WARDEN_API_KEY` | `https://api.openai.com/v1` | `gpt-4o-mini` |
 | `DEEPSEEK_API_KEY` | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/v1` | `mistralai/mistral-small-3.2-24b-instruct` |
+| `LMSTUDIO_API_KEY` (optional) | `http://localhost:1234/v1` | none — you name the loaded model |
 
 Overrides: `WARDEN_API_BASE` (provider base URL), `WARDEN_MODEL`,
 `WARDEN_TIMEOUT_MS` (per-request timeout, default 120s). Rate-limited (429)
 replies retry up to three times with backoff. Any OpenAI-compatible provider
 (Mistral API, OpenRouter, DeepSeek, local llama.cpp/vLLM, …) works.
+
+### Configuration
+
+Settings can live in `~/.warden/config.json` instead of environment
+variables — set `WARDEN_CONFIG` to use a different file. Every field is
+optional; anything left out keeps its default:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `provider` | `"openai"`, `"deepseek"`, `"openrouter"` or `"lmstudio"` | selects the default base URL, model, and key variable |
+| `model` | non-empty string | model name sent to the provider |
+| `baseUrl` | non-empty string | OpenAI-compatible endpoint |
+| `apiKeyEnv` | non-empty string | environment variable that holds the API key |
+| `timeoutMs` | positive number | per-request timeout (default 120s) |
+| `savesDir` | non-empty string | where campaigns save (a leading `~` expands to your home) |
+| `scenariosDir` | non-empty string | where scenario YAML lives (`~` expanded) |
+| `contentDir` | non-empty string | where the SRD packs live (`~` expanded) |
+| `store` | `"sqlite"` or `"json"` | save format |
+| `debug` | boolean | trace the turn cycle to stderr |
+| `host` | non-empty string | web surface bind address |
+| `port` | integer 1–65535 | web surface port |
+
+Every setting resolves the same way: command-line flag, then environment
+variable, then the config file, then the built-in default. **API keys are
+the one exception — they never come from the file and never belong there.**
+Set `WARDEN_API_KEY`, the provider's own variable (`OPENAI_API_KEY`,
+`DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, `LMSTUDIO_API_KEY`), or any
+variable you like and name it with `apiKeyEnv`. A file containing `apiKey`,
+`api_key`, `key`, or `token` is rejected outright. Local endpoints on
+`localhost` (LM Studio, Ollama, llama.cpp) need no key — warden sends no
+`Authorization` header at all — but they have no default model either, so
+set `model` in the file or `WARDEN_MODEL`.
+
+```json
+{
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "savesDir": "~/dnd/saves",
+  "port": 8080
+}
+```
+
+A local LM Studio server — its model must be named, because it serves
+whichever model you loaded:
+
+```json
+{ "provider": "lmstudio", "model": "liquid/lfm2.5-1.2b" }
+```
 
 ### Offline / scripted runs
 

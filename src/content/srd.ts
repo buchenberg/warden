@@ -1,10 +1,12 @@
 /**
  * SRD content pack loader. Reads the JSON data files once and caches them.
- * WARDEN_CONTENT_DIR overrides the default pack location.
+ * WARDEN_CONTENT_DIR overrides the default pack location; the config file's
+ * contentDir is a quieter default.
  */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { userPref } from "../config.js";
 
 export interface MonsterAttack {
   name: string;
@@ -69,7 +71,9 @@ export interface MagicItem {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 function packDir(): string {
-  return process.env.WARDEN_CONTENT_DIR ?? path.join(ROOT, "content", "srd");
+  // userPref owns the precedence (environment, then the config file, with an
+  // empty variable counting as unset); the in-repo default is the last resort.
+  return userPref("contentDir", "WARDEN_CONTENT_DIR") ?? path.join(ROOT, "content", "srd");
 }
 
 async function loadPack<T>(file: string, key: string): Promise<T[]> {
