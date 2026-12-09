@@ -1,0 +1,1030 @@
+{
+  "date": "2026-12-09T01:40:34.080Z",
+  "model": "liquid/lfm2.5-1.2b",
+  "baseUrl": "http://localhost:1234/v1",
+  "temperature": 0.7,
+  "server": {
+    "model": "liquid/lfm2.5-1.2b",
+    "maxContextLength": 128000,
+    "loadedContextLength": 65536,
+    "state": "loaded"
+  },
+  "data": {
+    "rows": [
+      {
+        "turn": 1,
+        "input": "I look around Ford's Crossing.",
+        "calls": 2,
+        "promptTokens": [
+          3652,
+          3715
+        ],
+        "completionTokens": 94,
+        "loopPromptTokens": [
+          3652,
+          3715
+        ],
+        "summaryCalls": 0,
+        "tools": "query_entity(ok)",
+        "toolOk": 1,
+        "transcript": 1,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 465,
+        "error": null
+      },
+      {
+        "turn": 2,
+        "input": "I ask the magistrate's clerk about the bounty.",
+        "calls": 2,
+        "promptTokens": [
+          3752,
+          3801
+        ],
+        "completionTokens": 84,
+        "loopPromptTokens": [
+          3752,
+          3801
+        ],
+        "summaryCalls": 0,
+        "tools": "query_entity(failed:not_found {\"name\":\"magistrate's clerk\"})",
+        "toolOk": 0,
+        "transcript": 2,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 388,
+        "error": null
+      },
+      {
+        "turn": 3,
+        "input": "I buy a torch and twenty feet of rope.",
+        "calls": 2,
+        "promptTokens": [
+          3839,
+          3917
+        ],
+        "completionTokens": 101,
+        "loopPromptTokens": [
+          3839,
+          3917
+        ],
+        "summaryCalls": 0,
+        "tools": "update_entity(failed:not_found {\"add_items\":[{\"name\":\"torch\",\"qty\":1},{\"name\":\"rope\",\"qty\":20}]})",
+        "toolOk": 0,
+        "transcript": 3,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 463,
+        "error": null
+      },
+      {
+        "turn": 4,
+        "input": "I head out onto the moors at dusk.",
+        "calls": 1,
+        "promptTokens": [
+          3918
+        ],
+        "completionTokens": 135,
+        "loopPromptTokens": [
+          3918
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 4,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 561,
+        "error": null
+      },
+      {
+        "turn": 5,
+        "input": "I roll Perception to spot anything following me.",
+        "calls": 3,
+        "promptTokens": [
+          4072,
+          4126,
+          4266
+        ],
+        "completionTokens": 215,
+        "loopPromptTokens": [
+          4072,
+          4126,
+          4266
+        ],
+        "summaryCalls": 0,
+        "tools": "roll_dice(failed:invalid_args {\"expression\":\"Perception\",\"reason\":\"to detect any hidden threats\"}) > roll_dice(ok)",
+        "toolOk": 1,
+        "transcript": 5,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 944,
+        "error": null
+      },
+      {
+        "turn": 6,
+        "input": "I search the reeds for goblin sign.",
+        "calls": 2,
+        "promptTokens": [
+          4200,
+          4245
+        ],
+        "completionTokens": 148,
+        "loopPromptTokens": [
+          4200,
+          4245
+        ],
+        "summaryCalls": 0,
+        "tools": "query_entity(failed:not_found {\"name\":\"goblin\"})",
+        "toolOk": 0,
+        "transcript": 6,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 652,
+        "error": null
+      },
+      {
+        "turn": 7,
+        "input": "I listen at the drowned alders.",
+        "calls": 1,
+        "promptTokens": [
+          4352
+        ],
+        "completionTokens": 152,
+        "loopPromptTokens": [
+          4352
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 7,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 634,
+        "error": null
+      },
+      {
+        "turn": 8,
+        "input": "I follow the trail north.",
+        "calls": 1,
+        "promptTokens": [
+          4519
+        ],
+        "completionTokens": 145,
+        "loopPromptTokens": [
+          4519
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 8,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 604,
+        "error": null
+      },
+      {
+        "turn": 9,
+        "input": "I draw my sword and creep toward the camp.",
+        "calls": 2,
+        "promptTokens": [
+          4683,
+          4747
+        ],
+        "completionTokens": 187,
+        "loopPromptTokens": [
+          4683,
+          4747
+        ],
+        "summaryCalls": 0,
+        "tools": "attack(failed:not_found {\"attacker\":\"Kael\",\"weapon\":\"longsword\",\"target\":0,\"damageDice\":\"1d8\",…)",
+        "toolOk": 0,
+        "transcript": 9,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 810,
+        "error": null
+      },
+      {
+        "turn": 10,
+        "input": "I call out to the goblin warden, Kess.",
+        "calls": 1,
+        "promptTokens": [
+          4759
+        ],
+        "completionTokens": 133,
+        "loopPromptTokens": [
+          4759
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 10,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 624,
+        "error": null
+      },
+      {
+        "turn": 11,
+        "input": "I offer her coin to betray Maddock.",
+        "calls": 1,
+        "promptTokens": [
+          4822
+        ],
+        "completionTokens": 184,
+        "loopPromptTokens": [
+          4822
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 11,
+        "summaryChars": 0,
+        "summaryUpTo": 0,
+        "facts": 0,
+        "ms": 835,
+        "error": null
+      },
+      {
+        "turn": 12,
+        "input": "A goblin sentry spots me and fires an arrow at me. Resolve its attack.",
+        "calls": 3,
+        "promptTokens": [
+          4956,
+          5138,
+          519
+        ],
+        "completionTokens": 304,
+        "loopPromptTokens": [
+          4956,
+          5138
+        ],
+        "summaryCalls": 1,
+        "tools": "attack(ok)",
+        "toolOk": 1,
+        "transcript": 12,
+        "summaryChars": 489,
+        "summaryUpTo": 4,
+        "facts": 0,
+        "ms": 1410,
+        "error": null
+      },
+      {
+        "turn": 13,
+        "input": "I attack the goblin sentry with my longsword.",
+        "calls": 2,
+        "promptTokens": [
+          5119,
+          5183
+        ],
+        "completionTokens": 185,
+        "loopPromptTokens": [
+          5119,
+          5183
+        ],
+        "summaryCalls": 0,
+        "tools": "attack(failed:not_found {\"attacker\":\"Kael\",\"weapon\":\"longsword\",\"target\":1,\"damageDice\":\"1d8\",…)",
+        "toolOk": 0,
+        "transcript": 13,
+        "summaryChars": 489,
+        "summaryUpTo": 4,
+        "facts": 0,
+        "ms": 902,
+        "error": null
+      },
+      {
+        "turn": 14,
+        "input": "I attack again.",
+        "calls": 1,
+        "promptTokens": [
+          5152
+        ],
+        "completionTokens": 177,
+        "loopPromptTokens": [
+          5152
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 14,
+        "summaryChars": 489,
+        "summaryUpTo": 4,
+        "facts": 0,
+        "ms": 819,
+        "error": null
+      },
+      {
+        "turn": 15,
+        "input": "I attack once more.",
+        "calls": 1,
+        "promptTokens": [
+          5190
+        ],
+        "completionTokens": 168,
+        "loopPromptTokens": [
+          5190
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 15,
+        "summaryChars": 489,
+        "summaryUpTo": 4,
+        "facts": 0,
+        "ms": 788,
+        "error": null
+      },
+      {
+        "turn": 16,
+        "input": "The last goblin's blade bites me for 4 damage. Apply it.",
+        "calls": 3,
+        "promptTokens": [
+          5213,
+          5270,
+          819
+        ],
+        "completionTokens": 296,
+        "loopPromptTokens": [
+          5213,
+          5270
+        ],
+        "summaryCalls": 1,
+        "tools": "attack(failed:not_found {\"attacker\":\"Kael\",\"weapon\":\"longsword\",\"target\":1,\"damageDice\":\"4\"})",
+        "toolOk": 0,
+        "transcript": 16,
+        "summaryChars": 499,
+        "summaryUpTo": 8,
+        "facts": 0,
+        "ms": 1424,
+        "error": null
+      },
+      {
+        "turn": 17,
+        "input": "I drink a potion of healing.",
+        "calls": 2,
+        "promptTokens": [
+          5232,
+          5304
+        ],
+        "completionTokens": 221,
+        "loopPromptTokens": [
+          5232,
+          5304
+        ],
+        "summaryCalls": 0,
+        "tools": "update_entity(failed:not_found {\"hp_delta\":2,\"add_items\":[{\"name\":\"healing potion\",\"qty\":1}]})",
+        "toolOk": 0,
+        "transcript": 17,
+        "summaryChars": 499,
+        "summaryUpTo": 8,
+        "facts": 0,
+        "ms": 1066,
+        "error": null
+      },
+      {
+        "turn": 18,
+        "input": "I search the camp for the salt-caravan men.",
+        "calls": 1,
+        "promptTokens": [
+          5268
+        ],
+        "completionTokens": 261,
+        "loopPromptTokens": [
+          5268
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 18,
+        "summaryChars": 499,
+        "summaryUpTo": 8,
+        "facts": 0,
+        "ms": 1169,
+        "error": null
+      },
+      {
+        "turn": 19,
+        "input": "I examine the barrow entrance.",
+        "calls": 1,
+        "promptTokens": [
+          5390
+        ],
+        "completionTokens": 215,
+        "loopPromptTokens": [
+          5390
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 19,
+        "summaryChars": 499,
+        "summaryUpTo": 8,
+        "facts": 0,
+        "ms": 989,
+        "error": null
+      },
+      {
+        "turn": 20,
+        "input": "I roll Investigation on the barrow door.",
+        "calls": 3,
+        "promptTokens": [
+          5420,
+          5481,
+          891
+        ],
+        "completionTokens": 282,
+        "loopPromptTokens": [
+          5420,
+          5481
+        ],
+        "summaryCalls": 1,
+        "tools": "roll_dice(failed:invalid_args {\"expression\":\"Investigation\",\"reason\":\"attempting to pick the lock on…)",
+        "toolOk": 0,
+        "transcript": 20,
+        "summaryChars": 618,
+        "summaryUpTo": 12,
+        "facts": 0,
+        "ms": 1353,
+        "error": null
+      },
+      {
+        "turn": 21,
+        "input": "I wade into the flooded barrow.",
+        "calls": 1,
+        "promptTokens": [
+          5399
+        ],
+        "completionTokens": 242,
+        "loopPromptTokens": [
+          5399
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 21,
+        "summaryChars": 618,
+        "summaryUpTo": 12,
+        "facts": 0,
+        "ms": 1122,
+        "error": null
+      },
+      {
+        "turn": 22,
+        "input": "Remember this: Kess told me the barrow floods at high tide.",
+        "calls": 1,
+        "promptTokens": [
+          5494
+        ],
+        "completionTokens": 161,
+        "loopPromptTokens": [
+          5494
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 22,
+        "summaryChars": 618,
+        "summaryUpTo": 12,
+        "facts": 0,
+        "ms": 775,
+        "error": null
+      },
+      {
+        "turn": 23,
+        "input": "I light my torch and press on.",
+        "calls": 2,
+        "promptTokens": [
+          5482,
+          5575
+        ],
+        "completionTokens": 330,
+        "loopPromptTokens": [
+          5482,
+          5575
+        ],
+        "summaryCalls": 0,
+        "tools": "begin_combat(ok)",
+        "toolOk": 1,
+        "transcript": 23,
+        "summaryChars": 618,
+        "summaryUpTo": 12,
+        "facts": 0,
+        "ms": 1498,
+        "error": null
+      },
+      {
+        "turn": 24,
+        "input": "I listen at the inner door.",
+        "calls": 2,
+        "promptTokens": [
+          5623,
+          924
+        ],
+        "completionTokens": 305,
+        "loopPromptTokens": [
+          5623
+        ],
+        "summaryCalls": 1,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 24,
+        "summaryChars": 509,
+        "summaryUpTo": 16,
+        "facts": 0,
+        "ms": 1442,
+        "error": null
+      },
+      {
+        "turn": 25,
+        "input": "I confront Hollow Maddock.",
+        "calls": 1,
+        "promptTokens": [
+          5632
+        ],
+        "completionTokens": 241,
+        "loopPromptTokens": [
+          5632
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 25,
+        "summaryChars": 509,
+        "summaryUpTo": 16,
+        "facts": 0,
+        "ms": 1134,
+        "error": null
+      },
+      {
+        "turn": 26,
+        "input": "Maddock swings his axe at me. Resolve it.",
+        "calls": 2,
+        "promptTokens": [
+          5694,
+          5786
+        ],
+        "completionTokens": 249,
+        "loopPromptTokens": [
+          5694,
+          5786
+        ],
+        "summaryCalls": 0,
+        "tools": "attack(failed:invalid_operation {\"toHit\":5,\"weapon\":\"axe\",\"target\":\"Hollow Maddock\",\"damageDice\":\"1d8\"…)",
+        "toolOk": 0,
+        "transcript": 26,
+        "summaryChars": 509,
+        "summaryUpTo": 16,
+        "facts": 0,
+        "ms": 1178,
+        "error": null
+      },
+      {
+        "turn": 27,
+        "input": "I attack Maddock with my longsword.",
+        "calls": 2,
+        "promptTokens": [
+          5643,
+          5716
+        ],
+        "completionTokens": 244,
+        "loopPromptTokens": [
+          5643,
+          5716
+        ],
+        "summaryCalls": 0,
+        "tools": "attack(failed:invalid_operation {\"attacker\":\"Kael\",\"weapon\":\"longsword\",\"target\":\"Hollow Maddock\"})",
+        "toolOk": 0,
+        "transcript": 27,
+        "summaryChars": 509,
+        "summaryUpTo": 16,
+        "facts": 0,
+        "ms": 1153,
+        "error": null
+      },
+      {
+        "turn": 28,
+        "input": "I attack Maddock again.",
+        "calls": 2,
+        "promptTokens": [
+          5644,
+          868
+        ],
+        "completionTokens": 391,
+        "loopPromptTokens": [
+          5644
+        ],
+        "summaryCalls": 1,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 28,
+        "summaryChars": 619,
+        "summaryUpTo": 20,
+        "facts": 0,
+        "ms": 1786,
+        "error": null
+      },
+      {
+        "turn": 29,
+        "input": "I bind his wounds and haul him back to the magistrate.",
+        "calls": 1,
+        "promptTokens": [
+          5799
+        ],
+        "completionTokens": 159,
+        "loopPromptTokens": [
+          5799
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 29,
+        "summaryChars": 619,
+        "summaryUpTo": 20,
+        "facts": 0,
+        "ms": 813,
+        "error": null
+      },
+      {
+        "turn": 30,
+        "input": "I ask the magistrate for my pay.",
+        "calls": 1,
+        "promptTokens": [
+          5717
+        ],
+        "completionTokens": 160,
+        "loopPromptTokens": [
+          5717
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 30,
+        "summaryChars": 619,
+        "summaryUpTo": 20,
+        "facts": 0,
+        "ms": 780,
+        "error": null
+      },
+      {
+        "turn": 31,
+        "input": "I tell the magistrate what Kess told me.",
+        "calls": 1,
+        "promptTokens": [
+          5712
+        ],
+        "completionTokens": 152,
+        "loopPromptTokens": [
+          5712
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 31,
+        "summaryChars": 619,
+        "summaryUpTo": 20,
+        "facts": 0,
+        "ms": 744,
+        "error": null
+      },
+      {
+        "turn": 32,
+        "input": "I buy a room at the inn and rest.",
+        "calls": 2,
+        "promptTokens": [
+          5587,
+          956
+        ],
+        "completionTokens": 371,
+        "loopPromptTokens": [
+          5587
+        ],
+        "summaryCalls": 1,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 32,
+        "summaryChars": 619,
+        "summaryUpTo": 24,
+        "facts": 0,
+        "ms": 1696,
+        "error": null
+      },
+      {
+        "turn": 33,
+        "input": "I roll Survival to see how the weather will turn.",
+        "calls": 2,
+        "promptTokens": [
+          5629,
+          5684
+        ],
+        "completionTokens": 137,
+        "loopPromptTokens": [
+          5629,
+          5684
+        ],
+        "summaryCalls": 0,
+        "tools": "roll_dice(failed:invalid_args {\"expression\":\"Survival\",\"reason\":\"checking chance of tide rising\"})",
+        "toolOk": 0,
+        "transcript": 33,
+        "summaryChars": 619,
+        "summaryUpTo": 24,
+        "facts": 0,
+        "ms": 749,
+        "error": null
+      },
+      {
+        "turn": 34,
+        "input": "I set out for the salt caravan's last camp.",
+        "calls": 1,
+        "promptTokens": [
+          5507
+        ],
+        "completionTokens": 179,
+        "loopPromptTokens": [
+          5507
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 34,
+        "summaryChars": 619,
+        "summaryUpTo": 24,
+        "facts": 0,
+        "ms": 845,
+        "error": null
+      },
+      {
+        "turn": 35,
+        "input": "I search the camp for tracks.",
+        "calls": 1,
+        "promptTokens": [
+          5469
+        ],
+        "completionTokens": 166,
+        "loopPromptTokens": [
+          5469
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 35,
+        "summaryChars": 619,
+        "summaryUpTo": 24,
+        "facts": 0,
+        "ms": 791,
+        "error": null
+      },
+      {
+        "turn": 36,
+        "input": "I follow the tracks east.",
+        "calls": 2,
+        "promptTokens": [
+          5414,
+          962
+        ],
+        "completionTokens": 314,
+        "loopPromptTokens": [
+          5414
+        ],
+        "summaryCalls": 1,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 36,
+        "summaryChars": 381,
+        "summaryUpTo": 28,
+        "facts": 0,
+        "ms": 1462,
+        "error": null
+      },
+      {
+        "turn": 37,
+        "input": "I call out: is anyone there?",
+        "calls": 1,
+        "promptTokens": [
+          5338
+        ],
+        "completionTokens": 186,
+        "loopPromptTokens": [
+          5338
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 37,
+        "summaryChars": 381,
+        "summaryUpTo": 28,
+        "facts": 0,
+        "ms": 892,
+        "error": null
+      },
+      {
+        "turn": 38,
+        "input": "I offer food to the starving refugee.",
+        "calls": 1,
+        "promptTokens": [
+          5361
+        ],
+        "completionTokens": 153,
+        "loopPromptTokens": [
+          5361
+        ],
+        "summaryCalls": 0,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 38,
+        "summaryChars": 381,
+        "summaryUpTo": 28,
+        "facts": 0,
+        "ms": 733,
+        "error": null
+      },
+      {
+        "turn": 39,
+        "input": "I roll Insight to judge her story.",
+        "calls": 2,
+        "promptTokens": [
+          5354,
+          5409
+        ],
+        "completionTokens": 140,
+        "loopPromptTokens": [
+          5354,
+          5409
+        ],
+        "summaryCalls": 0,
+        "tools": "roll_dice(failed:invalid_args {\"expression\":\"Insight\",\"reason\":\"judging the traveler's story\"})",
+        "toolOk": 0,
+        "transcript": 39,
+        "summaryChars": 381,
+        "summaryUpTo": 28,
+        "facts": 0,
+        "ms": 713,
+        "error": null
+      },
+      {
+        "turn": 40,
+        "input": "Remember this: the refugee, Silla, is lying about the salt caravan.",
+        "calls": 2,
+        "promptTokens": [
+          5325,
+          850
+        ],
+        "completionTokens": 376,
+        "loopPromptTokens": [
+          5325
+        ],
+        "summaryCalls": 1,
+        "tools": "no tools",
+        "toolOk": 0,
+        "transcript": 40,
+        "summaryChars": 730,
+        "summaryUpTo": 32,
+        "facts": 0,
+        "ms": 1699,
+        "error": null
+      }
+    ],
+    "budget": {
+      "toolCount": 12,
+      "schemaTokens": 2339,
+      "schemaChars": 7314,
+      "personaTokens": 1262,
+      "personaChars": 5409,
+      "fixedTokens": 3596,
+      "perTool": [
+        {
+          "name": "roll_dice",
+          "jsonChars": 532,
+          "descriptionChars": 264,
+          "paramsChars": 217
+        },
+        {
+          "name": "set_character",
+          "jsonChars": 1070,
+          "descriptionChars": 210,
+          "paramsChars": 805
+        },
+        {
+          "name": "query_entity",
+          "jsonChars": 317,
+          "descriptionChars": 186,
+          "paramsChars": 77
+        },
+        {
+          "name": "update_entity",
+          "jsonChars": 1629,
+          "descriptionChars": 326,
+          "paramsChars": 1248
+        },
+        {
+          "name": "begin_combat",
+          "jsonChars": 578,
+          "descriptionChars": 190,
+          "paramsChars": 334
+        },
+        {
+          "name": "attack",
+          "jsonChars": 1150,
+          "descriptionChars": 540,
+          "paramsChars": 562
+        },
+        {
+          "name": "death_save",
+          "jsonChars": 351,
+          "descriptionChars": 222,
+          "paramsChars": 77
+        },
+        {
+          "name": "next_combatant",
+          "jsonChars": 222,
+          "descriptionChars": 133,
+          "paramsChars": 33
+        },
+        {
+          "name": "end_combat",
+          "jsonChars": 140,
+          "descriptionChars": 55,
+          "paramsChars": 33
+        },
+        {
+          "name": "add_memory",
+          "jsonChars": 643,
+          "descriptionChars": 281,
+          "paramsChars": 310
+        },
+        {
+          "name": "advance_act",
+          "jsonChars": 242,
+          "descriptionChars": 156,
+          "paramsChars": 33
+        },
+        {
+          "name": "rules_lookup",
+          "jsonChars": 427,
+          "descriptionChars": 226,
+          "paramsChars": 147
+        }
+      ],
+      "perToolTokens": [
+        {
+          "name": "roll_dice",
+          "tokens": 192
+        },
+        {
+          "name": "set_character",
+          "tokens": 399
+        },
+        {
+          "name": "query_entity",
+          "tokens": 105
+        },
+        {
+          "name": "update_entity",
+          "tokens": 539
+        },
+        {
+          "name": "begin_combat",
+          "tokens": 176
+        },
+        {
+          "name": "attack",
+          "tokens": 354
+        },
+        {
+          "name": "death_save",
+          "tokens": 119
+        },
+        {
+          "name": "next_combatant",
+          "tokens": 79
+        },
+        {
+          "name": "end_combat",
+          "tokens": 63
+        },
+        {
+          "name": "add_memory",
+          "tokens": 197
+        },
+        {
+          "name": "advance_act",
+          "tokens": 83
+        },
+        {
+          "name": "rules_lookup",
+          "tokens": 146
+        }
+      ]
+    }
+  }
+}

@@ -179,6 +179,15 @@ set `WARDEN_API_BASE`/`WARDEN_MODEL` in the compose environment block.
 
 ```bash
 pnpm test        # vitest
-pnpm typecheck   # tsc --noEmit (src + tests)
+pnpm typecheck   # tsc --noEmit (src + tests + experiments)
 pnpm coverage    # vitest with v8 coverage
 ```
+
+## Experiments
+
+`experiments/` holds reproducible runs against a real model — tool tuning, the
+per-turn prompt budget, and context growth over a long session — scored from
+game state and the tool log rather than from prose. Results and dated reports
+live beside the scripts; start with [experiments/README.md](experiments/README.md).
+The first report, [liquid/lfm2.5-1.2b at a 64k window](experiments/reports/2026-12-09-lfm2.5-1.2b.md),
+is where the `set_character` defaults and the honest forced round come from.
