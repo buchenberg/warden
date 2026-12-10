@@ -8,6 +8,14 @@
  */
 import readline from "node:readline";
 import { buildTools } from "./tools/entities.js";
+import { formatWizardAnswers, resolveTypedAnswer, type AskStep } from "./tools/interaction.js";
+
+/** A wizard mid-interview: which step is open and what has been answered. */
+interface WizardState {
+  steps: AskStep[];
+  i: number;
+  answers: string[];
+}
 import { resolveStore, type CampaignStore } from "./store/campaign-store.js";
 import { CampaignNotFoundError } from "./store/errors.js";
 import type { EventBus } from "./events/bus.js";
@@ -75,6 +83,40 @@ export async function startRepl(opts: {
     console.log(mechanic(`    [dice] ${e.expression} (${e.reason}) → ${e.total}`)),
   );
   opts.events?.on("narration", (e) => console.log(`\n${paint("warden>", 1, 95)} ${warden(e.text)}\n`));
+  // A posed question is the turn's handoff to the player; the web client
+  // shows buttons for it, here the choices list as numbered lines. The next
+  // input answers it: a number in range picks that choice, anything else
+  // is typed as-is (a clicked button is just pre-typed text there too).
+  const pendingBox: { current: { choices: string[] } | null } = { current: null };
+  opts.events?.on("question:posed", (e) => {
+    pendingBox.current = { choices: e.choices };
+    console.log(mechanic(`\n    [question] ${e.question}`));
+    e.choices.forEach((c, i) => console.log(mechanic(`    ${i + 1}) ${c}`)));
+    console.log(mechanic(`    (answer by number, or type your answer)\n`));
+  });
+  // A posed wizard walks several questions one at a time; each input line
+  // answers the current step, and the composed reply — one
+  // "<question> — <answer>" line per step — goes to the Warden whole.
+  // The state lives behind a property (not a bare let): the event handler
+  // assigns it, the loop reads it, and property access keeps the declared
+  // type instead of collapsing to the initializer.
+  const wizardBox: { current: WizardState | null } = { current: null };
+  const printWizardStep = (wizard: WizardState) => {
+    const step = wizard.steps[wizard.i]!;
+    console.log(mechanic(`\n    [question ${wizard.i + 1} of ${wizard.steps.length}] ${step.question}`));
+    step.choices.forEach((c, i) => console.log(mechanic(`    ${i + 1}) ${c}`)));
+    console.log(
+      mechanic(
+        step.multi
+          ? "    (answer by numbers, comma-separated, or type your answer)\n"
+          : "    (answer by number, or type your answer)\n",
+      ),
+    );
+  };
+  opts.events?.on("questions:posed", (e) => {
+    wizardBox.current = { steps: e.steps, i: 0, answers: [] };
+    printWizardStep(wizardBox.current);
+  });
 
   const nextLine = makeLineReader(process.stdin);
   while (true) {
@@ -84,8 +126,35 @@ export async function startRepl(opts: {
       console.log(system(`\n(saved ${await store.save(state)})`));
       break;
     }
-    const input = raw.trim();
+    let input = raw.trim();
     if (input === "") continue;
+    // While a wizard is open, every non-command line answers its current
+    // step: numbers pick from the choices (several, comma-separated, for a
+    // multi step), anything else is typed as-is. Only the composed reply
+    // of the final step reaches the Warden.
+    const wizard = wizardBox.current;
+    if (wizard && !input.startsWith("/")) {
+      const step = wizard.steps[wizard.i]!;
+      wizard.answers[wizard.i] = resolveTypedAnswer(input, step.choices, step.multi);
+      if (wizard.i + 1 < wizard.steps.length) {
+        wizard.i++;
+        printWizardStep(wizard);
+        continue;
+      }
+      input = formatWizardAnswers(wizard.steps, wizard.answers);
+      console.log(system(`→ ${input.split("\n").join("\n  ")}`));
+      wizardBox.current = null;
+    } else {
+      // A bare number answers the pending question's numbered choices; the
+      // Warden receives the choice text, same as a web-button click sends.
+      const choices = pendingBox.current?.choices ?? [];
+      const pick = resolveTypedAnswer(input, choices, false);
+      if (pick !== input) {
+        console.log(system(`→ ${pick}`));
+        input = pick;
+      }
+      pendingBox.current = null;
+    }
     if (input === "/quit") {
       console.log(system(`saved ${await store.save(state)}`));
       break;

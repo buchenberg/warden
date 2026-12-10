@@ -4,6 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 /**
  * Integration: drive the real CLI (main.ts composition root + REPL) with
@@ -75,6 +76,48 @@ describe("REPL integration (piped stdin, mock LLM)", () => {
     expect(out).toContain("no save 'ghost'");
     // the session survived: it saved and exited normally
     expect(out).toContain(`saved ${path.join(dir, "repl-load.db")}`);
+  }, 30_000);
+
+  it("an ask_player wizard walks its steps and sends the composed answer as one input", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "warden-repl-"));
+    const script = JSON.stringify([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "c1",
+            name: "ask_player",
+            args: JSON.stringify({
+              steps: [
+                { question: "What is your name?" },
+                { question: "Choose your class", choices: ["rogue", "fighter"] },
+              ],
+            }),
+          },
+        ],
+      },
+      { content: "First, the paper needs a name.", toolCalls: [] },
+      { content: "Welcome. The trail begins.", toolCalls: [] },
+    ]);
+    const { out, code } = await runCli(
+      ["--campaign", "repl-wizard", "--mock", script],
+      ["hello", "Kestrel", "2", "/quit"],
+      dir,
+    );
+    expect(code).toBe(0);
+    // The steps print one at a time, in order, with numbered choices.
+    expect(out).toContain("[question 1 of 2] What is your name?");
+    expect(out).toContain("[question 2 of 2] Choose your class");
+    expect(out).toContain("1) rogue");
+    // The composed reply is echoed and reaches the Warden as one turn.
+    expect(out).toContain("warden> Welcome. The trail begins.");
+    const db = new DatabaseSync(path.join(dir, "repl-wizard.db"));
+    const rows = db.prepare("select player from turns order by number").all() as { player: string }[];
+    db.close();
+    expect(rows.map((r) => r.player)).toEqual([
+      "hello",
+      "What is your name? — Kestrel\nChoose your class — fighter",
+    ]);
   }, 30_000);
 
   it("--tui without a TTY falls back to the line REPL", async () => {

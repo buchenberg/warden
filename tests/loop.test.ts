@@ -38,7 +38,7 @@ describe("agent loop", () => {
       // Only loaded tools are listed: no encounter, so no death_save, next_combatant or end_combat;
       // no scenario, so no advance_act; no sheet yet, so none of the sheet-reading mechanics tools.
       error:
-        "unknown tool: no_such_tool. available: roll_dice, skill_check, set_character, query_entity, update_entity, begin_combat, attack, add_memory, rules_lookup",
+        "unknown tool: no_such_tool. available: roll_dice, skill_check, set_character, query_entity, update_entity, begin_combat, attack, ask_player, add_memory, rules_lookup",
     });
   });
 

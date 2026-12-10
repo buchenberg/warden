@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>— The Warden —</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <h1>— The Warden —</h1>
+    <div id="campaign" class="dim">connecting…</div>
+  </header>
+
+  <!-- Campaign picker: revealed only when the server's hello arrives —
+       without a connection (or a token) there is nothing to pick. -->
+  <div id="picker" class="panel" hidden>
+    <p id="picker-title">resume a campaign, or start a new one:</p>
+    <div id="picker-list"></div>
+    <div id="new-campaign-row">
+      <select id="scenario-select" title="the scenario a new campaign starts with"></select>
+      <button id="new-campaign" class="primary">start a new campaign</button>
+    </div>
+  </div>
+
+  <!-- Shown only when the server demands a table token. -->
+  <div id="auth" class="panel auth" hidden>
+    <div id="auth-msg" class="dim"></div>
+    <form id="auth-form">
+      <input id="auth-input" type="password" placeholder="table token" autocomplete="off" />
+      <button class="primary">unlock</button>
+    </form>
+  </div>
+
+  <!-- Table: narration log, status, input on the left; the tabletop pane
+       (scenario, character, who's here) on the right. -->
+  <main id="table" hidden>
+    <div id="board">
+      <div id="log"></div>
+      <footer>
+        <div id="status" class="mechanic"></div>
+        <!-- The Warden's question: flies up from the prompt when the Warden
+             calls ask_player. Choices are buttons; freeform answers go in
+             the input below — the question panel never duplicates it. -->
+        <div id="question" hidden></div>
+        <form id="say">
+          <input id="input" autocomplete="off" autofocus />
+          <button class="primary">say</button>
+        </form>
+      </footer>
+    </div>
+    <aside id="pane"></aside>
+    <button id="pane-tab" aria-expanded="true" aria-controls="pane" title="hide the tabletop pane">tabletop</button>
+  </main>
+
+  <script type="module" src="/client.js"></script>
+</body>
+</html>

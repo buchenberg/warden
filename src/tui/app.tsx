@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { render, Static, Box, Text } from "ink";
 import TextInput from "ink-text-input";
 import { buildTools } from "../tools/entities.js";
+import { formatWizardAnswers, resolveTypedAnswer, type AskStep } from "../tools/interaction.js";
 import type { CampaignState } from "../store/state.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
 import { bootstrapSession } from "../cli/session.js";
@@ -16,8 +17,27 @@ import { runTurn } from "../agent/loop.js";
 import type { Llm } from "../agent/llm.js";
 
 interface Entry {
-  kind: "player" | "warden" | "dice" | "status" | "system";
+  kind: "player" | "warden" | "dice" | "status" | "system" | "question";
   text: string;
+}
+
+/** A wizard mid-interview: which step is open and what has been answered. */
+interface WizardState {
+  steps: AskStep[];
+  i: number;
+  answers: string[];
+}
+
+/** One rendered question: the header line, numbered choices, the hint. */
+function questionText(header: string, step: AskStep): string {
+  const lines = [`    [${header}] ${step.question}`];
+  step.choices.forEach((c, i) => lines.push(`    ${i + 1}) ${c}`));
+  lines.push(
+    step.multi
+      ? "    (answer by numbers, comma-separated, or type your answer)"
+      : "    (answer by number, or type your answer)",
+  );
+  return lines.join("\n");
 }
 
 function App({
@@ -79,6 +99,9 @@ function App({
             {entry.kind === "system" && (
               <Text dimColor>{entry.text}</Text>
             )}
+            {entry.kind === "question" && (
+              <Text color="magenta">{entry.text}</Text>
+            )}
           </Box>
         )}
       </Static>
@@ -134,12 +157,25 @@ export async function startTui(opts: {
   };
 
   // Event-driven rendering: the engine emits, the TUI just draws. Rolls
-  // stream live; narration lands once the turn is durable.
+  // stream live; narration lands once the turn is durable. A posed
+  // question (or wizard) is the Warden's handoff: it lands in the log,
+  // and the next submit answers it — a number picks a choice, a wizard
+  // walks its steps, and the composed reply goes to the Warden whole.
+  const pendingBox: { current: { choices: string[] } | null } = { current: null };
+  const wizardBox: { current: WizardState | null } = { current: null };
   opts.events?.on("dice:rolled", (e) =>
     push({ kind: "dice", text: `    [dice] ${e.expression} (${e.reason}) → ${e.total}` }),
   );
   opts.events?.on("narration", (e) => push({ kind: "warden", text: e.text }));
   opts.events?.on("summary:updated", () => push({ kind: "system", text: "(story summary updated)" }));
+  opts.events?.on("question:posed", (e) => {
+    pendingBox.current = { choices: e.choices };
+    push({ kind: "question", text: questionText("question", { question: e.question, choices: e.choices, multi: false }) });
+  });
+  opts.events?.on("questions:posed", (e) => {
+    wizardBox.current = { steps: e.steps, i: 0, answers: [] };
+    push({ kind: "question", text: questionText(`question 1 of ${e.steps.length}`, e.steps[0]!) });
+  });
 
   const doSubmit = async (input: string) => {
     if (input === "/quit") {
@@ -156,7 +192,32 @@ export async function startTui(opts: {
       push({ kind: "system", text: "/save, /quit — everything else goes to the Warden" });
       return;
     }
-    push({ kind: "player", text: input });
+    // While a wizard is open, every non-command submit answers its current
+    // step; only the composed reply of the final step reaches the Warden.
+    const wizard = wizardBox.current;
+    if (wizard && !input.startsWith("/")) {
+      const step = wizard.steps[wizard.i]!;
+      wizard.answers[wizard.i] = resolveTypedAnswer(input, step.choices, step.multi);
+      if (wizard.i + 1 < wizard.steps.length) {
+        wizard.i++;
+        push({ kind: "question", text: questionText(`question ${wizard.i + 1} of ${wizard.steps.length}`, wizard.steps[wizard.i]!) });
+        return;
+      }
+      const composed = formatWizardAnswers(wizard.steps, wizard.answers);
+      wizardBox.current = null;
+      push({ kind: "player", text: composed });
+      return runTurnWith(composed);
+    }
+    // A bare number answers the pending question's numbered choices; the
+    // Warden receives the choice text, same as a web-button click sends.
+    const choices = pendingBox.current?.choices ?? [];
+    const pick = resolveTypedAnswer(input, choices, false);
+    pendingBox.current = null;
+    push({ kind: "player", text: pick });
+    return runTurnWith(pick);
+  };
+
+  const runTurnWith = async (input: string) => {
     try {
       await runTurn(
         llm,

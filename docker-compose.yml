@@ -1,17 +1,47 @@
-# The Warden as a hosted service: build the image, map the port, keep
-# campaigns on a named volume. Keys and the table token come from the host
+# Two ways to run:
+#
+#   docker compose up db         just the database, for a host-run dev server:
+#                                DATABASE_URL=postgres://warden:warden@localhost:5433/warden pnpm web
+#   docker compose up --build    the full container parity run: app image + db,
+#                                closer to what Azure runs.
+#
+# The db mirrors production: Azure Database for PostgreSQL Flexible Server 16
+# with the pgvector extension — the app creates its own schema and the
+# extension on first use. Published on 5433 so it never collides with a
+# native postgres on 5432. Keys and the table token come from the host
 # environment (or a .env file next to this one) — never bake credentials.
 services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg16
+    environment:
+      POSTGRES_USER: ${WARDEN_DB_USER:-warden}
+      POSTGRES_PASSWORD: ${WARDEN_DB_PASSWORD:-warden}
+      POSTGRES_DB: ${WARDEN_DB_NAME:-warden}
+    ports:
+      - "${WARDEN_DB_PORT:-5433}:5432"
+    volumes:
+      - warden-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WARDEN_DB_USER:-warden} -d ${WARDEN_DB_NAME:-warden}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   warden:
     build: .
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "3000:3000"
     environment:
       WARDEN_ACCESS_TOKEN: ${WARDEN_ACCESS_TOKEN:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      DATABASE_URL: postgres://${WARDEN_DB_USER:-warden}:${WARDEN_DB_PASSWORD:-warden}@db:5432/${WARDEN_DB_NAME:-warden}
     volumes:
       - warden-data:/data
 
 volumes:
   warden-data:
+  warden-db:

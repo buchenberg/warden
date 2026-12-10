@@ -13,7 +13,12 @@ export function gameEvents(): TurnMiddleware {
       ctx.events?.emit("turn:started", { turn: ctx.state.turn, input: ctx.input });
     },
     afterToolCall(ctx, call) {
-      ctx.events?.emit("tool:result", { name: call.name, args: call.args, result: call.result });
+      ctx.events?.emit("tool:result", {
+        name: call.name,
+        args: call.args,
+        result: call.result,
+        by: call.by ?? "warden",
+      });
     },
     finalize(ctx) {
       if (!ctx.events) return;

@@ -312,9 +312,19 @@ export function bookkeeper(llm: Llm, tools: Map<string, Tool>): TurnMiddleware {
         for (const call of calls) {
           const args = JSON.stringify(call.args);
           const dispatched = await dispatchTool(tools, { name: call.tool, args }, toolCtx, allowed);
-          const record: ToolCallRecord = { name: call.tool, args, result: JSON.stringify(dispatched.json) };
+          const record: ToolCallRecord = {
+            name: call.tool,
+            args,
+            result: JSON.stringify(dispatched.json),
+            by: "bookkeeper",
+          };
           ctx.toolLog.push(record);
-          ctx.events?.emit("tool:result", { name: record.name, args: record.args, result: record.result });
+          ctx.events?.emit("tool:result", {
+            name: record.name,
+            args: record.args,
+            result: record.result,
+            by: "bookkeeper",
+          });
         }
         if (extraction.scene.location) ctx.state.scene.location = extraction.scene.location;
         if (extraction.scene.timeOfDay) ctx.state.scene.timeOfDay = extraction.scene.timeOfDay;

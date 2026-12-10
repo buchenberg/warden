@@ -55,15 +55,16 @@ if (args.includes("--web")) {
       process.exit(1);
     });
 } else if (args.includes("--tui")) {
-  // The terminal surfaces get their own bus: the engine emits, they subscribe.
-  const { EventBus } = await import("./events/bus.js");
-  startTui({ ...opts, events: new EventBus() }).catch((err) => {
+  // The terminal surfaces get their own bus: the engine emits, they
+  // subscribe. Questions defer to the end of the turn.
+  const { DeferredQuestionBus } = await import("./events/bus.js");
+  startTui({ ...opts, events: new DeferredQuestionBus() }).catch((err) => {
     console.error(err);
     process.exit(1);
   });
 } else {
-  const { EventBus } = await import("./events/bus.js");
-  startRepl({ ...opts, events: new EventBus() }).catch((err) => {
+  const { DeferredQuestionBus } = await import("./events/bus.js");
+  startRepl({ ...opts, events: new DeferredQuestionBus() }).catch((err) => {
     console.error(err);
     process.exit(1);
   });

@@ -11,11 +11,14 @@ import type { Tool } from "../tools/index.js";
 import type { CampaignState } from "../store/state.js";
 import type { EventBus } from "../events/bus.js";
 
-/** One executed tool call, as recorded in the transcript and TurnOutcome. */
+/** One executed tool call, as recorded in the transcript and TurnOutcome.
+ * `by` names the actor: the narrating Warden (the default, and what older
+ * saves implicitly are) or the bookkeeper that applied the call afterwards. */
 export interface ToolCallRecord {
   name: string;
   args: string;
   result: string;
+  by?: "warden" | "bookkeeper";
 }
 
 /**

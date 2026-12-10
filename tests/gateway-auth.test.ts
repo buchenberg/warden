@@ -2,6 +2,7 @@ import { describe, expect, it, afterEach } from "vitest";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
 import { startWebServer, UNAUTHORIZED_CLOSE_CODE, type RunningWebServer } from "../src/server/gateway.js";
 import { SqliteStore } from "../src/store/sqlite-store.js";
@@ -22,6 +23,8 @@ async function start(accessToken?: string): Promise<RunningWebServer> {
   process.env.WARDEN_SAVES_DIR = dir;
   server = await startWebServer(0, "127.0.0.1", {
     store: new SqliteStore(),
+    // The client source doubles as the served dir in tests: no build needed.
+    publicDir: path.resolve(fileURLToPath(new URL("../web", import.meta.url))),
     session: { mockScript: ONE_REPLY },
     ...(accessToken !== undefined ? { accessToken } : {}),
   });

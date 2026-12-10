@@ -267,6 +267,8 @@ describe("bookkeeper middleware over a full turn", () => {
     expect(state.entities["old-marn"]?.notes.mood).toBe("warming");
     const recorded = state.transcript[0]!.toolCalls;
     expect(recorded.some((c) => c.name === "update_entity" && c.result.includes("mood"))).toBe(true);
+    // Its calls are attributed: the transcript names the actor.
+    expect(recorded.some((c) => c.name === "update_entity" && c.by === "bookkeeper")).toBe(true);
     expect(seen).toContain("tool:result");
   });
 

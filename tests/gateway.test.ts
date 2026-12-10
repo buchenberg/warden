@@ -2,6 +2,7 @@ import { describe, expect, it, afterEach } from "vitest";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
 import { startWebServer, type RunningWebServer } from "../src/server/gateway.js";
 import { SqliteStore } from "../src/store/sqlite-store.js";
@@ -39,6 +40,9 @@ async function start(opts: { mockScript?: string; scenario?: boolean }): Promise
   }
   server = await startWebServer(0, "127.0.0.1", {
     store,
+    // The client source doubles as the served dir in tests: no build needed,
+    // and the page it serves is the same one vite emits to public/.
+    publicDir: path.resolve(fileURLToPath(new URL("../web", import.meta.url))),
     session: { mockScript: opts.mockScript ?? ONE_REPLY },
   });
   return server;
@@ -128,6 +132,47 @@ describe("web gateway", () => {
     await client.close();
   });
 
+  it("delivers a question only after the narration — the dialog ends the turn", async () => {
+    const srv = await start({
+      mockScript: JSON.stringify([
+        {
+          content: null,
+          toolCalls: [
+            {
+              id: "c1",
+              name: "ask_player",
+              args: '{"question":"The toll-keeper blocks the way. What do you do?","choices":["fight","talk"]}',
+            },
+          ],
+        },
+        { content: "The toll-keeper plants his staff in the mud.", toolCalls: [] },
+      ]),
+    });
+    const client = await connect(srv.port);
+    await client.next(); // hello
+    client.send({ type: "open" });
+    await client.next(); // session snapshot
+
+    client.send({ type: "input", text: "approach the gate" });
+    // The browser renders as events arrive: whatever the wire order is, the
+    // dialog must come after the narration has already landed.
+    const order: string[] = [];
+    let warden = "";
+    for (;;) {
+      const msg = await client.next();
+      if (msg.type === "event") {
+        order.push(msg.event);
+        if (msg.event === "narration") warden = (msg.data as { text: string }).text;
+      }
+      if (msg.type === "session") break;
+    }
+    expect(warden).toBe("The toll-keeper plants his staff in the mud.");
+    expect(order.indexOf("question:posed")).toBeGreaterThan(order.indexOf("narration"));
+    expect(order.indexOf("question:posed")).toBeGreaterThan(order.indexOf("turn:committed"));
+    expect(order.indexOf("question:posed")).toBe(order.length - 1); // the dialog is the turn's last event
+    await client.close();
+  });
+
   it("lists saved campaigns in hello and resumes one by name", async () => {
     const srv = await start({});
     // Save one campaign through the store the gateway uses.
@@ -156,6 +201,187 @@ describe("web gateway", () => {
     await client.close();
   });
 
+  it("replays the transcript when a campaign is resumed, as if the player never left", async () => {
+    const srv = await start({});
+    // A campaign with one played turn on record: dice, a tool call, narration.
+    const { newState, recordTurn } = await import("../src/store/state.js");
+    const store = new SqliteStore();
+    const state = newState("marsh-run");
+    recordTurn(
+      state,
+      "I scan the reeds",
+      "The reeds whisper of goblins.",
+      [
+        { name: "roll_dice", args: '{"expression":"1d20+2","reason":"perception"}', result: '{"total":11}' },
+        {
+          name: "update_entity",
+          args: '{"name":"X"}',
+          result: '{"error":"no tracked entity \'X\'","code":"not_found"}',
+        },
+        {
+          name: "update_entity",
+          args: '{"name":"Torrance","hp_delta":-2}',
+          result: '{"name":"Torrance","changes":["hp 9/11"]}',
+          by: "bookkeeper",
+        },
+      ],
+    );
+    state.diceLog.push({
+      turn: 1,
+      expression: "1d20+2",
+      reason: "perception (Torrance)",
+      total: 11,
+      rolls: [9],
+    });
+    await store.save(state);
+
+    const client = await connect(srv.port);
+    await client.next(); // hello
+    client.send({ type: "open", name: "marsh-run" });
+    const session = await client.next();
+    expect(session.type).toBe("session");
+    const history = await client.next();
+    expect(history).toEqual({
+      type: "history",
+      turns: [
+        {
+          number: 1,
+          player: "I scan the reeds",
+          dice: [{ expression: "1d20+2", reason: "perception (Torrance)", total: 11 }],
+          toolCalls: [
+            { name: "roll_dice", args: '{"expression":"1d20+2","reason":"perception"}', ok: true, by: "warden" },
+            { name: "update_entity", args: '{"name":"X"}', ok: false, by: "warden", error: "no tracked entity 'X'" },
+            { name: "update_entity", args: '{"name":"Torrance","hp_delta":-2}', ok: true, by: "bookkeeper" },
+          ],
+          warden: "The reeds whisper of goblins.",
+        },
+      ],
+    });
+
+    await client.close();
+  });
+
+  it("reports harness health on demand: failures by tool, memories, bookkeeper", async () => {
+    const srv = await start({});
+    const { newState, recordTurn } = await import("../src/store/state.js");
+    const store = new SqliteStore();
+    const state = newState("sick-run");
+    recordTurn(
+      state,
+      "I try things",
+      "It does not go well.",
+      [
+        {
+          name: "update_entity",
+          args: '{"name":"X"}',
+          result: '{"error":"no tracked entity \'X\'","code":"not_found"}',
+          by: "bookkeeper",
+        },
+        { name: "roll_dice", args: '{"expression":"1d20"}', result: '{"total":11}' },
+      ],
+    );
+    state.memories.push({ id: "fact-1", fact: "The padlock is goblin work.", importance: 3, turn: 1 });
+    await store.save(state);
+
+    const client = await connect(srv.port);
+    await client.next(); // hello
+    client.send({ type: "open", name: "sick-run" });
+    await client.next(); // session
+    await client.next(); // history
+    client.send({ type: "input", text: "/health" });
+    const report = await client.next();
+    expect(report.type).toBe("info");
+    if (report.type !== "info") throw new Error("unreachable");
+    const text = report.lines.join("\n");
+    expect(text).toContain("harness report — 'sick-run', 1 turns recorded");
+    expect(text).toContain("bookkeeper:");
+    expect(text).toContain("memories: 1 (latest recorded on turn 1)");
+    expect(text).toContain("tool calls: 2, failures: 1 (bookkeeper 1)");
+    expect(text).toContain("update_entity [bookkeeper]: 1");
+    expect(text).toContain("turn 1 — update_entity [bookkeeper]: no tracked entity 'X'");
+
+    await client.close();
+  });
+
+  it("carries the tabletop pane on the session snapshot: scenario, character, co-located NPCs", async () => {
+    const srv = await start({ scenario: true });
+    const { newState } = await import("../src/store/state.js");
+    const store = new SqliteStore();
+    const state = newState("pane-run");
+    state.scenarioId = "test-bounty";
+    state.act = 1;
+    // No keyed location in the scenario: the pane falls back to the scene text.
+    state.scene = { location: "Ford's Crossing", description: "", timeOfDay: "dusk", presentNpcs: [] };
+    state.locations = { current: "fords-crossing", revealed: {}, notes: {} };
+    state.character = {
+      name: "Torrance",
+      class: "ranger",
+      level: 1,
+      abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+      hp: { current: 9, max: 11 },
+      ac: 13,
+      proficiencyBonus: 2,
+      inventory: [
+        { name: "torch", qty: 3 },
+        { name: "rope", qty: 1, description: "hemp, 50 feet" },
+      ],
+      gold: 15,
+      conditions: ["frightened"],
+      skills: [],
+      saves: [],
+      xp: 0,
+      spells: [],
+      slots: { max: {}, used: {} },
+      concentration: null,
+      hitDice: { used: 0, total: 1 },
+    };
+    state.entities["maud"] = {
+      id: "maud",
+      name: "Maud",
+      kind: "npc",
+      description: "Keeps the bar.",
+      hp: { current: 11, max: 11 },
+      ac: 10,
+      locationId: "fords-crossing",
+      notes: {},
+    };
+    state.entities["goblin"] = {
+      id: "goblin",
+      name: "Goblin",
+      kind: "creature",
+      description: "Lurks in the pit.",
+      locationId: "the-pit",
+      notes: {},
+    };
+    await store.save(state);
+
+    const client = await connect(srv.port);
+    await client.next(); // hello
+    client.send({ type: "open", name: "pane-run" });
+    const session = await client.next();
+    expect(session.type).toBe("session");
+    if (session.type !== "session") throw new Error("unreachable");
+    expect(session.table.scenario).toEqual({ title: "A Test Bounty", act: 1, acts: 1, actTitle: "The Search" });
+    expect(session.table.location).toBe("Ford's Crossing");
+    expect(session.table.character).toEqual({
+      name: "Torrance",
+      class: "ranger",
+      level: 1,
+      hp: { current: 9, max: 11 },
+      ac: 13,
+      abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+      conditions: ["frightened"],
+      inventory: [{ name: "torch", qty: 3 }, { name: "rope", qty: 1 }],
+      gold: 15,
+    });
+    // Only what shares the current location: Maud here, the goblin elsewhere.
+    expect(session.table.npcs).toEqual([
+      { name: "Maud", hp: { current: 11, max: 11 }, ac: 10, conditions: [], description: "Keeps the bar." },
+    ]);
+
+    await client.close();
+  });
+
   it("offers scenarios in hello and attaches one to a new campaign", async () => {
     const srv = await start({ scenario: true });
     const client = await connect(srv.port);
@@ -171,6 +397,7 @@ describe("web gateway", () => {
     expect(session.type).toBe("session");
     if (session.type !== "session") throw new Error("unreachable");
     expect(session.notices.join("\n")).toContain("A Test Bounty");
+    await client.next(); // history: empty for a brand-new campaign
 
     client.send({ type: "input", text: "/save" });
     const saved = await client.next();

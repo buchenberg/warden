@@ -87,6 +87,16 @@ let weaponsP: Promise<Weapon[]> | undefined;
 let spellsP: Promise<Spell[]> | undefined;
 let magicItemsP: Promise<MagicItem[]> | undefined;
 
+/** The punch/kick/head-butt attack every character is proficient with. */
+const UNARMED_STRIKE: Weapon = {
+  id: "unarmed-strike",
+  name: "unarmed strike",
+  damage: "1",
+  type: "bludgeoning",
+  range: "melee",
+  properties: [],
+};
+
 export function monsters(): Promise<Monster[]> {
   return (monstersP ??= loadPack<Monster>("monsters.json", "monsters"));
 }
@@ -94,7 +104,13 @@ export function conditions(): Promise<Condition[]> {
   return (conditionsP ??= loadPack<Condition>("conditions.json", "conditions"));
 }
 export function weapons(): Promise<Weapon[]> {
-  return (weaponsP ??= loadPack<Weapon>("weapons.json", "weapons"));
+  // Unarmed strike is an SRD rule, not an equipment entry, so it rides along
+  // with the ingested table instead of living in weapons.json: "On a hit, an
+  // unarmed strike deals bludgeoning damage equal to 1 + your Strength
+  // modifier. You are proficient with your unarmed strikes." (SRD 5.1).
+  // Without it the attack tool rejects a punch as an unknown weapon and the
+  // model improvises the nearest bludgeoning weapon.
+  return (weaponsP ??= loadPack<Weapon>("weapons.json", "weapons").then((list) => [...list, UNARMED_STRIKE]));
 }
 export function spells(): Promise<Spell[]> {
   return (spellsP ??= loadPack<Spell>("spells.json", "spells"));

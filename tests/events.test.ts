@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EventBus } from "../src/events/bus.js";
+import { EventBus, DeferredQuestionBus } from "../src/events/bus.js";
 import { runTurn } from "../src/agent/loop.js";
 import { MockLlm } from "../src/agent/llm.js";
 import { buildTools } from "../src/tools/entities.js";
@@ -69,5 +69,90 @@ describe("engine events through a turn", () => {
     await expect(
       runTurn(llm, buildTools(), { state }, "go", defaultPipeline(llm)),
     ).resolves.toMatchObject({ narration: "fine" });
+  });
+});
+
+describe("questions wait for the end of the turn", () => {
+  it("holds a question until the turn commits, after narration", async () => {
+    const bus = new DeferredQuestionBus();
+    const seen: string[] = [];
+    bus.onAny((type) => seen.push(type));
+
+    const llm = new MockLlm([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "c1",
+            name: "ask_player",
+            args: '{"question":"What do you do?","choices":["fight","flee"]}',
+          },
+        ],
+      },
+      { content: "The toll-keeper waits.", toolCalls: [] },
+    ]);
+    const state = newState("deferred-test");
+    await runTurn(llm, buildTools(), { state, events: bus }, "approach", defaultPipeline(llm));
+
+    // The question is the last event of the turn: the narration and the
+    // commit land first, so no dialog appears before the text has rendered.
+    expect(seen).toEqual([
+      "turn:started",
+      "tool:result",
+      "narration",
+      "turn:committed",
+      "question:posed",
+    ]);
+  });
+
+  it("holds a wizard the same way", async () => {
+    const bus = new DeferredQuestionBus();
+    const seen: string[] = [];
+    bus.onAny((type) => seen.push(type));
+
+    const llm = new MockLlm([
+      {
+        content: null,
+        toolCalls: [
+          {
+            id: "c1",
+            name: "ask_player",
+            args: '{"steps":[{"question":"Name?"},{"question":"Class?"}]}',
+          },
+        ],
+      },
+      { content: "Who are you?", toolCalls: [] },
+    ]);
+    const state = newState("deferred-wizard-test");
+    await runTurn(llm, buildTools(), { state, events: bus }, "hi", defaultPipeline(llm));
+
+    expect(seen).toEqual([
+      "turn:started",
+      "tool:result",
+      "narration",
+      "turn:committed",
+      "questions:posed",
+    ]);
+  });
+
+  it("drops held questions when the next turn starts", () => {
+    const bus = new DeferredQuestionBus();
+    const seen: string[] = [];
+    bus.onAny((type) => seen.push(type));
+
+    bus.emit("question:posed", { question: "orphaned?", choices: [] });
+    bus.emit("turn:started", { turn: 2, input: "next" });
+    bus.emit("turn:committed", { turn: 2, narration: "done", toolCalls: 0 });
+
+    // The question never surfaces: its turn ended without an answer.
+    expect(seen).toEqual(["turn:started", "turn:committed"]);
+  });
+
+  it("passes question events straight through on the plain bus", () => {
+    const bus = new EventBus();
+    const seen: string[] = [];
+    bus.onAny((type) => seen.push(type));
+    bus.emit("question:posed", { question: "now?", choices: [] });
+    expect(seen).toEqual(["question:posed"]);
   });
 });

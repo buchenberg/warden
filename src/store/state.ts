@@ -50,6 +50,12 @@ export interface Entity {
   statblock?: string | undefined; // SRD monster id, e.g. "goblin"
   /** Conditions in force on it: canonical SRD ids (engine/conditions.ts). */
   conditions?: string[] | undefined;
+  /**
+   * Where this entity stands on the scenario map (location id), when that
+   * matters. Unset means wherever the story has them — the map is not a
+   * prison, just the authoritative record when movement counts.
+   */
+  locationId?: string | undefined;
   notes: Record<string, string>;
 }
 
@@ -75,6 +81,22 @@ export interface Scene {
   presentNpcs: string[];
 }
 
+/**
+ * Fog-of-war log for keyed scenarios: where the party stands and which
+ * locations' content has been revealed. Unrevealed locations never enter
+ * the Warden's context — the enter_location tool is the only gate.
+ */
+export interface LocationLog {
+  current: string | null; // scenario location id, or null before the first move
+  /** Location id -> the turn it was first entered. */
+  revealed: Record<string, number>;
+  /**
+   * The mutation ledger: location id -> note key -> value. What actions did
+   * to a place — burned, searched, collapsed — durable and authoritative.
+   */
+  notes: Record<string, Record<string, string>>;
+}
+
 export interface Memory {
   id: string;
   fact: string;
@@ -94,7 +116,7 @@ export interface Turn {
   number: number;
   player: string;
   warden: string;
-  toolCalls: { name: string; args: string; result: string }[];
+  toolCalls: { name: string; args: string; result: string; by?: "warden" | "bookkeeper" }[];
 }
 
 export interface CampaignState {
@@ -108,6 +130,7 @@ export interface CampaignState {
   entities: Record<string, Entity>;
   encounter: Encounter | null;
   scene: Scene;
+  locations: LocationLog;
   memories: Memory[];
   diceLog: DiceLogEntry[];
   transcript: Turn[];
@@ -130,6 +153,7 @@ export function newState(campaignName: string): CampaignState {
     entities: {},
     encounter: null,
     scene: { location: "unset", description: "", timeOfDay: "unset", presentNpcs: [] },
+    locations: { current: null, revealed: {}, notes: {} },
     memories: [],
     diceLog: [],
     transcript: [],
@@ -177,6 +201,10 @@ export interface LegacyEncounter extends Omit<Encounter, "order" | "deathSaves">
 export function migrate(state: LegacySave): CampaignState {
   state.entities ??= {};
   state.encounter ??= null;
+  state.locations ??= { current: null, revealed: {}, notes: {} }; // saves predate fog-of-war maps
+  state.locations.revealed ??= {};
+  state.locations.notes ??= {};
+  for (const e of Object.values(state.entities)) e.locationId ??= undefined; // type-normalize old saves
   state.summaryUpTo ??= 0;
   state.memories ??= [];
   state.scenarioId ??= null;

@@ -8,5 +8,8 @@ build/
 saves/
 coverage/
 
+# Vite build output (web/ is the client source).
+public/
+
 # Throwaway probe and measurement scripts; anything worth keeping goes in experiments/.
 .scratch/

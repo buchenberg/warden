@@ -11,9 +11,14 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
+# Build the web client (web/ -> public/) before copying the rest; the
+# gateway serves public/ as static files.
+COPY vite.config.ts ./
+COPY web/ web/
+RUN pnpm build:web
+
 COPY src/ src/
 COPY content/ content/
-COPY public/ public/
 
 # COPY preserves host file modes; a 600 source file would be unreadable
 # for the non-root user. Normalize once, for any file, present or future.

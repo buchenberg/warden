@@ -43,6 +43,21 @@ export const EXPOSURE_RULES: readonly ExposureRule[] = [
     loadsWhen: "only when a scenario is attached to the campaign",
     hidden: (state) => !state.scenarioId,
   },
+  {
+    tool: "enter_location",
+    loadsWhen: "only when a scenario is attached to the campaign",
+    hidden: (state) => !state.scenarioId,
+  },
+  {
+    tool: "update_location",
+    loadsWhen: "only when a scenario is attached to the campaign",
+    hidden: (state) => !state.scenarioId,
+  },
+  {
+    tool: "move_entity",
+    loadsWhen: "only when a scenario is attached to the campaign",
+    hidden: (state) => !state.scenarioId,
+  },
   // The mechanics added with saving throws, conditions, spells, rests and XP
   // all read or write the character sheet, so they cost no context until one
   // exists — the same rule set_character itself follows.

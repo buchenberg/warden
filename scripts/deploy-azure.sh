@@ -44,7 +44,13 @@ az acr create --name "$ACR" --resource-group "$RG" --sku Basic --output none || 
 az acr update --name "$ACR" --admin-enabled true --output none
 
 echo "==> build and push the image (cloud build)"
-az acr build --registry "$ACR" --image "warden:latest" --file Dockerfile . --output none
+# Tag per commit, not :latest. Container Apps pins the digest when a revision
+# is created; re-deploying the same mutable tag with unchanged config is a
+# no-op — the build lands in ACR but the app keeps running the old image. A
+# commit-unique tag changes the config every deploy, so every CI run really
+# rolls the app forward.
+TAG="$(git rev-parse --short HEAD)"
+az acr build --registry "$ACR" --image "warden:${TAG}" --file Dockerfile . --output none
 
 echo "==> postgres ($PG in $PG_REGION)"
 if ! az postgres flexible-server show --name "$PG" --resource-group "$RG" --query name -o tsv >/dev/null 2>&1; then
@@ -78,7 +84,7 @@ az deployment group create --resource-group "$RG" \
   --template-file scripts/azure/containerapp.arm.json \
   --parameters "location=$REGION" "environmentName=warden-env" \
      "acrServer=$ACR.azurecr.io" "acrUsername=$ACR" "acrPassword=$ACR_PASSWORD" \
-     "image=$ACR.azurecr.io/$APP:latest" \
+     "image=$ACR.azurecr.io/$APP:${TAG}" \
      "deepseekKey=$DEEPSEEK_API_KEY" "openrouterKey=$OPENROUTER_API_KEY" \
      "accessToken=$WARDEN_ACCESS_TOKEN" "databaseUrl=$DATABASE_URL" --output none
 

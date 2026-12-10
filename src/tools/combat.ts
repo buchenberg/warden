@@ -159,7 +159,7 @@ const attackTool: Tool = {
       type: "object",
       properties: {
         attacker: { type: "string" },
-        weapon: { type: "string", description: "weapon or attack name; a short label for a unique creature" },
+        weapon: { type: "string", description: "weapon or attack name; 'unarmed strike' for a punch or kick; a short label for a unique creature" },
         target: { type: "string" },
         toHit: { type: "integer", description: "no statblock: the attack's to-hit bonus" },
         damageDice: { type: "string", description: "no statblock: damage dice, e.g. '1d8'" },

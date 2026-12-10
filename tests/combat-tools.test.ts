@@ -39,6 +39,24 @@ describe("combat tool edge cases (error contract + turn order)", () => {
     ).rejects.toMatchObject({ code: "not_found", message: /unknown weapon/ });
   });
 
+  it("attack: an unarmed strike is a punch, not a club — 1 + STR damage, STR+prof to hit", async () => {
+    // AC 5: any roll hits, so the damage record is always there to assert on.
+    const state = stateWith({ "goblin-1": {
+      id: "goblin-1", name: "Goblin One", kind: "creature", description: "scavenger",
+      hp: { current: 7, max: 7 }, ac: 5, statblock: "goblin", notes: {},
+    } });
+    const outcome = await tools.get("attack")!.run(
+      { attacker: "Kael", weapon: "unarmed strike", target: "Goblin One" },
+      { state, rng: makeSeededRng(1) },
+    );
+    const json = outcome.json as { attacker: string; attackRecord: { expression: string }; damageRecord: { expression: string; total: number } };
+    // STR 15 (+2) + proficiency (+2) to hit; damage is the flat SRD line, 1 + 2.
+    expect(json.attacker).toBe("Kael's unarmed strike");
+    expect(json.attackRecord.expression).toBe("1d20+4");
+    expect(json.damageRecord.expression).toBe("1+2");
+    expect(json.damageRecord.total).toBe(3);
+  });
+
   it("attack: a statblock creature without that attack lists what it has (invalid_operation)", async () => {
     await expect(
       tools.get("attack")!.run({ attacker: "Goblin One", weapon: "laser", target: "Kael" }, { state: stateWith() }),

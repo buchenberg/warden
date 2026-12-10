@@ -13,7 +13,7 @@ describe("lazy tool loading", () => {
     expect(loaded(newState("t"))).toEqual([
       "roll_dice", "skill_check", "set_character", "query_entity", "update_entity",
       "begin_combat", "attack",
-      "add_memory", "rules_lookup",
+      "ask_player", "add_memory", "rules_lookup",
     ]);
   });
 

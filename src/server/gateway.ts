@@ -18,22 +18,25 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
-import { EventBus } from "../events/bus.js";
+import { DeferredQuestionBus, type EventBus } from "../events/bus.js";
 import { bootstrapSession, type BootstrappedSession, type SessionOptions } from "../cli/session.js";
 import { buildTools } from "../tools/entities.js";
+import { BOOKKEEPER_TOOLS } from "../tools/exposure.js";
 import { resolveStore, type CampaignStore } from "../store/campaign-store.js";
-import { listScenarios } from "../content/scenario.js";
+import { listScenarios, loadScenario, currentAct } from "../content/scenario.js";
 import { runTurn } from "../agent/loop.js";
 import { defaultPipeline } from "../agent/middleware/index.js";
 import { statusLine } from "../cli/status.js";
 import type { ClientMessage, ServerMessage } from "./protocol.js";
 
-/** Static files the server will hand out — an allowlist, not a file server. */
+/** Static files the server will hand out — an allowlist, not a file server.
+ * public/ is the vite build output (web/ is the source); the names are pinned
+ * in vite.config.ts's rollupOptions so this list stays stable. */
 const STATIC_FILES: Record<string, { file: string; type: string }> = {
   "/": { file: "index.html", type: "text/html; charset=utf-8" },
   "/index.html": { file: "index.html", type: "text/html; charset=utf-8" },
   "/client.js": { file: "client.js", type: "text/javascript; charset=utf-8" },
-  "/style.css": { file: "style.css", type: "text/css; charset=utf-8" },
+  "/index.css": { file: "index.css", type: "text/css; charset=utf-8" },
 };
 
 /** Custom close code for a bad or missing access token. */
@@ -44,8 +47,64 @@ const HELP = [
   "  /save          save the campaign",
   "  /facts         list durable memories",
   "  /summary       show the rolling summary",
+  "  /health        harness report: tool failures, memories, bookkeeper",
   "anything else is said to the Warden.",
 ];
+
+/** A harness report for the player's eyes: where the Warden fought the tools
+ * and lost, and whether anything is actually being remembered. Failures are
+ * read from the transcript — the same {error, code} contract the dispatcher
+ * returns live — so the report is durable across resumes. */
+function healthReport(boot: BootstrappedSession): string[] {
+  const { state, bookkeeperModel } = boot;
+  const lines = [
+    `harness report — '${state.campaignName}', ${state.transcript.length} turns recorded`,
+    `bookkeeper: ${bookkeeperModel ? `active (${bookkeeperModel})` : "unified — one model narrates and keeps the ledger"}`,
+  ];
+  if (state.memories.length) {
+    const latest = state.memories.reduce((a, b) => (b.turn > a.turn ? b : a));
+    lines.push(`memories: ${state.memories.length} (latest recorded on turn ${latest.turn})`);
+  } else {
+    lines.push("memories: none recorded — durable facts only persist via add_memory");
+  }
+  const failures: { turn: number; name: string; error: string; by: string }[] = [];
+  let calls = 0;
+  for (const t of state.transcript) {
+    for (const c of t.toolCalls) {
+      calls++;
+      try {
+        const parsed = JSON.parse(c.result) as { error?: unknown };
+        if (typeof parsed.error === "string")
+          failures.push({ turn: t.number, name: c.name, error: parsed.error, by: actorOf(c, boot) });
+      } catch {
+        // A non-JSON result is a success the tool formatted itself.
+      }
+    }
+  }
+  const byActor = failures.reduce((m, f) => m.set(f.by, (m.get(f.by) ?? 0) + 1), new Map<string, number>());
+  lines.push(`tool calls: ${calls}, failures: ${failures.length}${[...byActor].map(([a, n]) => ` (${a} ${n})`).join("")}`);
+  if (failures.length) {
+    const byTool = new Map<string, number>();
+    for (const f of failures) byTool.set(`${f.name} [${f.by}]`, (byTool.get(`${f.name} [${f.by}]`) ?? 0) + 1);
+    lines.push("failures by tool:");
+    for (const [name, count] of [...byTool].sort((a, b) => b[1] - a[1])) lines.push(`  ${name}: ${count}`);
+    lines.push("most recent:");
+    for (const f of failures.slice(-5)) lines.push(`  turn ${f.turn} — ${f.name} [${f.by}]: ${f.error}`);
+  }
+  return lines;
+}
+
+/** Who made this call. The record says so when it can; older records predate
+ * attribution, but in a split campaign the bookkeeper's tools were never
+ * dispatchable by the Warden — an unattributed one is the bookkeeper's. */
+function actorOf(
+  call: { name: string; by?: "warden" | "bookkeeper" },
+  boot: BootstrappedSession,
+): "warden" | "bookkeeper" {
+  if (call.by) return call.by;
+  if (boot.bookkeeper && (BOOKKEEPER_TOOLS as readonly string[]).includes(call.name)) return "bookkeeper";
+  return "warden";
+}
 
 /** How long a session lives without activity before it is evicted. */
 const DEFAULT_IDLE_SESSION_MS = 30 * 60_000;
@@ -226,11 +285,14 @@ export async function startWebServer(
       }
     }
     attachSocket(socket, session);
-    send(socket, sessionSnapshot(session, notices));
+    send(socket, await sessionSnapshot(session, notices));
+    send(socket, historySnapshot(session));
   }
 
   function createSession(name: string, boot: BootstrappedSession): LiveSession {
-    const bus = new EventBus();
+    // The deferred variant holds mid-turn questions until the turn commits,
+    // so the browser always renders the narration before the dialog flies up.
+    const bus: EventBus = new DeferredQuestionBus();
     const session: LiveSession = {
       name,
       boot,
@@ -279,14 +341,93 @@ export async function startWebServer(
     session.sockets.clear();
   }
 
-  function sessionSnapshot(session: LiveSession, notices: string[]): Extract<ServerMessage, { type: "session" }> {
+  /** Session snapshot, now carrying the tabletop pane: everything the
+   * player's eye lingers on between turns, derived from the save alone. */
+  async function sessionSnapshot(session: LiveSession, notices: string[]): Promise<Extract<ServerMessage, { type: "session" }>> {
     const state = session.boot.state;
+    // loadScenario caches, so this is cheap after the first turn.
+    const scenario = state.scenarioId ? await loadScenario(state.scenarioId).catch(() => null) : null;
+    const current = state.locations.current;
+    const keyed = scenario?.locations?.find((l) => l.id === current)?.name;
+    const location = keyed ?? (state.scene.location !== "unset" ? state.scene.location : null);
+    const c = state.character;
     return {
       type: "session",
       campaign: state.campaignName,
       turn: state.turn,
       status: statusLine(state),
       notices,
+      table: {
+        scenario: scenario
+          ? {
+              title: scenario.title,
+              act: state.act,
+              acts: scenario.acts.length,
+              actTitle: currentAct(scenario, state.act).title,
+            }
+          : null,
+        location,
+        character: c
+          ? {
+              name: c.name,
+              class: c.class,
+              level: c.level,
+              hp: { ...c.hp },
+              ac: c.ac,
+              abilities: { ...c.abilities },
+              conditions: [...c.conditions],
+              inventory: c.inventory.map((i) => ({ name: i.name, qty: i.qty })),
+              gold: c.gold,
+            }
+          : null,
+        npcs: Object.values(state.entities)
+          .filter((e) => current !== null && e.locationId === current)
+          .map((e) => ({
+            name: e.name,
+            hp: e.hp ? { ...e.hp } : null,
+            ac: e.ac ?? null,
+            conditions: [...(e.conditions ?? [])],
+            description: e.description,
+          })),
+      },
+    };
+  }
+
+  /** The transcript tail a returning player should see again: every turn
+   * with the dice rolled inside it, in the order the client renders them. */
+  function historySnapshot(session: LiveSession): Extract<ServerMessage, { type: "history" }> {
+    const { transcript, diceLog } = session.boot.state;
+    const diceByTurn = new Map<number, { expression: string; reason: string; total: number }[]>();
+    for (const d of diceLog) {
+      const list = diceByTurn.get(d.turn) ?? [];
+      list.push({ expression: d.expression, reason: d.reason, total: d.total });
+      diceByTurn.set(d.turn, list);
+    }
+    return {
+      type: "history",
+      turns: transcript.map((t) => ({
+        number: t.number,
+        player: t.player,
+        dice: diceByTurn.get(t.number) ?? [],
+        toolCalls: t.toolCalls.map((c) => {
+          // The dispatcher's contract: failures come back as {error, code}.
+          let error: string | undefined;
+          try {
+            const parsed = JSON.parse(c.result) as { error?: unknown };
+            if (typeof parsed.error === "string") error = parsed.error;
+          } catch {
+            // A non-JSON result is a success the tool formatted itself.
+          }
+          return {
+            name: c.name,
+            args: c.args,
+            ok: error === undefined,
+            by: actorOf(c, session.boot),
+            ...(error ? { error } : {}),
+          };
+        }),
+        warden: t.warden,
+      })),
     };
   }
 
@@ -312,6 +453,10 @@ export async function startWebServer(
       send(socket, { type: "info", lines: [state.summary || "(no summary yet — too few turns)"] });
       return;
     }
+    if (input === "/health") {
+      send(socket, { type: "info", lines: healthReport(session.boot) });
+      return;
+    }
 
     // A player turn: same loop, same pipeline wiring as the REPL — bookkeeper
     // split and semantic recall included. This surface only differs in where
@@ -329,7 +474,7 @@ export async function startWebServer(
         ...(bookkeeper ? { bookkeeper: { llm: bookkeeper, tools } } : {}),
       }),
     );
-    send(socket, sessionSnapshot(session, []));
+    send(socket, await sessionSnapshot(session, []));
   }
 
   function send(socket: WebSocket, msg: ServerMessage): void {

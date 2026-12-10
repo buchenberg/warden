@@ -32,19 +32,266 @@ acts:
       what is left of them.
 npcs:
   - name: '"Hollow" Maddock'
+    home: the-hollow
     motivation: >
       Wants to ransom the caravan men before the moors drown the barrow; fears
       the thing he woke below more than any bounty hunter.
     statblock: bandit
   - name: Kess
+    home: kess-watch
     motivation: >
       Goblin warden and mercenary; loyal to coin, not to Maddock, and can be
       bought or spared if treated well.
     statblock: goblin
   - name: Magistrate Hale
+    home: toll-house
     motivation: >
       Wants results before the salt caravan guild pulls its charter; will pay
       for Maddock's certain fate and ask no questions about the rest.
+  - name: Maud
+    home: toll-house
+    motivation: >
+      The toll-house keeper; feeds whoever pays, gossips about the moors for
+      free, and quietly waters the magistrate's drinks.
+  - name: Wren Maddock
+    home: drowned-alders
+    motivation: >
+      "Hollow" Maddock's kid sister, hiding in the alders camp; the barn that
+      burned was theirs, and the widow's story has a second side she will only
+      tell someone who spares her brother.
+  - name: Widow Sorrel
+    home: burnt-barn
+    motivation: >
+      The barn the bounty names was hers; she wants the guild's blood price
+      for it and will swear to Maddock's face in the firelight — her claim
+      paperwork, though, has dates on it that do not survive scrutiny.
+locations:
+  - id: fords-crossing
+    name: Ford's Crossing
+    grid: [0, 0]
+    read: >
+      A silted river fork wearing a village like a coat: six houses on stilts,
+      a toll house on the stone causeway, and Maud's cook-smoke the only
+      warm thing in the rain. The salt road runs east into standing water
+      and does not come back. A bounty board by the toll house is mostly
+      nailed-over older bounties.
+    details: >
+      Maud (in the toll house) knows the moors gossip: the goblins have
+      stopped stealing sheep and started escorting wagons, always at night,
+      always east toward the drowned alders. Magistrate Hale keeps office
+      hours until dark and will double the posted bounty if the hunter
+      brings back proof of the three missing caravan men, not just Maddock.
+      A DC 12 Investigation of the bounty board finds a torn corner matching
+      the hunter's own bounty paper — Maddock has read it. He knows someone
+      is coming.
+    exits:
+      east: salt-moor-road
+      door: toll-house
+      ford: burnt-barn
+  - id: toll-house
+    name: The Toll House
+    grid: [0, 1]
+    read: >
+      One warm room: a peat fire, a slab table scarred with tally marks,
+      and the guild's brass scales under an oil lamp. Magistrate Hale keeps
+      his office at the far end behind a curtain of burlap, and Maud pulls
+      mugs at the near end without asking what anyone wants.
+    details: >
+      Hale's office (DC 12 Investigation of his desk while he steps out):
+      a strongbox with a salt-guild seal identical to the one in the alders
+      camp, and the charter ledger — the ford's tolls have been paid in
+      night crossings for a year, signed against the guild code "H.M."
+      Hale will double the bounty if the hunter brings proof of the three
+      missing men, and asks no questions about a ledger page that never
+      existed. Maud, on the third mug, remembers Maddock as a guild runner
+      who always paid for two — the second mug was for his sister.
+    exits:
+      out: fords-crossing
+  - id: burnt-barn
+    name: The Burnt Barn
+    grid: [0, -1]
+    read: >
+      Across the ford, a barn stands as a black ribcage on the widow's
+      holding: roof beams bent like fingers, charred hay rakes fused to the
+      floor, and a smell of wet ash that the rain keeps raising instead of
+      washing away. A new frame of green timber stands beside the ruin —
+      the replacement, already being built.
+    details: >
+      The bounty's whole case: Maddock burned this barn with Widow Sorrel
+      inside. A DC 13 Investigation reads the burn: the fire started at the
+      interior grain bins, salt-oil accelerant, no trace of a tossed lamp
+      — whoever lit it walked in. The footprints in the ash leaving the
+      door are small and quick, and drag no heel. A DC 12 Insight on the
+      widow: her claim for the barn was filed with the guild nine days
+      BEFORE the fire, and she is certain of Maddock's face in the
+      firelight because someone told her whose face to be certain of.
+      She will not name who paid her without leverage — Hale's ledger
+      page from the camp is leverage. The small quick footprints match
+      no one on this moor yet: they belong to Kess's old partner, the
+      one who came out of the barrow wrong.
+    exits:
+      ford: fords-crossing
+  - id: salt-moor-road
+    name: The Salt Moor Road
+    grid: [1, 0]
+    read: >
+      The causeway stands a hand's width above the floodwater for the first
+      mile, then gives up. Boot-sucking mud, drowned fence posts in rows like
+      grave markers, and rain hissing on standing water. Fresh goblin
+      prints cross the road heading northeast — small feet, but one set
+      walks heavy and drags a heel.
+    details: >
+      A DC 13 Survival check reads the prints: three goblins escorting a
+      laden cart, moving fast, older than the worst of the rain — they will
+      reach the drowned alders before moonrise. A DC 12 Perception check
+      notices a carrion bird working at something off the road to the
+      east: a mule with a salt-guild brand, still hitched to a wrecked cart
+      with a smuggler's false bottom. The hidden compartment holds six
+      clay jugs of goblin rotgut and a guild ledger page listing payments
+      to "H.M." — the smuggling runs were Hale's own charter, and Maddock
+      was the guild's man before he was its bounty.
+    exits:
+      west: fords-crossing
+      north: drowned-alders
+      east: barrow-mound
+  - id: drowned-alders
+    name: The Drowned Alders
+    grid: [1, 1]
+    read: >
+      Black alder roots knuckle out of the floodwater like drowned hands.
+      A camp hides in the tree-bones: two lean-tos of waxed canvas, a
+      smokeless fire pit, and a rack of drying eel. No one guards the
+      approach — because the approach is guarded. A goblin whistle cuts
+      the rain from the east before the hunter is thirty steps in.
+    details: >
+      Kess's scouts (three goblins, one on the whistle) hold the camp;
+      they run for Kess's post at the first sign of a real fight. Searching
+      the lean-tos: a salt-guild strongbox (45 silver, a brass seal stamp
+      that should be in Hale's office), and Wren Maddock, sixteen and
+      armed with a fish-gutting knife, hiding under the eel rack — she
+      will trade the barrow's location and entrance word for her
+      brother's life. The entrance word is "salt-bloody-home," and without
+      it the barrow door is barred from inside.
+    exits:
+      south: salt-moor-road
+      east: kess-watch
+  - id: kess-watch
+    name: Kess's Watch Post
+    grid: [2, 1]
+    read: >
+      A crow's nest of driftwood and rope lashed into the tallest dead
+      alder, looking north over a mile of open flood toward a low green
+      mound. Kess sits up here out of the rain with a crossbow across
+      his knees and a tally of coins in front of him, because that is
+      what Kess is: a ledger with legs.
+    details: >
+      Kess (goblin statblock, crossbow = shortbow) is for sale, and knows
+      it: 20 silver buys the mound's entrance word, 40 buys him to walk
+      away for an hour, and a promise of the strongbox buys him to fight
+      for the hunter. He will not go near the mound himself — his last
+      partner went down the barrow stairs and came back up wrong, and
+      Kess put him in the mud personally. From the post, the barrow mound
+      is visible due north, a green whale-back in the floodwater with a
+      stone door at the waterline.
+    exits:
+      west: drowned-alders
+      north: barrow-mound
+  - id: barrow-mound
+    name: The Barrow Mound
+    grid: [2, 0]
+    read: >
+      A whale-backed hill in the flood, older grass greener than anything
+      on the moor. At the waterline: a stone door in a jamb of carved
+      knotwork rubbed smooth by hands, and a modern hasp and padlock
+      rusting over the ancient carvings. The water laps an inch below
+      the threshold — and is rising with the moon.
+    details: >
+      The padlock is goblin work and opens to the entrance word spoken
+      at the jamb ("salt-bloody-home") or a DC 13 thieves' tools check.
+      Forcing it (DC 15 Strength, loud) means whatever waits below knows
+      the hunter is coming. The carved knotwork, on a DC 12 Religion
+      check, is not decoration: it is a binding seal, cut long ago by
+      people who were sealing something in, not marking a grave. Below
+      the waterline the door opens onto dry stairs — the barrow breathes
+      cold air out, and the breath smells of wet stone and old salt.
+    exits:
+      south: kess-watch
+      west: salt-moor-road
+      east: smugglers-landing
+      down: the-hollow
+  - id: smugglers-landing
+    name: The Smugglers' Landing
+    grid: [3, 0]
+    read: >
+      Where the flood runs shallow over gravel, the guild's night wagons
+      cross without a toll — wheel ruts fanning out of the water on both
+      banks, a mooring post worn smooth by rope, and eel-grass growing in
+      long green tongue-shapes across the ford. It is very quiet here.
+      No birds work this water.
+    details: >
+      The moor's quiet has a source: a drowned smuggler lies face-down in
+      the eel-grass ten feet out (use the ghost statblock when the thing's
+      drowned victims rise — he drowned in six inches of water). A DC 14
+      Perception check spots what the eel-grass is holding down: a flat
+      carved stone the size of a coffin lid, ringed with the same
+      knotwork seal as the barrow door. This is the box's lid, pried off
+      by Maddock and dumped here by Kess, who would not carry it back.
+      Without it, "The Hollow" cannot be sealed. Carrying it is a
+      two-person job and it floats badly.
+    exits:
+      west: barrow-mound
+  - id: the-pit
+    name: The Pit
+    grid: [2, -2]
+    read: >
+      The spiral stair ends at a cut chamber deeper than the barrow hall,
+      and the cold comes up from it like a well. In the floor, a ring of
+      knotwork-carved anchor stones circles a bed of black glass where
+      a box once sat — and the bed is empty, and the water on the walls
+      runs upward. The torch leans away from it.
+    details: >
+      The pit is the binding's anchor: the box on its bed held the thing
+      that drowns, and the seal is broken twice over — lid gone, words
+      unstopped. The thing never fully shows: torchlight bends around a
+      man-shaped absence, and the party hears their own breathing
+      returned to them from a foot away. Its drowned victims fight for
+      it (ghost statblock, one rises per round above water, maximum
+      three). Re-sealing needs the lid on the anchor bed and the
+      entrance word spoken backward over it ("emoh-yltub-tlas") — the
+      thing will do anything at all to stop that from happening.
+      This is where the "The Lid Goes Back" ending is won or lost.
+    exits:
+      up: the-hollow
+  - id: the-hollow
+    name: The Hollow
+    grid: [2, -1]
+    read: >
+      Dry stone stairs spiral down past the waterline into a barrow hall
+      cut for people taller than any living here. Salt-crusted reliefs show
+      a procession carrying a lidded box toward a pit. At the hall's end,
+      a brazier of driftwood burns, and "Hollow" Maddock sits beside it
+      with a ledger book, a knife, and the thousand-yard stare of a man
+      guarding three frightened caravan men and one empty box.
+    details: >
+      The three caravan men are alive, tied but fed, in the side niche —
+      Maddock needs them as leverage, and they will say anything to be
+      carried out. The empty box is the problem: the pit at the hall's
+      end was the box's bed, and what the binding seal held has been out
+      in the floodwater for two weeks, since Maddock pried the lid for
+      guild silver. It is why the moor's animals have gone quiet, why
+      Kess's partner came up wrong, and why the water in the barrow rises
+      against the moon: the thing is patient, it drowns, and it is coming
+      home to its pit. Maddock will trade anything to get the box's lid
+      re-sealed — the bounty, the guild ledger that burns Hale, the
+      men — but Kess dumped the box's lid in the eel-grass at the smugglers'
+      landing east of the mound, and the water is
+      rising. When it enters, Maddock fights like a bandit cornered;
+      the thing from the pit (use the ghost statblock for its drowned
+      victims; the thing itself never fully shows) will not let the
+      barrow be sealed while it is out.
+    exits:
+      up: barrow-mound
+      down: the-pit
 endings:
   - title: Justice, Sort Of
     condition: Maddock is delivered to Hale, dead or alive, with his fate witnessed and certain.
@@ -52,3 +299,5 @@ endings:
     condition: Maddock escapes, or the hunter flees the moors without settling the bounty.
   - title: Down in the Hollow
     condition: The hunter dies in the barrow; the moors keep them all.
+  - title: The Lid Goes Back
+    condition: The box is re-sealed in its pit, whatever it cost; the moors go quiet again.

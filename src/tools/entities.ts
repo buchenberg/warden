@@ -11,6 +11,7 @@ import { buildCombatTools } from "./combat.js";
 import { findMonster } from "../content/srd.js";
 import { findEntity, slugify } from "../store/lookup.js";
 import { buildMemoryTools } from "./memory.js";
+import { buildInteractionTools } from "./interaction.js";
 import { buildScenarioTools } from "./scenario.js";
 import { buildRulesTools } from "./rules.js";
 import { skillCheck } from "./skills.js";
@@ -442,7 +443,7 @@ const registerEntity: Tool = {
   },
 };
 
-/** The full toolset: dice, checks, entities, combat, magic, rules data, memory. Tools load by phase; see exposure.ts. */
+/** The full toolset: dice, checks, entities, combat, magic, rules data, memory, player questions. Tools load by phase; see exposure.ts. */
 export function buildTools(): Map<string, Tool> {
   const tools = new Map<string, Tool>();
   for (const tool of [rollDice, skillCheck, setCharacter, queryEntity, updateEntity, registerEntity]) tools.set(tool.spec.name, tool);
@@ -451,6 +452,7 @@ export function buildTools(): Map<string, Tool> {
   for (const [name, tool] of buildSpellTools()) tools.set(name, tool);
   for (const [name, tool] of buildConditionTools()) tools.set(name, tool);
   for (const [name, tool] of buildProgressionTools()) tools.set(name, tool);
+  for (const [name, tool] of buildInteractionTools()) tools.set(name, tool);
   for (const [name, tool] of buildMemoryTools()) tools.set(name, tool);
   for (const [name, tool] of buildScenarioTools()) tools.set(name, tool);
   for (const [name, tool] of buildRulesTools()) tools.set(name, tool);

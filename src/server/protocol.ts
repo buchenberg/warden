@@ -21,7 +21,53 @@ export type ServerMessage =
       hint?: string;
     }
   /** Session snapshot: after open, after each committed turn, after /save. */
-  | { type: "session"; campaign: string; turn: number; status: string | null; notices: string[] }
+  | {
+      type: "session";
+      campaign: string;
+      turn: number;
+      status: string | null;
+      notices: string[];
+      /** The right-hand tabletop pane: the player's eye on the save —
+       * scenario spine, where they stand, their sheet, who else is here. */
+      table: {
+        scenario: { title: string; act: number; acts: number; actTitle: string } | null;
+        location: string | null;
+        character: {
+          name: string;
+          class: string;
+          level: number;
+          hp: { current: number; max: number };
+          ac: number;
+          abilities: { str: number; dex: number; con: number; int: number; wis: number; cha: number };
+          conditions: string[];
+          inventory: { name: string; qty: number }[];
+          gold: number;
+        } | null;
+        /** Entities at the current location (NPCs and creatures alike). */
+        npcs: {
+          name: string;
+          hp: { current: number; max: number } | null;
+          ac: number | null;
+          conditions: string[];
+          description: string;
+        }[];
+      };
+    }
+  /** Replay of the turns already played, so a resumed campaign renders as if
+   * the player never left. Sent once, right after the first `session`. */
+  | {
+      type: "history";
+      turns: {
+        number: number;
+        player: string;
+        dice: { expression: string; reason: string; total: number }[];
+        /** `ok` is false when the call was rejected or threw — the error is
+         * the tool's own message, so failures replay as visibly as live ones.
+         * `by` names the actor: warden or bookkeeper. */
+        toolCalls: { name: string; args: string; ok: boolean; by?: "warden" | "bookkeeper"; error?: string }[];
+        warden: string;
+      }[];
+    }
   /** A forwarded engine event, exactly as the bus saw it. */
   | EventEnvelope
   /** Response to a command or command-like request (/save, /facts, …). */
