@@ -65,7 +65,7 @@ az postgres flexible-server firewall-rule create --resource-group "$RG" --server
 az postgres flexible-server parameter set --resource-group "$RG" --server-name "$PG" \
   --name azure.extensions --value vector --output none
 az postgres flexible-server db create --resource-group "$RG" --server-name "$PG" \
-  --database-name "$PG_DB" --output none || true
+  --name "$PG_DB" --output none || true
 docker run --rm -e PGPASSWORD="$WARDEN_PG_PASSWORD" pgvector/pgvector:0.8.1-pg16 \
   psql "host=${PG}.postgres.database.azure.com port=5432 dbname=${PG_DB} user=${PG_USER} sslmode=require" \
   -c "CREATE EXTENSION IF NOT EXISTS vector" >/dev/null
